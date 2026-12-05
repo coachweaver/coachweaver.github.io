@@ -1,0 +1,20 @@
+node_modules/
+dist/
+dev-dist/
+*.tsbuildinfo
+.DS_Store
+
+# Secrets: never commit
+.env
+.env.*
+!.env.example
+*service-account*.json
+*-key.json
+.runtimeconfig.json
+
+# Firebase local state
+.firebase/
+firebase-debug.log*
+firestore-debug.log*
+ui-debug.log*
+emulator-data/

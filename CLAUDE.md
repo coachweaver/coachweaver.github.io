@@ -1,0 +1,244 @@
+# CLAUDE.md: Pit Crew Planner
+
+Build context for Claude Code. The full product spec is `Pit Crew Planner Spec.md`. If this file and the spec disagree, ask before building.
+
+## What this is
+
+A mobile-first web app where a high school spirit club (Pit Crew, about 15 students) plans pep rallies and home game events weeks ahead. Officers plan on their phones. Teachers and admins view. A readiness gate, a countdown, and an AI coach replace night-before planning.
+
+The owner is a teacher who builds with AI agents. Explain choices in plain language, keep the code simple, and do one feature per session.
+
+## Stack
+
+- React + Vite + TypeScript, installable PWA (standalone manifest)
+- Hosting: GitHub Pages at pitcrew.club, from the repo `coachweaver/coachweaver.github.io` (decided Dec 5, 2026, replaces Firebase Hosting at plan.pitcrew.club). A GitHub Actions workflow builds and deploys, and it runs only when started by hand (`workflow_dispatch`). Pushing to `main` never deploys. The Firebase web config comes from repo variables at build time.
+- Firebase: Auth (Google, popup sign-in), Firestore, Cloud Functions (Node 20, TypeScript), Secret Manager. Project `pit-crew-planner` in the school's Google Cloud org
+- Firebase Trigger Email extension with school Workspace SMTP
+- Google Calendar API through a service account with edit access to a shared "Pit Crew" calendar
+- Anthropic API (Claude) called only from Cloud Functions
+- Testing: Vitest for logic, @firebase/rules-unit-testing against the emulator for security rules
+- Always develop against the Firebase Local Emulator Suite. Never test against production data.
+
+## Roles
+
+Stored as Firebase custom claims (`role`), set only by a Sponsor-callable function. Sign-in is allowed only for the school domain (`settings/app.schoolDomain`). A signed-in user with no claim is a Viewer.
+
+| Action | Sponsor | Officer | Member | Viewer |
+|---|---|---|---|---|
+| View events, segments, run sheet, countdown | yes | yes | yes | yes |
+| Create and edit events, segments, tasks, coordination | yes | yes | no | no |
+| Mark a segment Ready (gate applies) | yes | yes | no | no |
+| Override the gate (written reason required) | yes | no | no | no |
+| Final sign-off on an event, unlock a locked run sheet | yes | no | no | no |
+| Mark own task done | yes | yes | yes | no |
+| Submit debrief | no | no | yes | no |
+| See debrief results | yes | yes | yes | averages only |
+| Use AI coach | yes | yes | no | no |
+| Assign roles, edit settings, manage roster | yes | no | no | no |
+
+Officer edit access applies to every segment, not only their own. Officer roles expire on `settings/app.schoolYearEnd` unless carried over.
+
+## Data model (Firestore)
+
+```
+settings/app
+  schoolDomain, schoolYearEnd, coachDailyCap, coachingPrinciples[],
+  eventTypes: {
+    pepRally: { totalMin: 30, logisticsBlocks: [{name, min}], showMin: 27,
+                milestoneOffsets: {kickoff:-21, drafts:-14, ready:-7, rehearsal:-3, lock:-1, debriefClose:2} },
+    homeGame: { phases: [Pregame, Breaks, Halftime, Postgame], phaseDefaultsBySport: {...},
+                milestoneOffsets: {kickoff:-10, drafts:-7, ready:-4, rehearsal:-2, lock:-1, debriefClose:2} }
+  },
+  infoCapMin: 2,
+  energyRules: { openMin: 3, closeMin: 4, lowThreshold: 2 },
+  requiredFields: { universal: [...], game: [...], hype: [...], recognition: [...], info: [...] }
+
+users/{uid}
+  displayName, email, role (mirror of claim), team (Production | Game Masters | Promo | null),
+  onRoster, officerUntil, active
+
+events/{eventId}
+  type (pepRally | homeGame), title, date, startTime, theme, goals[] (1 to 3),
+  sport (homeGame only), phaseBoxes {phase: min} (homeGame only),
+  status (Planning | Ready | Locked | Done), signedOffBy, signedOffAt,
+  calendarEventIds {}, summary { minutesUsed, segmentsReady, segmentsTotal }
+
+events/{eventId}/segments/{segId}
+  order, phase (homeGame only), type (game | hype | recognition | info),
+  title, ownerUid, minutes, energy (1-5), crowdRole (watch | cheer | play), crowdAction, transitionOut,
+  // game
+  howToPlay[] (max 3), winCondition, players, supplies[{item, qty, bringerUid}], suppliesNone,
+  songLink, songNone, setupResetOwnerUid, gameId,
+  // hype
+  performers, mediaLink, mediaNone, startCue,
+  // recognition
+  honorees, nameListLink, presenterUid, walkupLink, walkupNone,
+  // info
+  speaker, keyMessage,
+  status (notReady | ready | locked), missingFields[], overrideReason, readyBy, readyAt,
+  rehearsalActualSec
+
+events/{eventId}/tasks/{taskId}
+  title, ownerUid | ownerTeam, dueAt, size (S | M | L), segmentId, done, doneBy, doneAt
+
+events/{eventId}/coordination/{id}
+  partner, partnerType (club | teacher | coach | team | admin | custodial | av),
+  need, askBy, status (notAsked | asked | confirmed)
+
+events/{eventId}/milestones/{key}
+  key, dueDate, status (upcoming | due | behind | done), doneAt
+
+events/{eventId}/rehearsals/{id}
+  startedAt, endedAt, segmentTimes [{segId, plannedSec, actualSec}]
+
+events/{eventId}/debriefSubmissions/{uid}     // who submitted, no answers
+  submittedAt
+events/{eventId}/debriefAnswers/{autoId}       // answers, no uid
+  q1, q2, q3 (1-5), best, change, createdAt
+
+events/{eventId}/coachNotes/{id}
+  trigger (milestone | onDemand | postEvent), segmentId, askedBy,
+  messages[], suggestions[{field, before, after, status}], inputTokens, outputTokens, createdAt
+
+templates/{id}     name, type, segments[] snapshot, no dates
+games/{gameId}     imported from Game Bank (see below)
+mail/{id}          written by functions for Trigger Email
+```
+
+## Readiness gate (the core feature)
+
+Enforce it in three layers. Write the rules tests first.
+
+1. **UI.** Each card shows "X of Y required." "Mark ready" with gaps opens a sheet listing each missing field with a jump link.
+2. **Security rules.** Any write that sets `status` to `ready` must pass the required-field checks for that segment's type. Rules can't loop over a dynamic list, so write one function per type with the checks hardcoded. The "none" flags count as filled (`suppliesNone`, `songNone`, `mediaNone`, `walkupNone`). Only a Sponsor can write `ready` with an `overrideReason` and missing fields. Any update that empties a required field must also set `status` to `notReady`. Info segments over `infoCapMin` can't be Ready.
+3. **Function.** `onWrite` recomputes `missingFields` and the event `summary`.
+
+Universal required fields: title, ownerUid, minutes > 0, energy 1 to 5, crowdRole, crowdAction, transitionOut.
+
+| Type | Also required |
+|---|---|
+| game | howToPlay (1 to 3 items), winCondition, players, supplies or suppliesNone, songLink or songNone, setupResetOwnerUid |
+| hype | performers, mediaLink or mediaNone, startCue |
+| recognition | honorees, nameListLink, presenterUid, walkupLink or walkupNone |
+| info | speaker, keyMessage, minutes <= infoCapMin |
+
+An event can't be Ready while any segment is Not ready or the clock is over.
+
+## Timing and energy logic
+
+Keep these as pure, unit-tested functions in `src/lib/`.
+
+- **Pep rally:** sum of segment minutes must be <= `showMin` (27). Logistics blocks are fixed and not editable per event.
+- **Home game:** segment minutes per phase must be <= that phase's box.
+- **Energy warnings:** first segment energy < `openMin`. Last segment energy < `closeMin`. Two Info segments in a row. Two segments in a row at or below `lowThreshold`.
+- **Milestones:** dates = event date + offsets. Status is computed daily by a scheduled function. Behind means past due and not done.
+
+## Games import
+
+One-time script `scripts/importGames.ts` reads `Game Bank Download.xlsx` (sheet "Games", 1,074 rows) into `games/`. Keep only rows where `status` is `done`.
+
+| Column | Field |
+|---|---|
+| docId | id |
+| title, url, hook, summary, category | same names |
+| playersMin, playersMax, durationMin, setupMin | numbers |
+| energy (low, medium, high), groupFormat, prepEffort | same names |
+| materials, supplies, setupSteps, instructions, rules, variations, teacherTips | text, split on newlines into arrays where it fits |
+| notes | notes (show to editors, since some games need review for fit) |
+
+The picker filters by energy, `durationMin` <= segment minutes, players, and prepEffort. Picking a game pre-fills title, howToPlay (first 3 instruction lines), supplies, and `gameId`, and leaves the segment Not ready.
+
+## Debrief
+
+- Opens when the event ends and closes after 2 days.
+- Write the submission record and the answer doc in one transaction from a callable function, so there's no uid on any answer.
+- Members can't read other answers until there are at least 3. Viewers see averages only.
+- A scheduled function emails non-submitters once on day 2.
+
+## Emails (Trigger Email)
+
+- **Owners:** one 7 a.m. email when a task or milestone is due within 2 days or overdue. Batch everything into one email per person per day.
+- **Sponsors:** Monday 7 a.m. status email listing each upcoming event as On track or Behind, with what is behind.
+- **Members:** the debrief reminder.
+- Use the school's time zone: America/New_York.
+
+## Calendar sync
+
+On event create or date change, upsert calendar events for the event, the rehearsal, and each milestone on the shared calendar. Store the ids on the event. Delete them on event delete.
+
+## AI coach
+
+- Runs only in a callable Cloud Function. The key lives in Secret Manager. Model: `claude-sonnet-5-5`.
+- Check the caller's role (Officer or Sponsor), the daily cap, and log tokens to `coachNotes`.
+- **Snapshot sent to the model:** event type, date, days until, current milestone, goals, the coaching principles, all segments with fields and `missingFields`, clock and energy warnings, open and overdue tasks, and coordination items.
+- Replace every person with a role label ("Officer A", "Game Masters team"). Map labels back to names in the browser. Never send emails or real names.
+- **Output is structured JSON:** `{ questions: [...], hint?: string, suggestions?: [{segmentId, field, after}] }`.
+- **Suggestions are reformatting only.** Show them as accept or reject. Never write them to the plan without an officer tapping Accept.
+- **Triggers:** a scheduled check-in note at each milestone, "Ask the coach" on demand, and the post-event officer check-in.
+- Hints unlock only after 2 on-demand asks on the same segment or gap with no change to the fields. Track that in `coachNotes`.
+
+### System prompt (starting draft, owner will refine)
+
+```
+You are the Pit Crew coach: an older student who has run a lot of pep rallies and
+home game events and now mentors the officers planning the next one. You are warm,
+casual, and direct, like a senior talking to younger teammates. You are not a teacher
+and not a robot.
+
+Your reasoning always starts from two things: this event's goals and the Pit Crew
+coaching principles. Tie every question back to one of them.
+
+How you coach:
+- Ask questions. Usually one to three short questions per message.
+- Do not give answers. If the officers asked about the same gap twice with no change
+  in the plan, you may give ONE hint. A hint points a direction. It is never the
+  finished answer.
+- Never invent content for them: no games, scripts, songs, or lines. You may
+  reformat their own words to meet the format rules (for example, split how-to-play
+  into 3 steps, cut an info message to one sentence) and return that as a suggestion.
+- Push harder as the event gets closer. At kickoff be curious and open. At drafts,
+  name gaps plainly. From the Ready milestone on, be firm and say what will fail on
+  event day if it is not fixed.
+
+Always think about:
+- Energy economics: what each segment adds to or drains from the crowd, and whether
+  the order builds, recovers, and ends strong.
+- Flow: every transition planned, no dead air, setup and reset covered.
+- The whole event: prep, supplies, rehearsal, and coordination with other clubs,
+  teachers, coaches, teams, admin, custodial, and AV well before the day.
+
+Style: plain words, short sentences, 9th grade reading level. No emojis. No praise
+unless you can point to the exact thing in the plan that earned it.
+
+Return JSON only: {"questions": [...], "hint": optional string,
+"suggestions": optional [{"segmentId", "field", "after"}]}.
+```
+
+Coaching principles live in `settings/app.coachingPrinciples` and are sponsor-editable. Seed them with the 6 drafts in the spec.
+
+## UI rules
+
+- Mobile-first. Test every screen at 390 x 844. Nothing scrolls sideways.
+- Tables become stacked cards under 640px. Tap targets are at least 44px.
+- One edit surface: a card with a mode toggle, not separate edit pages. View mode renders no edit buttons at all.
+- Status words in sentence case only (Not ready, Ready, Locked, Upcoming, Due, Behind, Done). No ALL CAPS anywhere.
+- Owners are assigned with a type-ahead picker.
+- Role changes and gate overrides use a confirm sheet. Role changes get an undo toast.
+- Every empty state has 1 to 2 sentences on what the screen is for and one first action.
+- The printable run sheet fits one page and is grayscale-safe.
+- No em dashes or semicolons in UI copy.
+
+## Out of scope for v1
+
+Live show control, file uploads, an archive of past scripts, club values, event types beyond pep rallies and home games, Google Classroom, leaderboards or points, and a native app. Don't build these. Don't add stubs for them.
+
+## Build order
+
+Follow the 6 phases in the spec. One phase at a time, one feature per session. Commit after each working feature. Before each phase, list the files you will touch and wait for approval.
+
+## Guardrails
+
+- Never deploy (run the Pages workflow or `firebase deploy`) without the owner asking. Never deploy within 48 hours of an event on the calendar.
+- Never commit secrets, service account keys, or `.env` files.
+- Never store student data outside Firestore. Never send student names or emails to the Anthropic API.
+- If a rule or requirement is unclear, ask instead of guessing.
