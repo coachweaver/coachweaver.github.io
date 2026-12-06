@@ -1,6 +1,6 @@
 # CLAUDE.md: Pit Crew Planner
 
-Build context for Claude Code. The full product spec is `Pit Crew Planner Spec.md`. If this file and the spec disagree, ask before building.
+Build context for Claude Code. The full product spec is `Pit Crew Planner Spec.md`. If this file and the spec disagree, ask before building. Phase status, decisions and open questions live in `docs/PROGRESS.md`: read it at the start of each session and update it when a phase, decision or design choice changes. This repo is public, so keep private details (calendar IDs, emails, billing) out of committed files.
 
 ## What this is
 
