@@ -5,9 +5,8 @@ This repo is public, so private details (calendar IDs, emails, billing) are not 
 
 ## Start here next time (as of Dec 6, 2026)
 
-- Phases 1 to 4 are live at pitcrew.club. Phase 5 (AI coach) is built, tested and committed but **not pushed or deployed**. Ask the owner first.
-- **Blocker:** the Anthropic account behind the key has no credits, so every coach call fails with "credit balance is too low". The owner adds credits at console.anthropic.com > Billing (with a monthly spend limit), then runs the voice test (below).
-- **Next after that:** deploy Phase 5 when asked, then Phase 6, integrations. List the files first and wait for approval.
+- Phases 1 to 5 are live at pitcrew.club (Phase 5, the AI coach, deployed Dec 6 after 4 voice test runs, the last with all hard rules holding).
+- **Next:** Phase 6, integrations (calendar sync, emails, reminders). List the files first and wait for approval.
 - **Club setup:** give members their roles in Roster after they first sign in. New accounts start as Viewers.
 - **Planned later, only when asked:** a Game Bank curation page and student game submissions (see the end of this file).
 - **Dev setup:** `npm run emulators`, then `node scripts/seedSettings.ts`, `node scripts/devUsers.ts` and `node scripts/importGames.ts` (with the spreadsheet in the folder), then `npm run dev`. In the emulator, Ask the coach uses the real key from Secret Manager and the real model on emulator data, so it costs a cent or two per ask.
@@ -32,7 +31,7 @@ A read-only Sports tab for everyone signed in, outside the 6 phases. The athleti
 | 2. Foundation | Done (Dec 6, 2026) | All 5 features tested on the emulators, then deployed. The owner is the first Sponsor |
 | 3. Planning core | Done (Dec 6, 2026) | All 8 features tested on the emulators, then deployed. 159 games imported |
 | 4. Rehearsal and after | Built (Dec 6, 2026), not deployed | Rehearsal timer, printable run sheet with lock, debrief. Tested on the emulators |
-| 5. AI coach | Built (Dec 6, 2026), not deployed | Key is in Secret Manager as `ANTHROPIC_API_KEY`. Needs API credits and the voice test |
+| 5. AI coach | Done (Dec 6, 2026) | Key in Secret Manager as `ANTHROPIC_API_KEY`. Voice test passed on the hard rules. The owner can keep tuning the voice in `functions/src/prompt.ts` |
 | 6. Integrations | Not started | Needs an SMTP app password or relay for the club email account, and a check that the service account can edit the shared calendar |
 
 ## What exists now
@@ -69,7 +68,7 @@ A read-only Sports tab for everyone signed in, outside the 6 phases. The athleti
 - **Debrief** (`shared/debrief.ts`, `functions/src/debrief.ts`, `src/debrief/DebriefCard.tsx`): a card at the top of the Plan tab once the event ends. It opens when the event ends (start time plus 30 minutes for a rally, the phase boxes or 2 hours for a home game, 3 p.m. if there is no start time). It closes at the end of the "Debrief closes" milestone day. Members answer once through the `submitDebrief` callable function. Everyone sees the count. Averages open to everyone at 3 answers, and the written answers open to members and up.
 - **Anonymity choice:** answers are never stored one by one. The function adds scores into sums (`debrief/scores`) and drops written answers at a random place in a list (`debrief/comments`), in the same transaction that writes `debriefSubmissions/{uid}`. A single answer document would share a write time with its submission record, which could tie it to a person. This replaces `debriefAnswers` from the CLAUDE.md data model. Nobody, sponsors included, can list who answered. The day 2 reminder (Phase 6) will read submissions with admin access.
 
-## Phase 5, AI coach (built Dec 6, not deployed)
+## Phase 5, AI coach (live since Dec 6)
 
 - **Model:** `claude-sonnet-5-5` (named in CLAUDE.md), medium effort, structured JSON output. The server-side refusal fallback (`fallbacks: "default"`) is on, so a rare safety decline retries on another model.
 - **Where:** a Coach card on the Plan tab and "Ask the coach" on each segment card, officers and sponsors only. Both open one sheet with an optional question and the notes so far.
