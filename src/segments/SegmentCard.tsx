@@ -28,6 +28,7 @@ type Props = {
   onDuplicate?: () => void
   pickGame?: (apply: (patch: Partial<Segment>) => void, minutes?: number) => void
   startEditing?: boolean
+  onAskCoach?: () => void
 }
 
 // One edit surface: a card with a view mode and an edit mode. In view mode there are
@@ -172,6 +173,11 @@ export function SegmentCard(p: Props) {
                     <button className="text-button" onClick={() => p.onMove(1)} disabled={p.isLast} aria-label={`Move ${seg.title || 'segment'} later`}>
                       Move down
                     </button>
+                    {p.onAskCoach && (
+                      <button className="text-button" onClick={p.onAskCoach}>
+                        Ask the coach
+                      </button>
+                    )}
                     {p.onDuplicate && (
                       <button className="text-button" onClick={p.onDuplicate}>
                         Copy

@@ -21,3 +21,7 @@ emulator-data/
 
 # Game Bank source file: lives in a private repo, never commit it here
 Game Bank Download.xlsx
+
+# Firebase emulator secrets (never commit)
+.secret.local
+**/.secret.local

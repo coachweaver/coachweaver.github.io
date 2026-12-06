@@ -20,6 +20,7 @@ export function SegmentList({
   uid,
   onDuplicate,
   pickGame,
+  onAskCoach,
 }: {
   event: PlanEvent & { id: string }
   segments: Seg[]
@@ -29,6 +30,7 @@ export function SegmentList({
   uid: string
   onDuplicate?: (seg: Seg) => Promise<string | void>
   pickGame?: (apply: (patch: Partial<Segment>) => void, minutes?: number) => void
+  onAskCoach?: (seg: Seg) => void
 }) {
   const mode = useMode()
   const canEdit = mode.can('editPlan') && event.status !== 'Locked'
@@ -136,6 +138,7 @@ export function SegmentList({
                     onMove={(dir) => move(g.items, i, dir)}
                     onDuplicate={onDuplicate ? async () => { const id = await onDuplicate(s); if (id) setJustAdded(id) } : undefined}
                     pickGame={pickGame}
+                    onAskCoach={onAskCoach ? () => onAskCoach(s) : undefined}
                     startEditing={s.id === justAdded}
                   />
                 )

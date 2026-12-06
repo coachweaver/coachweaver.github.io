@@ -344,6 +344,19 @@ service cloud.firestore {
         allow list, write: if false;
       }
 
+      // ---------- AI coach ----------
+      // Notes come only from the askCoach function and the daily check-ins. Officers and
+      // sponsors read them, accept or reject suggestions, and answer the post-event questions.
+      match /coachNotes/{noteId} {
+        allow read: if isEditor();
+        allow create, delete: if false;
+        allow update: if isEditor()
+          && onlyChanges(['suggestions', 'answers'])
+          && request.resource.data.get('suggestions', []) is list
+          && request.resource.data.get('suggestions', []).size() == resource.data.get('suggestions', []).size()
+          && request.resource.data.get('answers', {}) is map;
+      }
+
       // Milestone dates and statuses come from functions. Editors only mark them done or undo.
       match /milestones/{key} {
         allow read: if isSchoolUser();

@@ -3,12 +3,14 @@ import { getAuth } from 'firebase-admin/auth'
 import { FieldValue, Timestamp, getFirestore } from 'firebase-admin/firestore'
 import { HttpsError, onCall } from 'firebase-functions/v2/https'
 import { setGlobalOptions } from 'firebase-functions/v2'
+import { defineSecret } from 'firebase-functions/params'
 import * as v1 from 'firebase-functions/v1'
 import { onDocumentWritten } from 'firebase-functions/v2/firestore'
 import { onSchedule } from 'firebase-functions/v2/scheduler'
 import { isSchoolEmail, planRoleChange, type Role } from './roles.js'
 import { syncSports } from './sports.js'
 import { submitDebrief as runDebrief } from './debrief.js'
+import { askCoach as runCoach, claudeCall, milestoneCheckIns, postEventCheckIns } from './coach.js'
 import { handleEventWrite, handleSegmentWrite, mirrorPerson, refreshAllMilestones } from './planning.js'
 import type { PlanEvent, Segment } from '../../shared/types.js'
 
@@ -16,6 +18,9 @@ initializeApp()
 setGlobalOptions({ maxInstances: 5 })
 
 const db = getFirestore()
+
+// The Claude API key lives in Secret Manager. Only the coach functions can read it.
+const anthropicKey = defineSecret('ANTHROPIC_API_KEY')
 
 async function readSettings() {
   const snap = await db.doc('settings/app').get()
@@ -106,10 +111,15 @@ export const onEventWrite = onDocumentWritten('events/{eventId}', async (e) => {
   )
 })
 
-// 6 a.m. school time, every day.
-export const milestoneStatus = onSchedule({ schedule: 'every day 06:00', timeZone: 'America/New_York' }, async () => {
-  await refreshAllMilestones()
-})
+// 6 a.m. school time, every day: milestone statuses, then the coach's check-ins.
+export const milestoneStatus = onSchedule(
+  { schedule: 'every day 06:00', timeZone: 'America/New_York', secrets: [anthropicKey], timeoutSeconds: 540 },
+  async () => {
+    await refreshAllMilestones()
+    await milestoneCheckIns(claudeCall(anthropicKey.value()))
+    await postEventCheckIns()
+  },
+)
 
 export const onUserWrite = onDocumentWritten('users/{uid}', async (e) => {
   const after = e.data?.after
@@ -127,4 +137,17 @@ export const submitDebrief = onCall(async (request) => {
   if (!request.auth) throw new HttpsError('unauthenticated', 'Sign in first.')
   const settings = await readSettings()
   return runDebrief({ uid: request.auth.uid, token: request.auth.token as Record<string, unknown> }, request.data, settings.schoolDomain)
+})
+
+// ---------- AI coach (Phase 5) ----------
+
+export const askCoach = onCall({ secrets: [anthropicKey], timeoutSeconds: 120 }, async (request) => {
+  if (!request.auth) throw new HttpsError('unauthenticated', 'Sign in first.')
+  const settings = await readSettings()
+  return runCoach(
+    { uid: request.auth.uid, token: request.auth.token as Record<string, unknown> },
+    request.data,
+    claudeCall(anthropicKey.value()),
+    settings.schoolDomain,
+  )
 })

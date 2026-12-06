@@ -9,6 +9,8 @@ import { TaskList } from '../tasks/TaskList'
 import { RehearsalTimer } from '../rehearsal/RehearsalTimer'
 import { RunSheet } from '../runsheet/RunSheet'
 import { DebriefCard } from '../debrief/DebriefCard'
+import { CoachCard } from '../coach/CoachCard'
+import { CoachSheet, useCoachNotes } from '../coach/CoachSheet'
 import { ReuseCard } from '../templates/ReuseCard'
 import { duplicateSegment } from '../templates/data'
 import { useMode } from '../shell/ModeContext'
@@ -43,6 +45,9 @@ export function EventPage({ id, sub, user }: { id: string; sub?: string; user: U
   const people = usePeople()
   const mode = useMode()
   const [picker, setPicker] = useState<{ apply: (patch: Partial<Segment>) => void; minutes?: number } | null>(null)
+  const canCoach = mode.can('useCoach')
+  const coachNotes = useCoachNotes(id, canCoach)
+  const [coach, setCoach] = useState<{ open: boolean; focusId: string | null }>({ open: false, focusId: null })
   const tab: EventTab = TABS.some((t) => t.key === sub) ? (sub as EventTab) : 'plan'
 
   if (event.status === 'error' || (event.status === 'ready' && !event.data)) {
@@ -96,6 +101,7 @@ export function EventPage({ id, sub, user }: { id: string; sub?: string; user: U
             closeDays={settings.settings.eventTypes[e.type].milestoneOffsets.debriefClose}
             uid={user.uid}
           />
+          {canCoach && <CoachCard notes={coachNotes.status === 'ready' ? coachNotes.data : []} onOpen={() => setCoach({ open: true, focusId: null })} />}
           <SegmentList
             event={e}
             segments={segs}
@@ -105,7 +111,20 @@ export function EventPage({ id, sub, user }: { id: string; sub?: string; user: U
             uid={user.uid}
             pickGame={(apply, minutes) => setPicker({ apply, minutes })}
             onDuplicate={(seg) => duplicateSegment(id, seg, Math.max(0, ...segs.map((x) => x.order)) + 1, user.uid)}
+            onAskCoach={canCoach ? (seg) => setCoach({ open: true, focusId: seg.id }) : undefined}
           />
+          {canCoach && (
+            <CoachSheet
+              open={coach.open}
+              onClose={() => setCoach({ open: false, focusId: null })}
+              eventId={id}
+              event={e}
+              segments={inShowOrder(segs) as typeof segs}
+              focus={segs.find((s) => s.id === coach.focusId) ?? null}
+              notes={coachNotes.status === 'ready' ? coachNotes.data : []}
+              name={people.name}
+            />
+          )}
           <EnergyArc segments={inShowOrder(segs) as typeof segs} rules={settings.settings.energyRules} />
           <ReadyCheck event={e} signedOffName={people.name(e.signedOffBy)} uid={user.uid} />
           <EventDetails event={e} />

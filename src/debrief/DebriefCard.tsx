@@ -4,6 +4,7 @@ import { httpsCallable } from 'firebase/functions'
 import { db, functions } from '../firebase'
 import { useMode } from '../shell/ModeContext'
 import { formatEventDate } from '../lib/dates'
+import { callError } from '../lib/callError'
 import { addDays } from '../../shared/milestones'
 import { MIN_ANSWERS, QUESTIONS, SCORE_KEYS, TEXT_MAX, averages, debriefWindow, windowState, type ScoreKey } from '../../shared/debrief'
 import type { PlanEvent } from '../../shared/types'
@@ -78,7 +79,7 @@ export function DebriefCard({ eventId, event, rallyMin, closeDays, uid }: Props)
       await submitCall({ eventId, ...draft })
       setThanks(true)
     } catch (e) {
-      setError((e as { message?: string }).message || 'That didn’t send. Check your connection and try again.')
+      setError(callError(e, 'That didn’t send. Check your connection and try again.'))
     } finally {
       setBusy(false)
     }

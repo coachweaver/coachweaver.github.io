@@ -1033,3 +1033,22 @@ body {
 .comment-q { margin: 0; font-size: 0.875rem; line-height: 20px; font-weight: 600; color: var(--text-2); }
 .comment-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
 .comment-list li { padding: 10px 12px; border-left: 2px solid var(--line); background: rgb(255 255 255 / 0.04); font-size: 0.9375rem; line-height: 22px; overflow-wrap: anywhere; }
+
+/* ---------- Coach ---------- */
+.coach-card { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 640px) { .coach-card { grid-template-columns: minmax(0, 1fr) auto; align-items: center; } }
+.coach-card-text { display: grid; gap: 4px; }
+.coach { display: grid; gap: 16px; }
+.coach-notes { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 12px; }
+.coach-note { display: grid; gap: 10px; padding: 16px; border: 1px solid #d5dbe8; border-radius: 4px; background: #f6f8fc; color: var(--navy); }
+.coach-who { margin: 0; font-size: 0.8125rem; line-height: 18px; font-weight: 600; color: #4a587a; }
+.coach-asked { margin: 0; font-size: 0.9375rem; line-height: 22px; color: #2b3a5c; font-style: italic; overflow-wrap: anywhere; }
+.coach-questions { margin: 0; padding-left: 20px; display: grid; gap: 8px; font-size: 1rem; line-height: 24px; text-wrap: pretty; }
+.coach-hint { margin: 0; padding: 10px 12px; border-left: 3px solid #1d4fb8; background: #e8eefb; font-size: 0.9375rem; line-height: 22px; }
+.coach-suggestion { display: grid; gap: 8px; padding-top: 10px; border-top: 1px solid #d5dbe8; }
+.coach-diff { display: grid; gap: 8px; }
+.coach-diff p { margin: 0; display: grid; gap: 2px; font-size: 0.9375rem; line-height: 22px; white-space: pre-line; overflow-wrap: anywhere; }
+.coach-diff-label { font-size: 0.75rem; line-height: 16px; font-weight: 700; color: #4a587a; }
+.coach-decide { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.coach-answers { display: grid; gap: 12px; }
+.form-sheet .optional { color: #4a587a; }
