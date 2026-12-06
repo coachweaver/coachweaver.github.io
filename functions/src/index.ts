@@ -45,6 +45,8 @@ export const setRole = onCall(async (request) => {
   await getAuth().setCustomUserClaims(uid, plan.claims)
   await userRef.update({
     role,
+    // Members and officers are the club roster. Sponsors and viewers are not.
+    onRoster: role === 'member' || role === 'officer',
     officerUntil: plan.officerUntil === null ? null : Timestamp.fromMillis(plan.officerUntil),
     // The app watches this and refreshes the person's sign-in so the new role applies right away.
     roleUpdatedAt: FieldValue.serverTimestamp(),
@@ -59,8 +61,10 @@ export const setRole = onCall(async (request) => {
 export const onUserCreated = v1.auth.user().onCreate(async (user) => {
   const settings = await readSettings()
   if (!isSchoolEmail(user.email, settings.schoolDomain)) return
-  await db.doc(`users/${user.uid}`).set(
-    {
+  // create() never overwrites. If a record already exists (the first-sponsor script, or a
+  // sponsor got there first), it wins and this does nothing.
+  try {
+    await db.doc(`users/${user.uid}`).create({
       displayName: user.displayName ?? user.email?.split('@')[0] ?? 'New student',
       email: user.email,
       role: 'viewer',
@@ -69,7 +73,8 @@ export const onUserCreated = v1.auth.user().onCreate(async (user) => {
       officerUntil: null,
       active: true,
       createdAt: FieldValue.serverTimestamp(),
-    },
-    { merge: true },
-  )
+    })
+  } catch (e) {
+    if ((e as { code?: number }).code !== 6) throw e // 6 = the record already exists
+  }
 })

@@ -1,6 +1,7 @@
 import type { User } from 'firebase/auth'
 import { isEditorRole } from '../lib/permissions'
 import { Events } from '../screens/Events'
+import { Roster } from '../screens/Roster'
 import { Settings } from '../screens/Settings'
 import { useMode } from './ModeContext'
 import { NavBar, type Tab } from './NavBar'
@@ -10,8 +11,8 @@ const TITLES: Record<Tab, string> = { events: 'Events', roster: 'Roster', settin
 
 export function AppShell({ user, onSignOut }: { user: User; onSignOut: () => void }) {
   const mode = useMode()
-  // Hand-ordered: the core task first, settings last.
-  const tabs: Tab[] = ['events', 'settings']
+  // Hand-ordered: the core task first, settings last, the sponsor-only roster between them.
+  const tabs: Tab[] = mode.can('manageClub') ? ['events', 'roster', 'settings'] : ['events', 'settings']
   const [tab, setTab] = useHashTab(tabs, 'events')
   const canPreview = isEditorRole(mode.role)
 
@@ -37,6 +38,7 @@ export function AppShell({ user, onSignOut }: { user: User; onSignOut: () => voi
 
       <main className="screen">
         {tab === 'events' && <Events />}
+        {tab === 'roster' && <Roster me={user} />}
         {tab === 'settings' && <Settings user={user} onSignOut={onSignOut} />}
       </main>
 
