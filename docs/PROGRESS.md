@@ -5,7 +5,7 @@ This repo is public, so private details (calendar IDs, emails, billing) are not 
 
 ## Start here next time (as of Dec 6, 2026)
 
-- Phases 1 to 3 are live at pitcrew.club. Phase 4 is built, tested and committed (`ff69d0e`) but **not pushed or deployed**. Ask the owner first, and check the calendar for the 48-hour rule.
+- Phases 1 to 3 are live at pitcrew.club. Phase 4 is built, tested and committed (`ff69d0e`) but **not pushed or deployed**. Ask the owner first.
 - **Next:** deploy Phase 4 when the owner asks (steps below), then Phase 5, the AI coach. Before building, list the files it will touch and wait for the owner's approval.
 - **Club setup:** give members their roles in Roster after they first sign in. New accounts start as Viewers.
 - **Planned later, only when asked:** a Game Bank curation page and student game submissions (see the end of this file).
@@ -36,7 +36,7 @@ A read-only Sports tab for everyone signed in, outside the 6 phases. The athleti
 
 ## What exists now
 
-- **Live site:** https://pitcrew.club (GitHub Pages). Sign-in, then Events (empty until Phase 3), Roster (Sponsors) and Settings. Last deployed Dec 6, 2026 (Phase 3). The owner approved deploying inside the 48-hour window before a Pit Crew Meeting on Dec 8, since meetings aren't app events.
+- **Live site:** https://pitcrew.club (GitHub Pages). Sign-in, then Events (empty until Phase 3), Roster (Sponsors) and Settings. Last deployed Dec 6, 2026 (Phase 3).
 - **Firebase project:** `pit-crew-planner` in the school's Google Cloud org, on the Blaze plan with a $10 budget alert. Firestore holds `settings/app` (seeded Dec 6) and `users`. The Phase 2 rules are live. Functions `setRole` and `onUserCreated` run on Node 22 in us-central1. Google sign-in is on, and pitcrew.club and www.pitcrew.club are approved sign-in domains.
 - **Service account** `pit-crew-calendar` for calendar sync. No key file exists or should ever be downloaded.
 - **Code:** a Vite + React + TypeScript app that can be installed to a phone's home screen.
@@ -70,7 +70,7 @@ A read-only Sports tab for everyone signed in, outside the 6 phases. The athleti
 
 ### Deploying Phase 4
 
-Only when the owner asks, and not within 48 hours of an event on the calendar.
+Only when the owner asks.
 
 1. `git push`
 2. `firebase deploy --only firestore:rules,functions` (adds `submitDebrief`)
@@ -78,7 +78,7 @@ Only when the owner asks, and not within 48 hours of an event on the calendar.
 
 ## Deploying Phase 3
 
-Only when the owner asks, and not within 48 hours of an event on the calendar.
+Only when the owner asks.
 
 1. `gcloud auth application-default login` (if the sign-in has expired)
 2. `firebase deploy --only firestore:rules,firestore:indexes,functions`
@@ -92,7 +92,7 @@ The indexes in `firestore.indexes.json` let My stuff search tasks and segments a
 
 ## Deploying functions and rules (first time)
 
-Done once for Phase 2 on Dec 6. For a fresh project, or to repeat it: only when the owner asks, and not within 48 hours of an event. The order matters, because the rules read `settings/app` and lock everyone out if it's missing. The first functions deploy can fail with "Repository gcf-artifacts not found". Deploying again fixes it.
+Done once for Phase 2 on Dec 6. For a fresh project, or to repeat it: only when the owner asks. The order matters, because the rules read `settings/app` and lock everyone out if it's missing. The first functions deploy can fail with "Repository gcf-artifacts not found". Deploying again fixes it.
 
 1. `gcloud auth application-default login` and `gcloud auth application-default set-quota-project pit-crew-planner`
 2. `node scripts/seedSettings.ts --live`
@@ -105,7 +105,7 @@ Done once for Phase 2 on Dec 6. For a fresh project, or to repeat it: only when 
 | Date | Decision | Why |
 |---|---|---|
 | Dec 5 | Host on GitHub Pages at pitcrew.club from `coachweaver/coachweaver.github.io`. This replaces Firebase Hosting at plan.pitcrew.club | The owner wants the app at the root domain. The old site's files were removed on purpose and live only in git history |
-| Dec 5 | Deploys run only by hand (Actions > Deploy to pitcrew.club > Run workflow). Pushing to `main` never deploys | No accidental deploys, and the 48-hour freeze before events is easy to keep |
+| Dec 5 | Deploys run only by hand (Actions > Deploy to pitcrew.club > Run workflow). Pushing to `main` never deploys | No accidental deploys |
 | Dec 5 | Popup sign-in, not redirect | Redirect sign-in breaks in iPhone Safari when the site isn't on Firebase Hosting |
 | Dec 5 | The school seal is the home screen icon (white square background) | The club belongs to the school |
 | Dec 6 | The sign-in screen uses the "scoreboard" look: Big Shoulders Display for the wordmark and numbers, the system font for everything else, the seal top left, and a rally clock | Chosen from a design review. The owner likes the clock and keeps it for now, though it isn't required on the sign-in page |
@@ -129,6 +129,7 @@ Done once for Phase 2 on Dec 6. For a fresh project, or to repeat it: only when 
 | Dec 6 | The Game Bank "fits the minutes" filter is a toggle, on by default | Only 4 of the 159 games run 5 minutes or less. Turning it off shows the rest |
 | Dec 6 | Keep every finished Game Bank game, including ones whose notes say they need adapting. Keep the name My stuff | Owner's call. The club will curate the bank at meetings through the year |
 | Dec 6 | Event, task and partner deletes are permanent, behind a confirm sheet for events and segments | No archive is in v1 scope |
+| Dec 6 | No deploy freeze before events. The 48-hour rule is removed | The owner decided deploys happen whenever the owner asks |
 
 ## Design notes
 

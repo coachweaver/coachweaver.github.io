@@ -22,7 +22,7 @@ Scripts in `scripts/` use the emulators unless you add `--live`.
 ## Deploy
 
 Pushing to `main` does not deploy. To publish, open the repo on GitHub and go to
-Actions > Deploy to pitcrew.club > Run workflow. Never deploy within 48 hours of an event.
+Actions > Deploy to pitcrew.club > Run workflow. Deploy only when the owner asks.
 
 The deploy builds with the Firebase web config stored as GitHub repo variables (`VITE_FIREBASE_*`, `VITE_SCHOOL_DOMAIN`).
 

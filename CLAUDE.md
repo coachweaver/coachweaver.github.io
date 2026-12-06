@@ -238,7 +238,7 @@ Follow the 6 phases in the spec. One phase at a time, one feature per session. C
 
 ## Guardrails
 
-- Never deploy (run the Pages workflow or `firebase deploy`) without the owner asking. Never deploy within 48 hours of an event on the calendar.
+- Never deploy (run the Pages workflow or `firebase deploy`) without the owner asking.
 - Never commit secrets, service account keys, or `.env` files.
 - Never store student data outside Firestore. Never send student names or emails to the Anthropic API.
 - If a rule or requirement is unclear, ask instead of guessing.

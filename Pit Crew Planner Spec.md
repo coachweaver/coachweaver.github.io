@@ -218,8 +218,6 @@ The coach also asks officers two questions in a post-event check-in: "What slowe
 5. **AI coach.** Build the function, prompts, milestone check-ins, and accept-to-apply reformatting. *Done when the coach passes a 10-prompt voice test on a real event.*
 6. **Integrations.** Build calendar sync, emails, and reminders. *Done when one full countdown sends the right emails and calendar events.*
 
-Freeze deploys for 48 hours before every event.
-
 ## 9. Decisions made for review
 
 - **No archive.** The archive form approved it, but your coach answer said to ignore it completely. The later answer wins.
