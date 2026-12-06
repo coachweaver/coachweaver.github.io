@@ -11,6 +11,17 @@ This repo is public, so private details (calendar IDs, emails, billing) are not 
 - **Planned later, only when asked:** a Game Bank curation page and student game submissions (see the end of this file).
 - **Dev setup:** `npm run emulators`, then `node scripts/seedSettings.ts`, `node scripts/devUsers.ts` and `node scripts/importGames.ts` (with the spreadsheet in the folder), then `npm run dev`.
 
+## Sports schedule (added Dec 6, not yet deployed)
+
+A read-only Sports tab for everyone signed in, outside the 6 phases. The athletic director updates a Google Sheet, and the owner's agent syncs it daily into the public repo `grannyconger/sports` (`winter.js`, winter basketball for now). The rest of the year comes from that repo's `index.html` season schedule.
+
+- `shared/sports.ts`: reads both files as text and pulls out the JSON. Nothing from that repo runs on our site. Keeps date, sport, game type, opponent, home or away, venue, time and season, checks each one, and swaps in every sport the daily file covers so nothing is listed twice.
+- `functions/src/sports.ts` and `sportsSync` in `functions/src/index.ts`: run at 6 a.m. and 3 p.m. Eastern and save `sports/schedule`. If GitHub is down or a file breaks, the last good copy stays and the error is noted on the document.
+- `scripts/syncSports.ts` (`npm run sync:sports`, add `--live` for real data): the same sync, once, right now.
+- `src/screens/Sports.tsx`: upcoming games grouped by week (Sunday to Saturday), filters for sport and home or away, and a past games switch.
+- **To deploy:** `firebase deploy --only firestore:rules,functions`, then `node scripts/syncSports.ts --live`, then run the Pages workflow.
+- **If the agent adds more files** (for example spring sports in their own file), `SPORTS_SOURCE` in `shared/sports.ts` needs the new path.
+
 ## Phase status
 
 | Phase | Status | Notes |
