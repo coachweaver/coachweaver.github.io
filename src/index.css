@@ -16,6 +16,9 @@
   --tick-locked: rgb(255 255 255 / 0.34);
   --tick-open: rgb(100 149 237 / 0.22);
   --tick-open-edge: rgb(100 149 237 / 0.9);
+  --line: rgb(255 255 255 / 0.16); /* hairlines and card edges */
+  --surface: rgb(255 255 255 / 0.06); /* cards sit one step lighter than the page */
+  --nav-h: 60px;
 
   --display: 'Big Shoulders Display', 'DIN Condensed', 'Arial Narrow', sans-serif;
   --ui: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
@@ -33,10 +36,10 @@ body {
   background: var(--navy);
   color: var(--white);
   font-family: var(--ui);
-  padding: calc(env(safe-area-inset-top) + 20px) 20px calc(env(safe-area-inset-bottom) + 32px);
 }
 
 .page {
+  padding: calc(env(safe-area-inset-top) + 20px) 20px calc(env(safe-area-inset-bottom) + 32px);
   max-width: 1120px;
   margin: 0 auto;
   display: grid;
@@ -164,8 +167,8 @@ body {
 
 /* Wide screens: words and the button on the left, the clock gets the room on the right. */
 @media (min-width: 900px) {
-  body { padding-top: 48px; }
   .page {
+    padding-top: 48px;
     grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
     grid-template-areas: 'seal seal' 'lead clock';
     column-gap: 64px;
@@ -179,4 +182,140 @@ body {
   .clock-time .num { font-size: 10rem; }
   .ticks { height: 160px; gap: 4px; }
   .tick-labels { gap: 4px; }
+}
+
+/* ---------- Signed-in app shell ---------- */
+
+.shell {
+  min-height: 100dvh;
+  padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom));
+}
+
+/* Previewing as a viewer: the one solid block on the screen, so the state can't be missed. */
+.preview-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: calc(env(safe-area-inset-top) + 8px) 20px 8px;
+  background: var(--blue);
+  color: var(--navy);
+}
+.preview-banner p { margin: 0; font-size: 0.9375rem; line-height: 20px; font-weight: 600; }
+.banner-button {
+  flex: none;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 2px solid var(--navy);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--navy);
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.banner-button:active { background: var(--navy); color: var(--white); }
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: calc(env(safe-area-inset-top) + 16px) 20px 16px;
+}
+.preview-banner + .topbar { padding-top: 16px; }
+
+.screen-title {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 2.5rem;
+  line-height: 1;
+}
+
+/* A quiet action: text only, still a full 44px target. */
+.text-button {
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--blue);
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.text-button:active { color: var(--white); }
+.text-button:focus-visible,
+.nav-tab:focus-visible,
+.banner-button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.banner-button:focus-visible { outline-color: var(--navy); }
+
+.screen {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 0 20px 32px;
+}
+
+.stack { display: grid; gap: 16px; }
+
+.card {
+  display: grid;
+  gap: 16px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--surface);
+}
+.card-title { margin: 0; font-size: 1.125rem; line-height: 24px; font-weight: 700; }
+
+.facts { margin: 0; display: grid; gap: 12px; }
+.facts div { display: grid; gap: 2px; }
+.facts dt { font-size: 0.8125rem; line-height: 20px; color: var(--text-3); }
+.facts dd { margin: 0; font-size: 1rem; line-height: 24px; overflow-wrap: anywhere; }
+
+/* Empty states teach what the screen is for. */
+.empty { display: grid; gap: 8px; padding: 32px 0; max-width: 40ch; }
+.empty-title { margin: 0; font-size: 1.25rem; line-height: 28px; font-weight: 700; }
+.empty-text { margin: 0; font-size: 1rem; line-height: 24px; color: var(--text-2); text-wrap: pretty; }
+
+.navbar {
+  position: fixed;
+  inset: auto 0 0 0;
+  display: flex;
+  justify-content: center;
+  padding-bottom: env(safe-area-inset-bottom);
+  background: var(--navy);
+  border-top: 1px solid var(--line);
+}
+.nav-tab {
+  position: relative;
+  flex: 1 1 0;
+  max-width: 200px;
+  height: var(--nav-h);
+  border: 0;
+  background: none;
+  color: var(--text-3);
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.nav-tab[aria-current='page'] { color: var(--white); }
+/* The current tab gets a painted line on top, like a court line. */
+.nav-tab[aria-current='page']::before {
+  content: '';
+  position: absolute;
+  inset: -1px 24px auto;
+  height: 3px;
+  background: var(--blue);
+}
+@media (hover: hover) and (pointer: fine) {
+  .nav-tab:hover { color: var(--white); }
+  .text-button:hover { color: var(--white); }
 }

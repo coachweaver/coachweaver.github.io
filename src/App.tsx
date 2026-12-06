@@ -1,9 +1,24 @@
 import { useAuth } from './auth/useAuth'
 import { GoogleMark } from './components/GoogleMark'
 import { RallyClock } from './components/RallyClock'
+import { useRole } from './auth/useRole'
+import { AppShell } from './shell/AppShell'
+import { ModeProvider } from './shell/ModeContext'
+import type { User } from 'firebase/auth'
+
+function SignedIn({ user, onSignOut }: { user: User; onSignOut: () => void }) {
+  const role = useRole(user)
+  if (role.status === 'loading') return null // a blink while the role is read from the sign-in
+  return (
+    <ModeProvider role={role.role}>
+      <AppShell user={user} onSignOut={onSignOut} />
+    </ModeProvider>
+  )
+}
 
 export default function App() {
   const { state, signIn, signOut } = useAuth()
+  if (state.status === 'signedIn') return <SignedIn user={state.user} onSignOut={signOut} />
   const signingIn = state.status === 'signingIn'
   // While Firebase checks for a saved sign-in (usually a blink), only the seal and wordmark show.
   const ready = state.status !== 'loading'
@@ -28,13 +43,6 @@ export default function App() {
               )}
             </>
           )}
-
-          {state.status === 'signedIn' && (
-            <p className="lede">
-              You’re signed in as <strong>{state.user.displayName ?? state.user.email}</strong>. Event planning
-              opens here soon.
-            </p>
-          )}
         </div>
 
         {(state.status === 'signedOut' || signingIn) && (
@@ -42,14 +50,6 @@ export default function App() {
             <button className="button" onClick={signIn} aria-busy={signingIn}>
               <GoogleMark />
               {signingIn ? 'Signing in…' : 'Sign in with Google'}
-            </button>
-          </div>
-        )}
-
-        {state.status === 'signedIn' && (
-          <div className="actions">
-            <button className="button secondary" onClick={signOut}>
-              Sign out
             </button>
           </div>
         )}

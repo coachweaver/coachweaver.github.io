@@ -24,3 +24,15 @@ if (env.DEV && env.VITE_USE_EMULATORS === 'true') {
   connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true })
   connectFirestoreEmulator(db, '127.0.0.1', 8080)
 }
+
+// Dev and emulators only: lets a test (or you, in the browser console) sign in as one of the
+// fake accounts from scripts/devUsers.ts, e.g. __devSignIn('dev-officer'). It never exists in
+// a production build, because import.meta.env.DEV is false there and the code is removed.
+if (env.DEV && env.VITE_USE_EMULATORS === 'true') {
+  ;(window as unknown as Record<string, unknown>).__devSignIn = async (who: string) => {
+    const { GoogleAuthProvider, signInWithCredential } = await import('firebase/auth')
+    const email = `${who}@${SCHOOL_DOMAIN}`
+    const fakeToken = JSON.stringify({ sub: who, email, email_verified: true })
+    return signInWithCredential(auth, GoogleAuthProvider.credential(fakeToken))
+  }
+}
