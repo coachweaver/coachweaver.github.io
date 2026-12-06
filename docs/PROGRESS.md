@@ -61,6 +61,8 @@ Only when the owner asks, and not within 48 hours of an event. The order matters
 | Dec 6 | A Sponsor can't change their own role | Stops the club from locking itself out |
 | Dec 6 | Viewers can read only their own `users` record. Members and up can read the roster | Teachers and other students who sign in shouldn't see every club member's email |
 | Dec 6 | Required fields show read-only in Settings | The rules hardcode them (CLAUDE.md), so an editable list would disagree with what the database enforces |
+| Dec 6 | The 2026-27 school year ends May 14, 2027. Officer roles end after that day | Owner's answer |
+| Dec 6 | Cloud Functions run on Node 22, not Node 20 | Node 20 reached end of life in April 2026 |
 | Dec 6 | The school domain can't be changed from the app | A typo there would lock everyone out |
 
 ## Design notes
@@ -74,7 +76,5 @@ Only when the owner asks, and not within 48 hours of an event. The order matters
 ## Open questions for the owner
 
 1. Should the sign-in screen stay as it is, or wait for the rebrand?
-2. What is the last day of the 2026-27 school year? Settings starts with May 28, 2027 as a placeholder. Sponsors can change it in Settings.
-3. The home game time boxes per sport (Basketball, Football, Soccer, Volleyball) are guesses. Sponsors should check them in Settings.
-4. CLAUDE.md says Cloud Functions run on Node 20. Node 20 reached end of life in April 2026, and Google may already refuse new Node 20 deploys. Check before the first deploy, and switch to Node 22 if needed?
-5. Viewers can't read the roster, so in Phase 3 owner names on segments need another way to reach viewers (for example a name copied onto each segment). Decide then.
+2. The home game time boxes per sport (Basketball, Football, Soccer, Volleyball) are guesses. Sponsors should check them in Settings.
+3. Viewers can't read the roster, so in Phase 3 owner names on segments need another way to reach viewers (for example a name copied onto each segment). Decide then.

@@ -42,7 +42,7 @@ export type AppSettings = {
 
 export const DEFAULT_SETTINGS: AppSettings = {
   schoolDomain: 'greermiddlecollege.org',
-  schoolYearEnd: '2027-05-28',
+  schoolYearEnd: '2027-05-14',
   coachDailyCap: 30,
   coachingPrinciples: [
     'The crowd is part of the show, not an audience for announcements.',

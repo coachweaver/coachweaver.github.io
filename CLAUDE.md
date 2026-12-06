@@ -12,7 +12,7 @@ The owner is a teacher who builds with AI agents. Explain choices in plain langu
 
 - React + Vite + TypeScript, installable PWA (standalone manifest)
 - Hosting: GitHub Pages at pitcrew.club, from the repo `coachweaver/coachweaver.github.io` (decided Dec 5, 2026, replaces Firebase Hosting at plan.pitcrew.club). A GitHub Actions workflow builds and deploys, and it runs only when started by hand (`workflow_dispatch`). Pushing to `main` never deploys. The Firebase web config comes from repo variables at build time.
-- Firebase: Auth (Google, popup sign-in), Firestore, Cloud Functions (Node 20, TypeScript), Secret Manager. Project `pit-crew-planner` in the school's Google Cloud org
+- Firebase: Auth (Google, popup sign-in), Firestore, Cloud Functions (Node 22, TypeScript), Secret Manager. Project `pit-crew-planner` in the school's Google Cloud org
 - Firebase Trigger Email extension with school Workspace SMTP
 - Google Calendar API through a service account with edit access to a shared "Pit Crew" calendar
 - Anthropic API (Claude) called only from Cloud Functions
