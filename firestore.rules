@@ -1,8 +1,94 @@
 rules_version = '2';
 
-// Phase 1: everything is closed. Phase 2 adds roles and the school domain check.
+// Pit Crew Planner security rules.
+// Phase 2 covers sign-in, roles, the roster (users) and settings.
+// Events and everything under them arrive in Phase 3. Until then they stay closed.
 service cloud.firestore {
   match /databases/{database}/documents {
+
+    // ---------- Who is asking ----------
+
+    function settings() {
+      return get(/databases/$(database)/documents/settings/app).data;
+    }
+
+    // A verified Google account on the exact school domain (not a lookalike).
+    // The domain is read from settings/app, so it lives in one place.
+    function isSchoolUser() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && hasSchoolEmail(request.auth.token.email.lower().split('@'));
+    }
+
+    function hasSchoolEmail(parts) {
+      return parts.size() == 2 && parts[1] == settings().schoolDomain.lower();
+    }
+
+    // The role comes from the custom claim set by the setRole function.
+    // No claim means Viewer.
+    function role() {
+      return request.auth.token.get('role', 'viewer');
+    }
+
+    function isSponsor() {
+      return isSchoolUser() && role() == 'sponsor';
+    }
+
+    // Officer roles end on the school year end date (officerUntil, in ms, is set in the claim).
+    // After that date an officer is treated as a Member until a Sponsor carries them over.
+    function officerActive() {
+      return role() == 'officer'
+        && request.time.toMillis() < request.auth.token.get('officerUntil', 0);
+    }
+
+    function isEditor() {
+      return isSponsor() || (isSchoolUser() && officerActive());
+    }
+
+    function isMember() {
+      return isEditor() || (isSchoolUser() && (role() == 'member' || role() == 'officer'));
+    }
+
+    // Only these keys changed in this update.
+    function onlyChanges(keys) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys);
+    }
+
+    // ---------- Settings ----------
+
+    match /settings/app {
+      allow read: if isSchoolUser();
+      // Sponsors edit settings. The school domain can't be changed from the app,
+      // because a typo there would lock everyone out.
+      allow update: if isSponsor()
+        && request.resource.data.schoolDomain == resource.data.schoolDomain;
+      // Created once by the seed script (admin access skips these rules).
+      allow create, delete: if false;
+    }
+
+    // ---------- Roster ----------
+
+    match /users/{uid} {
+      // You can always read your own record. Club members can read the whole roster,
+      // because owner pickers need names. Viewers (teachers, admin, other students)
+      // see only themselves.
+      allow read: if isSchoolUser() && (request.auth.uid == uid || isMember());
+
+      // Records are created by the onUserCreated function. Role and officerUntil are
+      // written only by the setRole function, so the record always matches the claim.
+      allow create, delete: if false;
+
+      // Sponsors manage team, roster membership and active status.
+      allow update: if isSponsor()
+        && onlyChanges(['team', 'onRoster', 'active'])
+        && (request.resource.data.team == null
+            || request.resource.data.team in ['Production', 'Game Masters', 'Promo'])
+        && request.resource.data.onRoster is bool
+        && request.resource.data.active is bool;
+    }
+
+    // ---------- Everything else stays closed until its phase ----------
+
     match /{document=**} {
       allow read, write: if false;
     }
