@@ -7,6 +7,7 @@ import * as v1 from 'firebase-functions/v1'
 import { onDocumentWritten } from 'firebase-functions/v2/firestore'
 import { onSchedule } from 'firebase-functions/v2/scheduler'
 import { isSchoolEmail, planRoleChange, type Role } from './roles.js'
+import { syncSports } from './sports.js'
 import { handleEventWrite, handleSegmentWrite, mirrorPerson, refreshAllMilestones } from './planning.js'
 import type { PlanEvent, Segment } from '../../shared/types.js'
 
@@ -112,4 +113,9 @@ export const milestoneStatus = onSchedule({ schedule: 'every day 06:00', timeZon
 export const onUserWrite = onDocumentWritten('users/{uid}', async (e) => {
   const after = e.data?.after
   await mirrorPerson(e.params.uid, after?.exists ? (after.data() as Record<string, unknown>) : undefined)
+})
+
+// The athletics schedule, twice a day so the AD's morning and afternoon changes both show.
+export const sportsSync = onSchedule({ schedule: '0 6,15 * * *', timeZone: 'America/New_York' }, async () => {
+  await syncSports()
 })

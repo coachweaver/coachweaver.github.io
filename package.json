@@ -11,7 +11,8 @@
     "test": "vitest run",
     "test:rules": "PATH=/opt/homebrew/opt/openjdk@21/bin:$PATH firebase emulators:exec --only firestore --project demo-pit-crew \"vitest run --config vitest.rules.config.ts\"",
     "seed": "node scripts/seedSettings.ts",
-    "import:games": "node scripts/importGames.ts"
+    "import:games": "node scripts/importGames.ts",
+    "sync:sports": "node scripts/syncSports.ts"
   },
   "dependencies": {
     "firebase": "^13.4.0",

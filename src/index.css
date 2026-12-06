@@ -927,3 +927,17 @@ body {
 .form-sheet .more { border-top-color: #d9dfec; }
 .form-sheet .more summary { color: #1d4fb8; }
 .form-sheet .more.filters[open] { gap: 20px; padding-bottom: 8px; }
+
+/* ---------- Sports schedule ---------- */
+.sports-filters { display: grid; gap: 12px; }
+.game-days { list-style: none; margin: 0; padding: 0; display: grid; border-top: 1px solid var(--line); }
+.sports-row { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.sports-row.past { opacity: 0.6; }
+.sports-date { display: grid; align-content: start; gap: 2px; }
+.sports-dow { font-size: 0.8125rem; line-height: 18px; font-weight: 700; color: var(--text-2); }
+.sports-row.today .sports-dow { color: var(--blue); }
+.sports-day { font-family: var(--display); font-weight: 800; font-size: 1.25rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.sports-kind { font-weight: 400; color: var(--text-2); }
+.sports-match { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 0.9375rem; line-height: 22px; }
+.sports-match .status { font-size: 0.75rem; }
+@media (min-width: 640px) { .sports-filters { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: end; } }

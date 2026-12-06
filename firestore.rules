@@ -359,6 +359,11 @@ service cloud.firestore {
       allow read: if isSchoolUser();
       allow write: if false;
     }
+    // The athletics schedule, written only by the sportsSync function.
+    match /sports/{docId} {
+      allow read: if isSchoolUser();
+      allow write: if false;
+    }
     match /meta/gamesIndex {
       allow read: if isSchoolUser();
       allow write: if false;

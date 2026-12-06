@@ -1,7 +1,7 @@
-export type Tab = 'events' | 'mine' | 'roster' | 'settings'
+export type Tab = 'events' | 'sports' | 'mine' | 'roster' | 'settings'
 
-// Bottom tab bar, within thumb reach on a phone. Text labels only: there are at most four
-// tabs, and words are clearer than icons for My stuff and Roster.
+// Bottom tab bar, within thumb reach on a phone. Text labels only: there are at most five
+// tabs, and words are clearer than icons for Sports, My stuff and Roster.
 export function NavBar({
   tabs,
   current,

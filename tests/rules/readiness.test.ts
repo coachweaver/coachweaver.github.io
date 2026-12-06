@@ -435,6 +435,12 @@ describe('everything else under an event', () => {
     await assertFails(getDoc(doc(as('viewer'), 'templates/t1')))
     await assertFails(setDoc(doc(as('member'), 'templates/t2'), tpl))
   })
+  it('the sports schedule: anyone at school reads it, nobody writes it from the app', async () => {
+    await assertSucceeds(getDoc(doc(as('viewer'), 'sports/schedule')))
+    await assertFails(getDoc(doc(env.unauthenticatedContext().firestore(), 'sports/schedule')))
+    await assertFails(getDoc(doc(env.authenticatedContext('outsider', { email: 'outsider@gmail.com', email_verified: true, role: 'sponsor' }).firestore(), 'sports/schedule')))
+    await assertFails(setDoc(doc(as('sponsor'), 'sports/schedule'), { games: [] }))
+  })
   it('games and display names are read-only from the app', async () => {
     await assertSucceeds(getDoc(doc(as('viewer'), 'games/g1')))
     await assertSucceeds(getDoc(doc(as('viewer'), 'meta/gamesIndex')))
