@@ -5,8 +5,8 @@ This repo is public, so private details (calendar IDs, emails, billing) are not 
 
 ## Start here next time (as of Dec 6, 2026)
 
-- Phases 1 to 3 are live at pitcrew.club. Code, docs and the live site all match commit `1d4c45c` or later.
-- **Next:** Phase 4, rehearsal and after. Before building, list the files it will touch and wait for the owner's approval.
+- Phases 1 to 3 are live at pitcrew.club. Phase 4 is built, tested and committed (`ff69d0e`) but **not pushed or deployed**. Ask the owner first, and check the calendar for the 48-hour rule.
+- **Next:** deploy Phase 4 when the owner asks (steps below), then Phase 5, the AI coach. Before building, list the files it will touch and wait for the owner's approval.
 - **Club setup:** give members their roles in Roster after they first sign in. New accounts start as Viewers.
 - **Planned later, only when asked:** a Game Bank curation page and student game submissions (see the end of this file).
 - **Dev setup:** `npm run emulators`, then `node scripts/seedSettings.ts`, `node scripts/devUsers.ts` and `node scripts/importGames.ts` (with the spreadsheet in the folder), then `npm run dev`.
@@ -30,7 +30,7 @@ A read-only Sports tab for everyone signed in, outside the 6 phases. The athleti
 | 1. Setup | Done (Dec 6, 2026) | Sign-in tested on an iPhone in Safari with a school account |
 | 2. Foundation | Done (Dec 6, 2026) | All 5 features tested on the emulators, then deployed. The owner is the first Sponsor |
 | 3. Planning core | Done (Dec 6, 2026) | All 8 features tested on the emulators, then deployed. 159 games imported |
-| 4. Rehearsal and after | Not started | |
+| 4. Rehearsal and after | Built (Dec 6, 2026), not deployed | Rehearsal timer, printable run sheet with lock, debrief. Tested on the emulators |
 | 5. AI coach | Not started | Owner stores the Claude API key in Secret Manager |
 | 6. Integrations | Not started | Needs an SMTP app password or relay for the club email account, and a check that the service account can edit the shared calendar |
 
@@ -60,6 +60,21 @@ A read-only Sports tab for everyone signed in, outside the 6 phases. The athleti
   - Screens: event list, new event sheet (start blank, from a template, or by copying the last event), event page with a sticky clock strip and Plan, Tasks, Partners and Countdown tabs. The Plan tab has segment cards (view and edit in one card, Mark ready with a gaps sheet and jump links, sponsor override, move up and down, copy, delete), the energy arc, the ready check, event details, and Save as a template. A My stuff tab lists your tasks, your team's tasks and your segments across events.
   - `scripts/importGames.ts` (`npm run import:games`): reads `Game Bank Download.xlsx` into `games/` plus `meta/gamesIndex`. The spreadsheet comes from the private Game Bank repo and is git-ignored. 159 of its 163 filled rows are marked done.
   - `scripts/backfillPeople.ts`: fills `people` for accounts that signed in before Phase 3.
+
+## Phase 4 (built Dec 6, not deployed)
+
+- **Rehearsal timer** (`src/rehearsal/`): a big timer with a Next button. It survives a reload, saves planned and actual seconds per segment, and marks the Rehearsal milestone done.
+- **Run sheet** (`src/runsheet/`): clock times for pep rallies, phases for home games. Prints on one grayscale page. Officers or sponsors lock a signed-off Ready event, which also marks the Lock milestone done. Only a sponsor unlocks it, and it goes back to Ready.
+- **Debrief** (`shared/debrief.ts`, `functions/src/debrief.ts`, `src/debrief/DebriefCard.tsx`): a card at the top of the Plan tab once the event ends. It opens when the event ends (start time plus 30 minutes for a rally, the phase boxes or 2 hours for a home game, 3 p.m. if there is no start time). It closes at the end of the "Debrief closes" milestone day. Members answer once through the `submitDebrief` callable function. Everyone sees the count. Averages open to everyone at 3 answers, and the written answers open to members and up.
+- **Anonymity choice:** answers are never stored one by one. The function adds scores into sums (`debrief/scores`) and drops written answers at a random place in a list (`debrief/comments`), in the same transaction that writes `debriefSubmissions/{uid}`. A single answer document would share a write time with its submission record, which could tie it to a person. This replaces `debriefAnswers` from the CLAUDE.md data model. Nobody, sponsors included, can list who answered. The day 2 reminder (Phase 6) will read submissions with admin access.
+
+### Deploying Phase 4
+
+Only when the owner asks, and not within 48 hours of an event on the calendar.
+
+1. `git push`
+2. `firebase deploy --only firestore:rules,functions` (adds `submitDebrief`)
+3. Run the Pages workflow.
 
 ## Deploying Phase 3
 
