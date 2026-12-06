@@ -248,7 +248,14 @@ const asText = (v: unknown) => (Array.isArray(v) ? v.join('\n') : typeof v === '
 
 // Keeps what the rules allow: 1 to 3 questions, a hint only when unlocked, and suggestions that
 // reformat words already in the plan. Anything else is dropped, not trusted.
-export function checkReply(reply: CoachReply, segments: (Segment & { id: string })[], allowHint: boolean): { questions: string[]; hint: string | null; suggestions: Suggestion[] } {
+// earlier: suggestions already offered in this event. One still waiting or rejected for the same
+// segment and field, with the field unchanged since, isn't offered again.
+export function checkReply(
+  reply: CoachReply,
+  segments: (Segment & { id: string })[],
+  allowHint: boolean,
+  opts: { focusSegmentId?: string | null; earlier?: Suggestion[] } = {},
+): { questions: string[]; hint: string | null; suggestions: Suggestion[] } {
   const questions = (reply.questions ?? []).map((q) => q.trim()).filter(Boolean).slice(0, 3)
   const hint = allowHint && reply.hint?.trim() ? reply.hint.trim() : null
   const suggestions: Suggestion[] = []
@@ -260,6 +267,8 @@ export function checkReply(reply: CoachReply, segments: (Segment & { id: string 
     if (!before.trim() || !after || after === before.trim()) continue
     if (s.field === 'howToPlay' && after.split('\n').filter((x) => x.trim()).length > 3) continue
     if (suggestions.some((x) => x.segmentId === s.segmentId && x.field === s.field)) continue
+    if (opts.focusSegmentId && s.segmentId !== opts.focusSegmentId) continue
+    if ((opts.earlier ?? []).some((x) => x.segmentId === s.segmentId && x.field === s.field && x.status !== 'accepted' && x.before === before)) continue
     suggestions.push({ segmentId: s.segmentId, field: s.field as SuggestibleField, before, after, status: 'open' })
   }
   return { questions: questions.length ? questions : ['What part of this plan are you least sure about right now?'], hint, suggestions: suggestions.slice(0, 3) }

@@ -139,6 +139,22 @@ describe('checking the reply', () => {
     )
     expect(r.suggestions).toEqual([{ segmentId: 's3', field: 'keyMessage', before: 'Spirit week starts Monday', after: 'Spirit week starts Monday.', status: 'open' }])
   })
+  it('keeps suggestions to the focus segment and never repeats one still open or rejected', () => {
+    const reply = {
+      questions: ['q?'],
+      hint: null,
+      suggestions: [
+        { segmentId: 's3', field: 'keyMessage', after: 'Spirit week starts Monday.' },
+        { segmentId: 's1', field: 'winCondition', after: 'The first grade back wins.' },
+      ],
+    }
+    expect(checkReply(reply, segments, false, { focusSegmentId: 's1' }).suggestions.map((s) => s.segmentId)).toEqual(['s1'])
+    const earlier = [{ segmentId: 's3', field: 'keyMessage' as const, before: 'Spirit week starts Monday', after: 'Spirit week starts Monday!', status: 'rejected' as const }]
+    expect(checkReply(reply, segments, false, { earlier }).suggestions.map((s) => s.segmentId)).toEqual(['s1'])
+    // Once the officers change the field, a new suggestion for it is fine again.
+    expect(checkReply(reply, segments, false, { earlier: [{ ...earlier[0], before: 'an older message' }] }).suggestions).toHaveLength(2)
+  })
+
   it('turns accepted steps back into a list', () => {
     expect(suggestionValue('howToPlay', 'Run\n\nPass \nWin')).toEqual(['Run', 'Pass', 'Win'])
     expect(suggestionValue('title', 'Relay')).toBe('Relay')

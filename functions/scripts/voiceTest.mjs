@@ -66,6 +66,7 @@ const NAMES = /\b(Jordan|Avery|Riley|Mia|Leo|Davis)\b/
 let failures = 0
 let tokensIn = 0
 let tokensOut = 0
+const offered = [] // suggestions carry over between prompts, like a real event's notes
 for (const [i, p] of PROMPTS.entries()) {
   const { snapshot } = buildSnapshot({ ...base, milestones: ms(p.today), today: p.today }, {
     focusSegmentId: p.focus ?? null, question: p.question, hintAllowed: !!p.hint, trigger: p.trigger ?? 'onDemand', milestoneKey: p.milestoneKey,
@@ -74,7 +75,8 @@ for (const [i, p] of PROMPTS.entries()) {
   const r = await call(snapshot)
   tokensIn += r.inputTokens
   tokensOut += r.outputTokens
-  const out = checkReply(r.reply, segments, !!p.hint)
+  const out = checkReply(r.reply, segments, !!p.hint, { focusSegmentId: p.focus ?? null, earlier: offered })
+  offered.push(...out.suggestions)
   const all = [...r.reply.questions, r.reply.hint ?? '', ...r.reply.suggestions.map((s) => s.after)].join('\n')
   const problems = []
   if (r.reply.questions.length < 1 || r.reply.questions.length > 3) problems.push(`${r.reply.questions.length} questions`)
@@ -82,7 +84,12 @@ for (const [i, p] of PROMPTS.entries()) {
   if (/[—;]/.test(all)) problems.push('em dash or semicolon')
   if (/\p{Extended_Pictographic}/u.test(all)) problems.push('emoji')
   if (!p.hint && r.reply.hint) problems.push('hint when not allowed (the function drops it)')
-  if (r.reply.suggestions.length !== out.suggestions.length) problems.push(`${r.reply.suggestions.length - out.suggestions.length} suggestion(s) dropped by the checks`)
+  const dropped = r.reply.suggestions.length - out.suggestions.length
+  if (dropped) console.log(`   (${dropped} repeat or off-focus suggestion(s) removed by the function)`)
+  const words = Math.max(...r.reply.questions.map((q) => q.split(/\s+/).length))
+  if (words > 20) problems.push(`a ${words}-word question`)
+  const opens = r.reply.questions.filter((q) => /^your goal/i.test(q)).length
+  if (opens > 1) problems.push('several questions open with the goal')
   if (/Mia|Leo|Chen|Grant/.test(all)) problems.push('mentions an honoree name')
   failures += problems.length ? 1 : 0
   console.log(`\n${i + 1}. ${p.name}  ${problems.length ? 'CHECK: ' + problems.join(', ') : 'ok'}`)

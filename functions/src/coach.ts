@@ -15,6 +15,7 @@ import {
   hintAllowed,
   planFingerprint,
   type CoachReply,
+  type Suggestion,
   type SnapshotInput,
 } from '../../shared/coach.js'
 import { addDays, todayInSchool } from '../../shared/milestones.js'
@@ -120,9 +121,10 @@ export async function askCoach(caller: Caller, data: unknown, call: ModelCall, s
   const notes = db().collection(`events/${d.eventId}/coachNotes`)
   const target = segmentId ?? 'event'
   const fingerprint = planFingerprint(plan.segments, segmentId)
-  const earlier = await notes.where('target', '==', target).get()
-  const previous = earlier.docs
-    .filter((n) => n.get('trigger') === 'onDemand')
+  const allNotes = await notes.get()
+  const earlierSuggestions = allNotes.docs.flatMap((n) => (n.get('suggestions') ?? []) as Suggestion[])
+  const previous = allNotes.docs
+    .filter((n) => n.get('trigger') === 'onDemand' && n.get('target') === target)
     .map((n) => ({ fingerprint: n.get('fingerprint') as string, hint: n.get('hint') as string | null }))
   const allowHint = hintAllowed(previous, fingerprint)
 
@@ -146,7 +148,7 @@ export async function askCoach(caller: Caller, data: unknown, call: ModelCall, s
     throw new HttpsError('unavailable', 'The coach didn’t answer. Try again in a minute.')
   }
 
-  const checked = checkReply(result.reply, plan.segments, allowHint)
+  const checked = checkReply(result.reply, plan.segments, allowHint, { focusSegmentId: segmentId, earlier: earlierSuggestions })
   const ref = await notes.add({
     trigger: 'onDemand',
     target,
@@ -184,12 +186,13 @@ export async function milestoneCheckIns(call: ModelCall, now = Date.now()) {
         if (!plan) continue
         const { snapshot, labels } = buildSnapshot(plan, { hintAllowed: false, trigger: 'milestone', milestoneKey: key })
         const result = await call(snapshot)
+        const earlier = (await e.ref.collection('coachNotes').get()).docs.flatMap((n) => (n.get('suggestions') ?? []) as Suggestion[])
         await noteRef.create({
           trigger: 'milestone',
           target: 'event',
           segmentId: null,
           milestoneKey: key,
-          ...checkReply(result.reply, plan.segments, false),
+          ...checkReply(result.reply, plan.segments, false, { earlier }),
           labels,
           model: COACH_MODEL,
           inputTokens: result.inputTokens,

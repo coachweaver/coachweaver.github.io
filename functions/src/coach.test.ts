@@ -39,11 +39,13 @@ describe.skipIf(!onEmulator)('askCoach', () => {
     savedSettings = (await db.doc('settings/app').get()).data()
     await db.doc('settings/app').set({ coachDailyCap: 4, coachingPrinciples: ['Order matters.'], infoCapMin: 2 }, { merge: true })
     await db.doc('people/off1').set({ displayName: 'Jordan Lee', role: 'officer', team: 'Production' })
+    // The date matches the default offsets, so the onEventWrite trigger (if the functions
+    // emulator is running) writes the same milestone dates as this test.
     const ev = db.doc(`events/${eventId}`)
-    await ev.set({ type: 'pepRally', title: 'Winter rally', date: '2027-01-15', goals: ['Loud finish'], status: 'Planning' })
+    await ev.set({ type: 'pepRally', title: 'Winter rally', date: '2027-01-19', goals: ['Loud finish'], status: 'Planning' })
     await ev.collection('segments').doc('s1').set({ order: 1, type: 'info', title: 'Welcome', ownerUid: 'off1', minutes: 2, keyMessage: 'Jordan says spirit week starts Monday and also there is a dance', status: 'notReady' })
     await ev.collection('milestones').doc('drafts').set({ key: 'drafts', dueDate: '2027-01-05', status: 'due' })
-    await ev.collection('milestones').doc('ready').set({ key: 'ready', dueDate: '2027-01-08', status: 'upcoming' })
+    await ev.collection('milestones').doc('ready').set({ key: 'ready', dueDate: '2027-01-12', status: 'upcoming' })
     await db.doc('coachUsage/2027-01-05').delete()
   })
   beforeEach(() => {
@@ -115,7 +117,7 @@ describe.skipIf(!onEmulator)('askCoach', () => {
     const note = (await getFirestore().doc(`events/${eventId}/coachNotes/milestone-drafts`).get()).data()!
     expect(note).toMatchObject({ trigger: 'milestone', milestoneKey: 'drafts' })
 
-    await postEventCheckIns(schoolTimeToMs('2027-01-16', '06:00'))
+    await postEventCheckIns(schoolTimeToMs('2027-01-20', '06:00'))
     const post = (await getFirestore().doc(`events/${eventId}/coachNotes/postEvent`).get()).data()!
     expect(post.questions).toEqual(['What slowed our planning down?', 'What should next event’s planners do differently?'])
   })
