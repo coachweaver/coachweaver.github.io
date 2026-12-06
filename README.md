@@ -6,15 +6,18 @@ Plan pep rallies and home game events weeks ahead. Live at https://pitcrew.club.
 - `Pit Crew Planner Spec.md`: the product spec
 - `docs/PROGRESS.md`: phase status, decisions, design notes and open questions
 
-Phase 1 (setup) is done. Right now the site has one screen: Google sign-in for school accounts.
+Phases 1 (setup) and 2 (foundation) are built. The live site still shows only the Phase 1 sign-in screen until the next deploy.
 
 ## Run it on your computer
 
-1. `npm install`
+1. `npm install` and `npm --prefix functions install`
 2. Copy `.env.example` to `.env.local` and fill in the blanks (the Firebase web config). These values are public, but `.env` files stay out of git.
 3. In one terminal: `npm run emulators`. This starts a fake local Firebase, so you never touch real data. It needs Java (`brew install openjdk@21`). The script finds it on its own.
-4. In another terminal: `npm run dev`, then open the link it prints.
-5. `npm test` runs the tests. `npm run build` checks types and builds the site into `dist/`.
+4. In another terminal, once: `node scripts/seedSettings.ts` (default settings) and `node scripts/devUsers.ts` (one fake account per role).
+5. `npm run dev`, then open the link it prints. Sign in through the emulator's Google window, or in the browser console run `__devSignIn('dev-officer')` (also `dev-sponsor`, `dev-member`, `dev-viewer`).
+6. Tests: `npm test` (app logic), `npm --prefix functions test` (role logic), `npm run test:rules` (security rules, starts its own emulator, so stop `npm run emulators` first). `npm run build` checks types and builds the site into `dist/`.
+
+Scripts in `scripts/` use the emulators unless you add `--live`.
 
 ## Deploy
 
