@@ -5,11 +5,12 @@ This repo is public, so private details (calendar IDs, emails, billing) are not 
 
 ## Start here next time (as of Dec 6, 2026)
 
-- Phases 1 to 3 are live at pitcrew.club. Phase 4 is built, tested and committed (`ff69d0e`) but **not pushed or deployed**. Ask the owner first.
-- **Next:** deploy Phase 4 when the owner asks (steps below), then Phase 5, the AI coach. Before building, list the files it will touch and wait for the owner's approval.
+- Phases 1 to 4 are live at pitcrew.club. Phase 5 (AI coach) is built, tested and committed but **not pushed or deployed**. Ask the owner first.
+- **Blocker:** the Anthropic account behind the key has no credits, so every coach call fails with "credit balance is too low". The owner adds credits at console.anthropic.com > Billing (with a monthly spend limit), then runs the voice test (below).
+- **Next after that:** deploy Phase 5 when asked, then Phase 6, integrations. List the files first and wait for approval.
 - **Club setup:** give members their roles in Roster after they first sign in. New accounts start as Viewers.
 - **Planned later, only when asked:** a Game Bank curation page and student game submissions (see the end of this file).
-- **Dev setup:** `npm run emulators`, then `node scripts/seedSettings.ts`, `node scripts/devUsers.ts` and `node scripts/importGames.ts` (with the spreadsheet in the folder), then `npm run dev`.
+- **Dev setup:** `npm run emulators`, then `node scripts/seedSettings.ts`, `node scripts/devUsers.ts` and `node scripts/importGames.ts` (with the spreadsheet in the folder), then `npm run dev`. In the emulator, Ask the coach uses the real key from Secret Manager and the real model on emulator data, so it costs a cent or two per ask.
 
 ## Sports schedule (live since Dec 6)
 
@@ -31,7 +32,7 @@ A read-only Sports tab for everyone signed in, outside the 6 phases. The athleti
 | 2. Foundation | Done (Dec 6, 2026) | All 5 features tested on the emulators, then deployed. The owner is the first Sponsor |
 | 3. Planning core | Done (Dec 6, 2026) | All 8 features tested on the emulators, then deployed. 159 games imported |
 | 4. Rehearsal and after | Built (Dec 6, 2026), not deployed | Rehearsal timer, printable run sheet with lock, debrief. Tested on the emulators |
-| 5. AI coach | Not started | Owner stores the Claude API key in Secret Manager |
+| 5. AI coach | Built (Dec 6, 2026), not deployed | Key is in Secret Manager as `ANTHROPIC_API_KEY`. Needs API credits and the voice test |
 | 6. Integrations | Not started | Needs an SMTP app password or relay for the club email account, and a check that the service account can edit the shared calendar |
 
 ## What exists now
@@ -61,12 +62,31 @@ A read-only Sports tab for everyone signed in, outside the 6 phases. The athleti
   - `scripts/importGames.ts` (`npm run import:games`): reads `Game Bank Download.xlsx` into `games/` plus `meta/gamesIndex`. The spreadsheet comes from the private Game Bank repo and is git-ignored. 159 of its 163 filled rows are marked done.
   - `scripts/backfillPeople.ts`: fills `people` for accounts that signed in before Phase 3.
 
-## Phase 4 (built Dec 6, not deployed)
+## Phase 4 (live since Dec 6)
 
 - **Rehearsal timer** (`src/rehearsal/`): a big timer with a Next button. It survives a reload, saves planned and actual seconds per segment, and marks the Rehearsal milestone done.
 - **Run sheet** (`src/runsheet/`): clock times for pep rallies, phases for home games. Prints on one grayscale page. Officers or sponsors lock a signed-off Ready event, which also marks the Lock milestone done. Only a sponsor unlocks it, and it goes back to Ready.
 - **Debrief** (`shared/debrief.ts`, `functions/src/debrief.ts`, `src/debrief/DebriefCard.tsx`): a card at the top of the Plan tab once the event ends. It opens when the event ends (start time plus 30 minutes for a rally, the phase boxes or 2 hours for a home game, 3 p.m. if there is no start time). It closes at the end of the "Debrief closes" milestone day. Members answer once through the `submitDebrief` callable function. Everyone sees the count. Averages open to everyone at 3 answers, and the written answers open to members and up.
 - **Anonymity choice:** answers are never stored one by one. The function adds scores into sums (`debrief/scores`) and drops written answers at a random place in a list (`debrief/comments`), in the same transaction that writes `debriefSubmissions/{uid}`. A single answer document would share a write time with its submission record, which could tie it to a person. This replaces `debriefAnswers` from the CLAUDE.md data model. Nobody, sponsors included, can list who answered. The day 2 reminder (Phase 6) will read submissions with admin access.
+
+## Phase 5, AI coach (built Dec 6, not deployed)
+
+- **Model:** `claude-sonnet-5-5` (named in CLAUDE.md), medium effort, structured JSON output. The server-side refusal fallback (`fallbacks: "default"`) is on, so a rare safety decline retries on another model.
+- **Where:** a Coach card on the Plan tab and "Ask the coach" on each segment card, officers and sponsors only. Both open one sheet with an optional question and the notes so far.
+- **Privacy** (`shared/coach.ts`): people become "Officer A", "Member B" and so on. Partners become "Teacher A", "Coach A". Roster names typed into any text are swapped for labels. Honoree names and every link are withheld (the coach only learns whether they are filled). A test fails if any name reaches the snapshot. The label-to-name map is stored on the note in Firestore, and the app swaps names back on screen. Names of students who aren't on the roster can't be detected in free text, so officers shouldn't type them outside Honorees.
+- **Rules the function enforces, not just the prompt:** 1 to 3 questions. A hint only on the second ask about the same segment (or the whole event) with nothing changed, and only once (`planFingerprint`, `hintAllowed`). Suggestions only reformat words already in an allowed field. Nothing changes the plan until an officer taps Accept, and Accept is blocked if the plan changed since or the run sheet is locked.
+- **Cost control:** 30 asks a day for the whole club (`settings/app.coachDailyCap`), counted in `coachUsage/{date}`. A failed call gives the ask back. Every note logs input and output tokens.
+- **Check-ins:** the 6 a.m. job writes a coach note on the day each milestone (Kickoff to Lock) comes due, once each. The day after an event, a note asks officers the spec's two questions. That one needs no model call, and officers can type answers.
+- **Data model differences:** coach notes store `question`, `questions`, `hint`, `suggestions`, `labels`, `fingerprint` and `target` instead of a `messages[]` list. Post-event answers go in `answers`.
+- **Voice test** (the Phase 5 done check), from the `functions` folder after `npm run build`:
+  `ANTHROPIC_API_KEY=$(firebase functions:secrets:access ANTHROPIC_API_KEY --project pit-crew-planner) node scripts/voiceTest.mjs`
+  10 prompts on a sample event. It checks the rules a computer can check, then prints each reply to read for voice.
+
+### Deploying Phase 5
+
+1. `git push`
+2. `firebase deploy --only firestore:rules,functions` (adds `askCoach`, updates `milestoneStatus` with the check-ins and the secret)
+3. Run the Pages workflow.
 
 ### Deploying Phase 4
 
