@@ -9,7 +9,7 @@ This repo is public, so private details (calendar IDs, emails, billing) are not 
 |---|---|---|
 | 1. Setup | Done (Dec 6, 2026) | Sign-in tested on an iPhone in Safari with a school account |
 | 2. Foundation | Done (Dec 6, 2026) | All 5 features tested on the emulators, then deployed. The owner is the first Sponsor |
-| 3. Planning core | Not started | Needs `Game Bank Download.xlsx` in the project folder |
+| 3. Planning core | Built and tested on the emulators (Dec 6, 2026). Not pushed or deployed | All 8 features committed. Deploy steps below |
 | 4. Rehearsal and after | Not started | |
 | 5. AI coach | Not started | Owner stores the Claude API key in Secret Manager |
 | 6. Integrations | Not started | Needs an SMTP app password or relay for the club email account, and a check that the service account can edit the shared calendar |
@@ -33,7 +33,27 @@ This repo is public, so private details (calendar IDs, emails, billing) are not 
   - `src/lib/permissions.ts`: the roles table as one tested function. `src/shell/`: the tabs, "Preview as viewer", and mode context.
   - Screens: Events (an empty state until Phase 3), Roster (Sponsors only: role changes with a confirm sheet and undo, team picker), Settings (everyone can read it, Sponsors edit one section at a time).
 
-## Deploying functions and rules
+- **Phase 3 (on the emulators, not deployed yet):**
+  - `firestore.rules`: the readiness gate (one check per segment type, none flags, info cap, sponsor override with a reason), events, segments, tasks, coordination, milestones, templates, games and `people`. 173 rules tests in `tests/rules/`.
+  - `shared/`: readiness, clock, energy and milestone logic used by both the app and the functions, with tests.
+  - `functions/src/planning.ts`: recomputes `missingFields` and the event summary on every segment write, keeps milestones in step with the event date, runs the 6 a.m. milestone status check, mirrors display names into `people`, and deletes an event's subcollections when the event is deleted.
+  - Screens: event list, new event sheet (start blank, from a template, or by copying the last event), event page with a sticky clock strip and Plan, Tasks, Partners and Countdown tabs. The Plan tab has segment cards (view and edit in one card, Mark ready with a gaps sheet and jump links, sponsor override, move up and down, copy, delete), the energy arc, the ready check, event details, and Save as a template. A My stuff tab lists your tasks, your team's tasks and your segments across events.
+  - `scripts/importGames.ts` (`npm run import:games`): reads `Game Bank Download.xlsx` into `games/` plus `meta/gamesIndex`. The spreadsheet comes from the private Game Bank repo and is git-ignored. 159 of its 163 filled rows are marked done.
+  - `scripts/backfillPeople.ts`: fills `people` for accounts that signed in before Phase 3.
+
+## Deploying Phase 3
+
+Only when the owner asks, and not within 48 hours of an event on the calendar.
+
+1. `gcloud auth application-default login` (if the sign-in has expired)
+2. `firebase deploy --only firestore:rules,firestore:indexes,functions`
+3. `node scripts/backfillPeople.ts --live`
+4. With `Game Bank Download.xlsx` in the project folder: `node scripts/importGames.ts --live`
+5. Run the Pages workflow (Actions > Deploy to pitcrew.club > Run workflow).
+
+The indexes in `firestore.indexes.json` let My stuff search tasks and segments across every event. They can take a few minutes to build after the deploy, and My stuff shows nothing until they finish.
+
+## Deploying functions and rules (first time)
 
 Done once for Phase 2 on Dec 6. For a fresh project, or to repeat it: only when the owner asks, and not within 48 hours of an event. The order matters, because the rules read `settings/app` and lock everyone out if it's missing. The first functions deploy can fail with "Repository gcf-artifacts not found". Deploying again fixes it.
 
@@ -64,6 +84,13 @@ Done once for Phase 2 on Dec 6. For a fresh project, or to repeat it: only when 
 | Dec 6 | The 2026-27 school year ends May 14, 2027. Officer roles end after that day | Owner's answer |
 | Dec 6 | Cloud Functions run on Node 22, not Node 20 | Node 20 reached end of life in April 2026 |
 | Dec 6 | The school domain can't be changed from the app | A typo there would lock everyone out |
+| Dec 6 | Names come from a `people` collection: display name, team and role only, no emails, readable by everyone signed in. A function keeps it in step with `users` | Owner chose option A. Viewers can see who owns a segment without seeing the roster's emails |
+| Dec 6 | A game segment lists 6 supplies at most | Checking 8 supplies inside the security rules went past Firestore's limit on how much one rule can evaluate |
+| Dec 6 | Segments reorder with Move up and Move down buttons, not drag | Buttons are reliable with a thumb and with a keyboard or screen reader. A move changes only `order`, so it skips the gate and officers can move a segment a sponsor overrode |
+| Dec 6 | A template keeps segment content but drops dates and people (owners, presenter, setup person, supply bringers). Copying the last event works the same way. Copying a single segment inside an event keeps its people | People change between events. Every copied segment starts Not ready so the gate runs again |
+| Dec 6 | Picking a Game Bank game fills in the title, the first 3 steps, the supplies (up to 6) and `gameId`. The segment stays or goes back to Not ready | The bank's games are written for classrooms, so officers still rewrite them for the gym |
+| Dec 6 | The Game Bank "fits the minutes" filter is a toggle, on by default | Only 4 of the 159 games run 5 minutes or less. Turning it off shows the rest |
+| Dec 6 | Event, task and partner deletes are permanent, behind a confirm sheet for events and segments | No archive is in v1 scope |
 
 ## Design notes
 
@@ -77,4 +104,6 @@ Done once for Phase 2 on Dec 6. For a fresh project, or to repeat it: only when 
 
 1. Should the sign-in screen stay as it is, or wait for the rebrand?
 2. The home game time boxes per sport (Basketball, Football, Soccer, Volleyball) are guesses. Sponsors should check them in Settings.
-3. Viewers can't read the roster, so in Phase 3 owner names on segments need another way to reach viewers (for example a name copied onto each segment). Decide then.
+3. Most Game Bank games are 15-minute class activities. Should the club add short rally games to the bank, or is the bank mainly for ideas?
+4. Some Game Bank rows have notes saying the game needs adapting (for example boy-girl pairings). Editors see those notes in the picker. Should any games be left out of the import instead?
+5. Is My stuff the right name for the tab with your own tasks and segments?
