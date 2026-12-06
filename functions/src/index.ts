@@ -8,6 +8,7 @@ import { onDocumentWritten } from 'firebase-functions/v2/firestore'
 import { onSchedule } from 'firebase-functions/v2/scheduler'
 import { isSchoolEmail, planRoleChange, type Role } from './roles.js'
 import { syncSports } from './sports.js'
+import { submitDebrief as runDebrief } from './debrief.js'
 import { handleEventWrite, handleSegmentWrite, mirrorPerson, refreshAllMilestones } from './planning.js'
 import type { PlanEvent, Segment } from '../../shared/types.js'
 
@@ -118,4 +119,12 @@ export const onUserWrite = onDocumentWritten('users/{uid}', async (e) => {
 // The athletics schedule, twice a day so the AD's morning and afternoon changes both show.
 export const sportsSync = onSchedule({ schedule: '0 6,15 * * *', timeZone: 'America/New_York' }, async () => {
   await syncSports()
+})
+
+// ---------- Debrief (Phase 4) ----------
+
+export const submitDebrief = onCall(async (request) => {
+  if (!request.auth) throw new HttpsError('unauthenticated', 'Sign in first.')
+  const settings = await readSettings()
+  return runDebrief({ uid: request.auth.uid, token: request.auth.token as Record<string, unknown> }, request.data, settings.schoolDomain)
 })

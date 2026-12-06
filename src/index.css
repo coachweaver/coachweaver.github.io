@@ -1013,3 +1013,23 @@ body {
   .rs-owner, .rs-facts { padding-left: 48px; }
   .rs-phase-title { font-size: 10pt; margin-top: 4px; color: #000; }
 }
+
+/* ---------- Debrief ---------- */
+.debrief-head { display: grid; gap: 4px; }
+.debrief-form { display: grid; gap: 20px; }
+.chips.scale { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.scale-ends { display: flex; justify-content: space-between; font-size: 0.8125rem; line-height: 16px; color: var(--text-3); }
+.optional { margin-left: 4px; font-weight: 400; color: var(--text-3); }
+.success { margin: 0; padding: 12px; border-radius: 4px; background: var(--blue); color: var(--navy); font-size: 0.875rem; line-height: 20px; font-weight: 600; }
+.debrief-results { display: grid; gap: 24px; }
+.score-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
+.score-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px; align-items: end; }
+.score-q { font-size: 0.9375rem; line-height: 20px; color: var(--text-2); text-wrap: pretty; }
+.score-num { font-family: var(--display); font-size: 1.75rem; line-height: 1; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.score-of { font-family: var(--ui); font-size: 0.8125rem; font-weight: 500; color: var(--text-3); }
+.score-bar { grid-column: 1 / -1; height: 6px; border-radius: 3px; background: rgb(255 255 255 / 0.12); overflow: hidden; }
+.score-bar span { display: block; height: 100%; border-radius: 3px; background: var(--blue); }
+.comment-group { display: grid; gap: 8px; }
+.comment-q { margin: 0; font-size: 0.875rem; line-height: 20px; font-weight: 600; color: var(--text-2); }
+.comment-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.comment-list li { padding: 10px 12px; border-left: 2px solid var(--line); background: rgb(255 255 255 / 0.04); font-size: 0.9375rem; line-height: 22px; overflow-wrap: anywhere; }

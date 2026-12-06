@@ -8,6 +8,7 @@ import { PartnerList } from '../tasks/PartnerList'
 import { TaskList } from '../tasks/TaskList'
 import { RehearsalTimer } from '../rehearsal/RehearsalTimer'
 import { RunSheet } from '../runsheet/RunSheet'
+import { DebriefCard } from '../debrief/DebriefCard'
 import { ReuseCard } from '../templates/ReuseCard'
 import { duplicateSegment } from '../templates/data'
 import { useMode } from '../shell/ModeContext'
@@ -88,6 +89,13 @@ export function EventPage({ id, sub, user }: { id: string; sub?: string; user: U
 
       {tab === 'plan' && (
         <>
+          <DebriefCard
+            eventId={id}
+            event={e}
+            rallyMin={settings.settings.eventTypes.pepRally.totalMin}
+            closeDays={settings.settings.eventTypes[e.type].milestoneOffsets.debriefClose}
+            uid={user.uid}
+          />
           <SegmentList
             event={e}
             segments={segs}
