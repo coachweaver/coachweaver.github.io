@@ -16,7 +16,7 @@ This repo is public, so private details (calendar IDs, emails, billing) are not 
 
 ## What exists now
 
-- **Live site:** https://pitcrew.club (GitHub Pages). It shows the sign-in screen only.
+- **Live site:** https://pitcrew.club (GitHub Pages). It shows the sign-in screen only. Last deployed Dec 6, 2026 (commit 585e65a, the scoreboard sign-in screen).
 - **Firebase project:** `pit-crew-planner` in the school's Google Cloud org, on the Blaze plan with a $10 budget alert. Firestore is created, and all rules deny everything until Phase 2. Google sign-in is on, and pitcrew.club and www.pitcrew.club are approved sign-in domains.
 - **Service account** `pit-crew-calendar` for calendar sync. No key file exists or should ever be downloaded.
 - **Code:** a Vite + React + TypeScript app that can be installed to a phone's home screen.
