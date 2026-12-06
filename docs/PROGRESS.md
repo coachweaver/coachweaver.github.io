@@ -9,14 +9,14 @@ This repo is public, so private details (calendar IDs, emails, billing) are not 
 |---|---|---|
 | 1. Setup | Done (Dec 6, 2026) | Sign-in tested on an iPhone in Safari with a school account |
 | 2. Foundation | Done (Dec 6, 2026) | All 5 features tested on the emulators, then deployed. The owner is the first Sponsor |
-| 3. Planning core | Built and tested on the emulators (Dec 6, 2026). Not pushed or deployed | All 8 features committed. Deploy steps below |
+| 3. Planning core | Done (Dec 6, 2026) | All 8 features tested on the emulators, then deployed. 159 games imported |
 | 4. Rehearsal and after | Not started | |
 | 5. AI coach | Not started | Owner stores the Claude API key in Secret Manager |
 | 6. Integrations | Not started | Needs an SMTP app password or relay for the club email account, and a check that the service account can edit the shared calendar |
 
 ## What exists now
 
-- **Live site:** https://pitcrew.club (GitHub Pages). Sign-in, then Events (empty until Phase 3), Roster (Sponsors) and Settings. Last deployed Dec 6, 2026 (commit 5bb551a, Phase 2).
+- **Live site:** https://pitcrew.club (GitHub Pages). Sign-in, then Events (empty until Phase 3), Roster (Sponsors) and Settings. Last deployed Dec 6, 2026 (Phase 3). The owner approved deploying inside the 48-hour window before a Pit Crew Meeting on Dec 8, since meetings aren't app events.
 - **Firebase project:** `pit-crew-planner` in the school's Google Cloud org, on the Blaze plan with a $10 budget alert. Firestore holds `settings/app` (seeded Dec 6) and `users`. The Phase 2 rules are live. Functions `setRole` and `onUserCreated` run on Node 22 in us-central1. Google sign-in is on, and pitcrew.club and www.pitcrew.club are approved sign-in domains.
 - **Service account** `pit-crew-calendar` for calendar sync. No key file exists or should ever be downloaded.
 - **Code:** a Vite + React + TypeScript app that can be installed to a phone's home screen.
@@ -33,7 +33,7 @@ This repo is public, so private details (calendar IDs, emails, billing) are not 
   - `src/lib/permissions.ts`: the roles table as one tested function. `src/shell/`: the tabs, "Preview as viewer", and mode context.
   - Screens: Events (an empty state until Phase 3), Roster (Sponsors only: role changes with a confirm sheet and undo, team picker), Settings (everyone can read it, Sponsors edit one section at a time).
 
-- **Phase 3 (on the emulators, not deployed yet):**
+- **Phase 3 (live since Dec 6):**
   - `firestore.rules`: the readiness gate (one check per segment type, none flags, info cap, sponsor override with a reason), events, segments, tasks, coordination, milestones, templates, games and `people`. 173 rules tests in `tests/rules/`.
   - `shared/`: readiness, clock, energy and milestone logic used by both the app and the functions, with tests.
   - `functions/src/planning.ts`: recomputes `missingFields` and the event summary on every segment write, keeps milestones in step with the event date, runs the 6 a.m. milestone status check, mirrors display names into `people`, and deletes an event's subcollections when the event is deleted.
@@ -50,6 +50,8 @@ Only when the owner asks, and not within 48 hours of an event on the calendar.
 3. `node scripts/backfillPeople.ts --live`
 4. With `Game Bank Download.xlsx` in the project folder: `node scripts/importGames.ts --live`
 5. Run the Pages workflow (Actions > Deploy to pitcrew.club > Run workflow).
+
+Done Dec 6. The first functions deploy failed for the three Firestore triggers with an Eventarc "Permission denied" error, which happens the first time a project uses 2nd gen triggers. Deploying again about 3 minutes later worked.
 
 The indexes in `firestore.indexes.json` let My stuff search tasks and segments across every event. They can take a few minutes to build after the deploy, and My stuff shows nothing until they finish.
 
