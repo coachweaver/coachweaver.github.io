@@ -584,3 +584,190 @@ body {
   .sheet[open], .toast { animation: fade-in 150ms ease; }
   .button:active:not(:disabled), .banner-button:active, .chip:active span, .toast-button:active { transform: none; }
 }
+
+/* ---------- Status words ---------- */
+
+/* Always a word, never colour alone. Tones: neutral, good, warn, bad. */
+.status {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 0.8125rem;
+  line-height: 20px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.status-neutral { background: rgb(255 255 255 / 0.12); color: var(--white); }
+.status-good { background: var(--blue); color: var(--navy); }
+.status-warn { background: #ffd479; color: #2a1f00; }
+.status-bad { background: #ffe1e1; color: #8a1010; }
+
+.muted { color: var(--text-3); }
+.text-button.danger { color: #ff9c9c; justify-self: start; }
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  color: var(--white);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+.back-link span { font-size: 1.5rem; line-height: 1; margin-top: -2px; }
+.back-link:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+/* ---------- Event list ---------- */
+
+.event-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.more .event-list { margin-top: 8px; }
+.event-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 12px 14px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--white);
+  text-decoration: none;
+  transition: background-color 150ms ease;
+}
+.event-card:active { background: rgb(255 255 255 / 0.1); }
+.event-card:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) { .event-card:hover { background: rgb(255 255 255 / 0.09); } }
+
+/* The date as a little scoreboard tile, in the display face. */
+.date-block {
+  display: grid;
+  justify-items: center;
+  width: 48px;
+  padding: 4px 0 6px;
+  border-radius: 4px;
+  background: rgb(255 255 255 / 0.08);
+}
+.date-month { font-size: 0.75rem; line-height: 16px; font-weight: 700; color: var(--text-2); }
+.date-day { font-family: var(--display); font-weight: 800; font-size: 1.75rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.event-main { display: grid; gap: 2px; min-width: 0; }
+.event-title { font-size: 1.0625rem; line-height: 24px; font-weight: 700; overflow-wrap: anywhere; }
+.event-meta { margin: 0; font-size: 0.875rem; line-height: 20px; color: var(--text-2); }
+
+/* ---------- Event page ---------- */
+
+.event-head { display: grid; gap: 4px; }
+.event-head-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.event-name {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 2.25rem;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.sticky-strip { position: sticky; top: 0; z-index: 2; margin: 0 -20px; padding: 8px 20px; background: var(--navy); }
+.strip {
+  display: grid;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 4px;
+  background: rgb(255 255 255 / 0.08);
+  font-size: 0.9375rem;
+  line-height: 20px;
+}
+.strip-line { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.strip strong { font-variant-numeric: tabular-nums; }
+.strip-bar { height: 6px; border-radius: 3px; background: rgb(255 255 255 / 0.14); overflow: hidden; }
+.strip-bar span { display: block; height: 100%; background: var(--blue); transition: width 250ms var(--ease-out); }
+.strip-phases { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; font-size: 0.8125rem; color: var(--text-2); }
+.strip-phases li { font-variant-numeric: tabular-nums; }
+.strip-phases strong { color: var(--white); }
+/* Over time: the strip turns red, in words too. */
+.strip.over { background: #ffe1e1; color: #8a1010; }
+.strip.over .strip-bar { background: rgb(138 16 16 / 0.2); }
+.strip.over .strip-bar span { background: #b3261e; }
+.strip.over .strip-phases { color: #8a1010; }
+.strip.over .strip-phases strong { color: #8a1010; }
+.strip-phases li.over { font-weight: 700; text-decoration: underline; }
+
+.subtabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
+.subtab {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 12px;
+  color: var(--text-3);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: color 150ms ease;
+}
+.subtab[aria-current='page'] { color: var(--white); }
+.subtab[aria-current='page']::after { content: ''; position: absolute; left: 12px; right: 12px; bottom: -1px; height: 3px; background: var(--blue); }
+.subtab:focus-visible { outline: 2px solid var(--blue); outline-offset: -2px; }
+
+.goals { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
+
+.checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.checks li { display: flex; gap: 10px; font-size: 1rem; line-height: 24px; }
+.check-mark { width: 20px; flex: none; text-align: center; font-weight: 700; }
+.checks li.ok .check-mark { color: var(--blue); }
+.checks li.todo { color: var(--text-2); }
+
+/* ---------- Countdown ---------- */
+
+.countdown { list-style: none; margin: 0; padding: 0; display: grid; }
+.milestone { display: grid; gap: 4px; padding: 14px 0 14px 20px; border-left: 2px solid var(--line); position: relative; }
+.milestone::before {
+  content: '';
+  position: absolute;
+  left: -7px;
+  top: 19px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--navy);
+  border: 2px solid rgb(255 255 255 / 0.5);
+}
+.milestone-done { border-left-color: var(--blue); }
+.milestone-done::before { background: var(--blue); border-color: var(--blue); }
+.milestone-behind::before { border-color: #ff9c9c; background: #ff9c9c; }
+.milestone-due::before { border-color: #ffd479; }
+.milestone-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.milestone-name { font-size: 1.0625rem; line-height: 24px; font-weight: 700; }
+.milestone-date { margin: 0; font-size: 0.875rem; line-height: 20px; color: var(--text-2); }
+.milestone-must { margin: 0; font-size: 0.9375rem; line-height: 22px; color: var(--text-2); }
+
+.check { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-size: 0.9375rem; font-weight: 600; cursor: pointer; justify-self: start; }
+.check input { width: 22px; height: 22px; margin: 0; accent-color: var(--blue); }
+
+/* ---------- Form sheets ---------- */
+
+.form-sheet { max-height: 92dvh; }
+.form-sheet .sheet-body { grid-template-rows: auto minmax(0, 1fr) auto; max-height: 92dvh; padding-top: 16px; }
+.sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.sheet-close { min-height: 44px; padding: 0 4px; border: 0; background: none; color: #1d4fb8; font: inherit; font-weight: 600; cursor: pointer; }
+.sheet-scroll { overflow-y: auto; display: grid; gap: 20px; align-content: start; margin: 0 -20px; padding: 4px 20px 8px; overscroll-behavior: contain; }
+/* Inside a white sheet, fields and chips switch to dark-on-light. */
+.form-sheet .field-label, .form-sheet .choices legend { color: #2b3a5c; }
+.form-sheet .hint { color: #4a587a; }
+.form-sheet .input { background: var(--white); color: var(--navy); border-color: #8a96b3; }
+.form-sheet .input::placeholder { color: #6b7896; }
+.form-sheet .input:focus-visible { outline-color: #1d4fb8; border-color: #1d4fb8; }
+.form-sheet .chip span { color: #2b3a5c; border-color: #8a96b3; }
+.form-sheet .chip input:checked + span { background: var(--navy); border-color: var(--navy); color: var(--white); }
+.form-sheet .text-button { color: #1d4fb8; }
+.form-sheet .sheet-actions .problems { margin-bottom: 4px; }
+
+.chips.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.field-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.goal-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; }
+.goal-row .field { gap: 0; }

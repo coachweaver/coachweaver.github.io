@@ -18,3 +18,32 @@ export function lastDayOf(untilMs: number): string {
     timeZone: SCHOOL_TIME_ZONE,
   })
 }
+
+// "Fri, Jan 15" for a YYYY-MM-DD date.
+export function formatEventDate(isoDate: string, withYear = false): string {
+  return new Date(`${isoDate}T12:00:00`).toLocaleDateString('en-US', {
+    weekday: 'short',
+    month: 'short',
+    day: 'numeric',
+    ...(withYear ? { year: 'numeric' } : {}),
+  })
+}
+
+export function shortDate(isoDate: string): string {
+  return new Date(`${isoDate}T12:00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+}
+
+// "Today", "Tomorrow", "In 23 days", "3 days ago".
+export function daysAwayText(days: number): string {
+  if (days === 0) return 'Today'
+  if (days === 1) return 'Tomorrow'
+  if (days === -1) return 'Yesterday'
+  return days > 0 ? `In ${days} days` : `${-days} days ago`
+}
+
+// "3:30 PM" for "15:30".
+export function formatTime(hhmm?: string): string {
+  if (!hhmm) return ''
+  const [h, m] = hhmm.split(':').map(Number)
+  return new Date(2000, 0, 1, h, m).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })
+}

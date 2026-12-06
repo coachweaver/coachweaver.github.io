@@ -1,0 +1,78 @@
+import type { User } from 'firebase/auth'
+import { Countdown } from '../events/Countdown'
+import { useEvent, useMilestones, usePeople, useSegments } from '../events/data'
+import { EventDetails } from '../events/EventDetails'
+import { ReadyCheck } from '../events/ReadyCheck'
+import { StatusChip } from '../events/StatusChip'
+import { SummaryStrip } from '../events/SummaryStrip'
+import { daysAwayText, formatEventDate, formatTime } from '../lib/dates'
+import { useSettings } from '../settings/useSettings'
+import { daysBetween, todayInSchool } from '../../shared/milestones'
+
+export type EventTab = 'plan' | 'countdown'
+const TABS: { key: EventTab; label: string }[] = [
+  { key: 'plan', label: 'Plan' },
+  { key: 'countdown', label: 'Countdown' },
+]
+
+export function EventPage({ id, sub, user }: { id: string; sub?: string; user: User }) {
+  const event = useEvent(id)
+  const segments = useSegments(id)
+  const milestones = useMilestones(id)
+  const settings = useSettings()
+  const people = usePeople()
+  const tab: EventTab = TABS.some((t) => t.key === sub) ? (sub as EventTab) : 'plan'
+
+  if (event.status === 'error' || (event.status === 'ready' && !event.data)) {
+    return (
+      <section className="empty">
+        <h2 className="empty-title">This event isn’t here</h2>
+        <p className="empty-text">It may have been deleted. Go back to Events to see what’s coming up.</p>
+        <a className="button secondary" href="#/events">
+          Back to events
+        </a>
+      </section>
+    )
+  }
+  if (event.status !== 'ready' || segments.status !== 'ready' || settings.status !== 'ready') return null
+  const e = event.data!
+  const segs = segments.data
+  const showMin = settings.settings.eventTypes.pepRally.showMin
+  const days = daysBetween(todayInSchool(), e.date)
+
+  return (
+    <div className="stack event-page">
+      <header className="event-head">
+        <div className="event-head-top">
+          <h2 className="event-name">{e.title}</h2>
+          <StatusChip status={e.status} />
+        </div>
+        <p className="event-meta">
+          {e.type === 'pepRally' ? 'Pep rally' : `Home game${e.sport ? ` · ${e.sport}` : ''}`} · {formatEventDate(e.date)}
+          {e.startTime ? ` at ${formatTime(e.startTime)}` : ''} · {daysAwayText(days)}
+        </p>
+      </header>
+
+      <div className="sticky-strip">
+        <SummaryStrip event={e} segments={segs} showMin={showMin} />
+      </div>
+
+      <nav className="subtabs" aria-label="Event sections">
+        {TABS.map((t) => (
+          <a key={t.key} className="subtab" href={`#/events/${id}/${t.key}`} aria-current={t.key === tab ? 'page' : undefined}>
+            {t.label}
+          </a>
+        ))}
+      </nav>
+
+      {tab === 'plan' && (
+        <>
+          <ReadyCheck event={e} signedOffName={people.name(e.signedOffBy)} uid={user.uid} />
+          <EventDetails event={e} />
+        </>
+      )}
+
+      {tab === 'countdown' && <Countdown eventId={id} type={e.type} milestones={milestones.status === 'ready' ? milestones.data : []} />}
+    </div>
+  )
+}

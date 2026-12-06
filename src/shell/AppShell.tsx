@@ -1,19 +1,22 @@
 import type { User } from 'firebase/auth'
 import { isEditorRole } from '../lib/permissions'
+import { EventPage } from '../screens/EventPage'
 import { Events } from '../screens/Events'
 import { Roster } from '../screens/Roster'
 import { Settings } from '../screens/Settings'
 import { useMode } from './ModeContext'
 import { NavBar, type Tab } from './NavBar'
-import { useHashTab } from './useHashTab'
+import { useRoute } from './useRoute'
 
 const TITLES: Record<Tab, string> = { events: 'Events', roster: 'Roster', settings: 'Settings' }
 
 export function AppShell({ user, onSignOut }: { user: User; onSignOut: () => void }) {
   const mode = useMode()
+  const route = useRoute()
   // Hand-ordered: the core task first, settings last, the sponsor-only roster between them.
   const tabs: Tab[] = mode.can('manageClub') ? ['events', 'roster', 'settings'] : ['events', 'settings']
-  const [tab, setTab] = useHashTab(tabs, 'events')
+  const tab: Tab = (tabs as string[]).includes(route.tab) ? (route.tab as Tab) : 'events'
+  const eventId = tab === 'events' ? route.id : undefined
   const canPreview = isEditorRole(mode.role)
 
   return (
@@ -28,7 +31,13 @@ export function AppShell({ user, onSignOut }: { user: User; onSignOut: () => voi
       )}
 
       <header className="topbar">
-        <h1 className="screen-title">{TITLES[tab]}</h1>
+        {eventId ? (
+          <a className="back-link" href="#/events">
+            <span aria-hidden="true">‹</span> Events
+          </a>
+        ) : (
+          <h1 className="screen-title">{TITLES[tab]}</h1>
+        )}
         {canPreview && !mode.previewing && (
           <button className="text-button" onClick={() => mode.setPreviewing(true)}>
             Preview as viewer
@@ -37,12 +46,13 @@ export function AppShell({ user, onSignOut }: { user: User; onSignOut: () => voi
       </header>
 
       <main className="screen">
-        {tab === 'events' && <Events />}
+        {tab === 'events' && !eventId && <Events user={user} />}
+        {eventId && <EventPage key={eventId} id={eventId} sub={route.sub} user={user} />}
         {tab === 'roster' && <Roster me={user} />}
         {tab === 'settings' && <Settings user={user} onSignOut={onSignOut} />}
       </main>
 
-      <NavBar tabs={tabs} current={tab} onChange={setTab} titles={TITLES} />
+      <NavBar tabs={tabs} current={tab} onChange={(t) => (window.location.hash = `/${t}`)} titles={TITLES} />
     </div>
   )
 }
