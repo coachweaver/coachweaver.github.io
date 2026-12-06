@@ -1,6 +1,8 @@
 import type { User } from 'firebase/auth'
 import { Countdown } from '../events/Countdown'
-import { useEvent, useMilestones, usePeople, useSegments } from '../events/data'
+import { useCoordination, useEvent, useMilestones, usePeople, useSegments, useTasks } from '../events/data'
+import { PartnerList } from '../tasks/PartnerList'
+import { TaskList } from '../tasks/TaskList'
 import { EventDetails } from '../events/EventDetails'
 import { ReadyCheck } from '../events/ReadyCheck'
 import { EnergyArc } from '../segments/EnergyArc'
@@ -12,9 +14,11 @@ import { useSettings } from '../settings/useSettings'
 import { daysBetween, todayInSchool } from '../../shared/milestones'
 import { inShowOrder } from '../../shared/clock'
 
-export type EventTab = 'plan' | 'countdown'
+export type EventTab = 'plan' | 'tasks' | 'partners' | 'countdown'
 const TABS: { key: EventTab; label: string }[] = [
   { key: 'plan', label: 'Plan' },
+  { key: 'tasks', label: 'Tasks' },
+  { key: 'partners', label: 'Partners' },
   { key: 'countdown', label: 'Countdown' },
 ]
 
@@ -22,6 +26,8 @@ export function EventPage({ id, sub, user }: { id: string; sub?: string; user: U
   const event = useEvent(id)
   const segments = useSegments(id)
   const milestones = useMilestones(id)
+  const tasks = useTasks(id)
+  const coordination = useCoordination(id)
   const settings = useSettings()
   const people = usePeople()
   const tab: EventTab = TABS.some((t) => t.key === sub) ? (sub as EventTab) : 'plan'
@@ -83,6 +89,12 @@ export function EventPage({ id, sub, user }: { id: string; sub?: string; user: U
           <EventDetails event={e} />
         </>
       )}
+
+      {tab === 'tasks' && (
+        <TaskList event={e} tasks={tasks.status === 'ready' ? tasks.data : []} segments={inShowOrder(segs) as typeof segs} people={people.list} name={people.name} uid={user.uid} />
+      )}
+
+      {tab === 'partners' && <PartnerList event={e} items={coordination.status === 'ready' ? coordination.data : []} />}
 
       {tab === 'countdown' && <Countdown eventId={id} type={e.type} milestones={milestones.status === 'ready' ? milestones.data : []} />}
     </div>

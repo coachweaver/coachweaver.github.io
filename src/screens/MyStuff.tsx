@@ -1,0 +1,120 @@
+import type { User } from 'firebase/auth'
+import { useAcrossEvents, useEvents, usePeople, type Task } from '../events/data'
+import { daysAwayText, shortDate } from '../lib/dates'
+import { useMode } from '../shell/ModeContext'
+import { TaskRow } from '../tasks/TaskRow'
+import { canTick, sortTasks, taskState } from '../tasks/taskLogic'
+import { daysBetween, todayInSchool } from '../../shared/milestones'
+import type { Segment } from '../../shared/types'
+import { StatusChip } from '../events/StatusChip'
+import { TYPE_LABELS } from '../segments/segmentWrites'
+
+// Everything with your name on it, across every upcoming event: your tasks, your team's
+// tasks, and the segments you own. Past events drop off.
+export function MyStuff({ user }: { user: User }) {
+  const mode = useMode()
+  const people = usePeople()
+  const events = useEvents()
+  const me = people.list.find((p) => p.id === user.uid)
+  const team = me?.team ?? null
+  const mine = useAcrossEvents<Task>('tasks', 'ownerUid', user.uid)
+  const teamTasks = useAcrossEvents<Task>('tasks', 'ownerTeam', team)
+  const segs = useAcrossEvents<Segment>('segments', 'ownerUid', user.uid)
+  const today = todayInSchool()
+
+  if (!mine || !teamTasks || !segs || events.status !== 'ready') return null
+  const byId = new Map(events.data.map((e) => [e.id, e]))
+  const upcoming = (eventId: string) => {
+    const e = byId.get(eventId)
+    return !!e && e.status !== 'Done' && daysBetween(today, e.date) >= 0
+  }
+
+  const tasks = sortTasks([...mine, ...teamTasks].filter((t) => upcoming(t.eventId)), today)
+  const groups = [
+    { key: 'now', title: 'Overdue and due soon', items: tasks.filter((t) => ['overdue', 'due'].includes(taskState(t, today))) },
+    { key: 'later', title: 'Later', items: tasks.filter((t) => ['later', 'noDate'].includes(taskState(t, today))) },
+  ]
+  const done = tasks.filter((t) => t.done)
+  const mySegs = segs.filter((s) => upcoming(s.eventId)).sort((a, b) => (byId.get(a.eventId)!.date).localeCompare(byId.get(b.eventId)!.date) || a.order - b.order)
+  const isEditor = mode.can('editPlan')
+  const isMember = mode.can('markOwnTaskDone')
+
+  if (tasks.length === 0 && mySegs.length === 0) {
+    return (
+      <section className="empty">
+        <h2 className="empty-title">Nothing on your plate</h2>
+        <p className="empty-text">
+          Tasks and segments assigned to you{team ? ` or the ${team} team` : ''} show up here, with what’s due first. Open an event to see the whole plan.
+        </p>
+        <a className="button secondary" href="#/events">
+          See events
+        </a>
+      </section>
+    )
+  }
+
+  const row = (t: (typeof tasks)[number]) => {
+    const e = byId.get(t.eventId)!
+    return (
+      <TaskRow
+        key={t.eventId + t.id}
+        task={t}
+        eventId={t.eventId}
+        today={today}
+        uid={user.uid}
+        canTick={canTick(t, user.uid, team, isEditor, isMember)}
+        who={t.ownerTeam ? `${t.ownerTeam} team` : 'You'}
+        context={e.title}
+      />
+    )
+  }
+
+  return (
+    <div className="stack mystuff">
+      {groups.map(
+        (g) =>
+          g.items.length > 0 && (
+            <section key={g.key} className="segments" aria-labelledby={`my-${g.key}`}>
+              <h2 id={`my-${g.key}`} className="section-title">
+                {g.title}
+              </h2>
+              <ul className="task-list">{g.items.map(row)}</ul>
+            </section>
+          ),
+      )}
+
+      {mySegs.length > 0 && (
+        <section className="segments" aria-labelledby="my-segs">
+          <h2 id="my-segs" className="section-title">
+            Your segments
+          </h2>
+          <ul className="task-list">
+            {mySegs.map((s) => {
+              const e = byId.get(s.eventId)!
+              return (
+                <li key={s.eventId + s.id} className="task-row">
+                  <span className="task-main">
+                    <a className="task-title link" href={`#/events/${s.eventId}`}>
+                      {s.title || `Untitled ${TYPE_LABELS[s.type].toLowerCase()}`}
+                    </a>
+                    <span className="task-meta">
+                      {e.title} · {shortDate(e.date)} · {daysAwayText(daysBetween(today, e.date))}
+                    </span>
+                  </span>
+                  <StatusChip status={s.status} />
+                </li>
+              )
+            })}
+          </ul>
+        </section>
+      )}
+
+      {done.length > 0 && (
+        <details className="more">
+          <summary>Done ({done.length})</summary>
+          <ul className="task-list">{done.map(row)}</ul>
+        </details>
+      )}
+    </div>
+  )
+}

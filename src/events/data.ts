@@ -1,4 +1,5 @@
-import { collection, doc, orderBy, query } from 'firebase/firestore'
+import { useEffect, useState } from 'react'
+import { collection, collectionGroup, doc, onSnapshot, orderBy, query, where } from 'firebase/firestore'
 import { db } from '../firebase'
 import { useLiveDoc, useLiveQuery } from '../lib/useFirestore'
 import type { MilestoneKey, MilestoneStatus, PlanEvent, Segment, Team } from '../../shared/types'
@@ -37,4 +38,23 @@ export function usePeople() {
   list.sort((a, b) => a.displayName.localeCompare(b.displayName))
   const byId = new Map(list.map((p) => [p.id, p as Person]))
   return { list: list as Person[], name: (uid?: string | null) => (uid ? byId.get(uid)?.displayName ?? 'Someone' : '') }
+}
+
+// Across all events (My stuff). Each item carries its event id from the document path.
+export type Mine<T> = T & { id: string; eventId: string }
+export function useAcrossEvents<T>(group: 'tasks' | 'segments', field: string, value: string | null | undefined): Mine<T>[] | null {
+  const [items, setItems] = useState<Mine<T>[] | null>(null)
+  useEffect(() => {
+    if (!value) {
+      setItems([])
+      return
+    }
+    setItems(null)
+    return onSnapshot(
+      query(collectionGroup(db, group), where(field, '==', value)),
+      (snap) => setItems(snap.docs.map((d) => ({ ...(d.data() as T), id: d.id, eventId: d.ref.parent.parent!.id }))),
+      () => setItems([]),
+    )
+  }, [group, field, value])
+  return items
 }
