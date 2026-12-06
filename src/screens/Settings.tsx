@@ -1,29 +1,479 @@
 import type { User } from 'firebase/auth'
+import { doc, updateDoc } from 'firebase/firestore'
+import { db } from '../firebase'
+import { formatDay } from '../lib/dates'
 import { ROLE_LABELS } from '../lib/permissions'
+import {
+  MILESTONE_KEYS,
+  MILESTONE_LABELS,
+  PHASES,
+  type AppSettings,
+  type LogisticsBlock,
+  type MilestoneKey,
+  type Phase,
+} from '../lib/settingsDefaults'
+import {
+  checkClub,
+  checkEnergyRules,
+  checkMilestoneOffsets,
+  checkPepRallyClock,
+  checkPhaseBoxes,
+  checkPrinciples,
+  checkReadiness,
+  showMinutes,
+} from '../lib/settingsValidation'
+import { NumberField, TextField } from '../settings/fields'
+import { SettingsSection } from '../settings/SettingsSection'
+import { useSettings } from '../settings/useSettings'
 import { useMode } from '../shell/ModeContext'
+
+const settingsRef = () => doc(db, 'settings/app')
+const save = (fields: Record<string, unknown>) => updateDoc(settingsRef(), fields)
+
+// Field names as people say them, for the read-only required fields list.
+const FIELD_NAMES: Record<string, string> = {
+  title: 'Title',
+  ownerUid: 'Owner',
+  minutes: 'Minutes',
+  energy: 'Energy',
+  crowdRole: 'Crowd role',
+  crowdAction: 'Crowd action',
+  transitionOut: 'Transition out',
+  howToPlay: 'How to play',
+  winCondition: 'Win condition',
+  players: 'Players',
+  supplies: 'Supplies (or none)',
+  songLink: 'Song (or none)',
+  setupResetOwnerUid: 'Setup and reset owner',
+  performers: 'Performers',
+  mediaLink: 'Media (or none)',
+  startCue: 'Start cue',
+  honorees: 'Honorees',
+  nameListLink: 'Name list link',
+  presenterUid: 'Presenter',
+  walkupLink: 'Walk-up song (or none)',
+  speaker: 'Speaker',
+  keyMessage: 'Key message',
+}
+const TYPE_NAMES = { universal: 'Every segment', game: 'Game', hype: 'Hype', recognition: 'Recognition', info: 'Info' }
+
+function daysText(key: MilestoneKey, offset: number) {
+  const n = Math.abs(offset)
+  return `${n} ${n === 1 ? 'day' : 'days'} ${key === 'debriefClose' ? 'after' : 'before'}`
+}
+
+// ---------- Sections ----------
+
+function YouSection({ user, onSignOut }: { user: User; onSignOut: () => void }) {
+  const mode = useMode()
+  return (
+    <section className="card" aria-labelledby="you-heading">
+      <h2 id="you-heading" className="card-title">
+        You
+      </h2>
+      <dl className="facts">
+        <div>
+          <dt>Name</dt>
+          <dd>{user.displayName ?? user.email}</dd>
+        </div>
+        <div>
+          <dt>Role</dt>
+          <dd>{ROLE_LABELS[mode.role]}</dd>
+        </div>
+      </dl>
+      <button className="button secondary" onClick={onSignOut}>
+        Sign out
+      </button>
+    </section>
+  )
+}
+
+function PepRallyClock({ s, canEdit }: { s: AppSettings; canEdit: boolean }) {
+  const rally = s.eventTypes.pepRally
+  type Draft = { totalMin: number; blocks: LogisticsBlock[] }
+  return (
+    <SettingsSection<Draft>
+      title="Pep rally clock"
+      value={{ totalMin: rally.totalMin, blocks: rally.logisticsBlocks }}
+      canEdit={canEdit}
+      check={(d) => checkPepRallyClock(d.totalMin, d.blocks)}
+      onSave={(d) =>
+        save({
+          'eventTypes.pepRally.totalMin': d.totalMin,
+          'eventTypes.pepRally.logisticsBlocks': d.blocks.map((b) => ({ name: b.name.trim(), min: b.min })),
+          'eventTypes.pepRally.showMin': showMinutes(d.totalMin, d.blocks),
+        })
+      }
+      view={(v) => (
+        <>
+          <p className="big-fact">
+            <span className="big-num">{showMinutes(v.totalMin, v.blocks)}</span> show minutes in a {v.totalMin}-minute
+            rally
+          </p>
+          <ul className="rows">
+            {v.blocks.map((b) => (
+              <li key={b.name}>
+                <span>{b.name}</span>
+                <span className="row-value">{b.min} min</span>
+              </li>
+            ))}
+          </ul>
+          <p className="hint">Logistics minutes are locked. Officers plan only the show minutes.</p>
+        </>
+      )}
+      edit={(d, set) => {
+        const show = [d.totalMin, ...d.blocks.map((b) => b.min)].every(Number.isInteger)
+          ? showMinutes(d.totalMin, d.blocks)
+          : null
+        return (
+          <>
+            <NumberField label="Total rally length" suffix="min" value={d.totalMin} onChange={(n) => set({ ...d, totalMin: n })} />
+            <fieldset className="choices">
+              <legend>Logistics blocks</legend>
+              {d.blocks.map((b, i) => (
+                <div key={i} className="block-row">
+                  <TextField
+                    label={`Block ${i + 1} name`}
+                    hideLabel
+                    value={b.name}
+                    onChange={(name) => set({ ...d, blocks: d.blocks.map((x, j) => (j === i ? { ...x, name } : x)) })}
+                  />
+                  <NumberField
+                    label={`Block ${i + 1} minutes`}
+                    hideLabel
+                    suffix="min"
+                    value={b.min}
+                    onChange={(min) => set({ ...d, blocks: d.blocks.map((x, j) => (j === i ? { ...x, min } : x)) })}
+                  />
+                  <button
+                    className="text-button"
+                    onClick={() => set({ ...d, blocks: d.blocks.filter((_, j) => j !== i) })}
+                    aria-label={`Remove ${b.name || `block ${i + 1}`}`}
+                  >
+                    Remove
+                  </button>
+                </div>
+              ))}
+              <button className="text-button add" onClick={() => set({ ...d, blocks: [...d.blocks, { name: '', min: 1 }] })}>
+                Add a block
+              </button>
+            </fieldset>
+            <p className="hint">{show === null ? 'Show minutes appear once every number is filled in.' : `That leaves ${show} show minutes.`}</p>
+          </>
+        )
+      }}
+    />
+  )
+}
+
+function Countdown({ s, canEdit, kind }: { s: AppSettings; canEdit: boolean; kind: 'pepRally' | 'homeGame' }) {
+  const offsets = s.eventTypes[kind].milestoneOffsets
+  return (
+    <SettingsSection<Record<MilestoneKey, number>>
+      title={kind === 'pepRally' ? 'Pep rally countdown' : 'Home game countdown'}
+      value={offsets}
+      canEdit={canEdit}
+      check={checkMilestoneOffsets}
+      onSave={(d) => save({ [`eventTypes.${kind}.milestoneOffsets`]: d })}
+      view={(v) => (
+        <ul className="rows">
+          {MILESTONE_KEYS.map((k) => (
+            <li key={k}>
+              <span>{MILESTONE_LABELS[k]}</span>
+              <span className="row-value">{daysText(k, v[k])}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+      edit={(d, set) => (
+        <div className="num-grid">
+          {MILESTONE_KEYS.map((k) => (
+            <NumberField
+              key={k}
+              label={MILESTONE_LABELS[k]}
+              suffix={k === 'debriefClose' ? 'days after' : 'days before'}
+              value={Math.abs(d[k])}
+              onChange={(n) => set({ ...d, [k]: k === 'debriefClose' ? n : -n })}
+            />
+          ))}
+        </div>
+      )}
+    />
+  )
+}
+
+function PhaseBoxes({ s, canEdit }: { s: AppSettings; canEdit: boolean }) {
+  type Row = { name: string; boxes: Record<Phase, number> }
+  const toRows = (r: AppSettings['eventTypes']['homeGame']['phaseDefaultsBySport']): Row[] =>
+    Object.keys(r)
+      .sort()
+      .map((name) => ({ name, boxes: r[name] }))
+  const toRecord = (rows: Row[]) => Object.fromEntries(rows.map((r) => [r.name.trim(), r.boxes]))
+  const checkRows = (rows: Row[]) => {
+    const problems = rows.some((r) => !r.name.trim()) ? ['Each sport needs a name.'] : []
+    const dupes = new Set(rows.map((r) => r.name.trim().toLowerCase())).size !== rows.length
+    return [
+      ...problems,
+      ...(dupes ? ['A sport is listed twice.'] : []),
+      ...checkPhaseBoxes(toRecord(rows.filter((r) => r.name.trim()))).filter((p) => !p.endsWith('listed twice.')),
+    ]
+  }
+  return (
+    <SettingsSection<Row[]>
+      title="Home game time boxes"
+      value={toRows(s.eventTypes.homeGame.phaseDefaultsBySport)}
+      canEdit={canEdit}
+      check={checkRows}
+      onSave={(rows) => save({ 'eventTypes.homeGame.phaseDefaultsBySport': toRecord(rows) })}
+      view={(rows) => (
+        <>
+          <p className="hint">Starting minutes for each part of a home game. Officers can change them per event.</p>
+          <ul className="sports">
+            {rows.map((r) => (
+              <li key={r.name}>
+                <span className="sport-name">{r.name}</span>
+                <span className="sport-boxes">{PHASES.map((p) => `${p} ${r.boxes[p]}`).join(' · ')}</span>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      edit={(rows, set) => (
+        <>
+          {rows.map((r, i) => (
+            <fieldset key={i} className="choices sport-edit">
+              <legend className="visually-hidden">{r.name || `Sport ${i + 1}`}</legend>
+              <TextField
+                label="Sport"
+                value={r.name}
+                onChange={(name) => set(rows.map((x, j) => (j === i ? { ...x, name } : x)))}
+              />
+              <div className="num-grid">
+                {PHASES.map((p) => (
+                  <NumberField
+                    key={p}
+                    label={p}
+                    suffix="min"
+                    value={r.boxes[p]}
+                    onChange={(n) => set(rows.map((x, j) => (j === i ? { ...x, boxes: { ...x.boxes, [p]: n } } : x)))}
+                  />
+                ))}
+              </div>
+              <button className="text-button" onClick={() => set(rows.filter((_, j) => j !== i))}>
+                Remove {r.name || 'this sport'}
+              </button>
+            </fieldset>
+          ))}
+          <button
+            className="text-button add"
+            onClick={() => set([...rows, { name: '', boxes: { Pregame: 10, Breaks: 4, Halftime: 10, Postgame: 5 } }])}
+          >
+            Add a sport
+          </button>
+        </>
+      )}
+    />
+  )
+}
+
+function ReadinessGate({ s, canEdit }: { s: AppSettings; canEdit: boolean }) {
+  return (
+    <SettingsSection<number>
+      title="Readiness gate"
+      value={s.infoCapMin}
+      canEdit={canEdit}
+      check={checkReadiness}
+      onSave={(n) => save({ infoCapMin: n })}
+      view={(n) => (
+        <>
+          <ul className="rows">
+            <li>
+              <span>Longest info segment</span>
+              <span className="row-value">{n} min</span>
+            </li>
+          </ul>
+          <details className="more">
+            <summary>Required fields for Ready</summary>
+            <p className="hint">These are built into the gate, so the app and the database always agree.</p>
+            <dl className="facts">
+              {(Object.keys(TYPE_NAMES) as (keyof typeof TYPE_NAMES)[]).map((t) => (
+                <div key={t}>
+                  <dt>{TYPE_NAMES[t]}</dt>
+                  <dd>{s.requiredFields[t].map((f) => FIELD_NAMES[f] ?? f).join(', ')}</dd>
+                </div>
+              ))}
+            </dl>
+          </details>
+        </>
+      )}
+      edit={(n, set) => <NumberField label="Longest info segment" suffix="min" value={n} onChange={set} />}
+    />
+  )
+}
+
+function EnergyWarnings({ s, canEdit }: { s: AppSettings; canEdit: boolean }) {
+  return (
+    <SettingsSection<AppSettings['energyRules']>
+      title="Energy warnings"
+      value={s.energyRules}
+      canEdit={canEdit}
+      check={checkEnergyRules}
+      onSave={(r) => save({ energyRules: r })}
+      view={(r) => (
+        <ul className="plain-list">
+          <li>The first segment’s energy is below {r.openMin}.</li>
+          <li>The last segment’s energy is below {r.closeMin}.</li>
+          <li>Two segments in a row are at {r.lowThreshold} or lower.</li>
+          <li>Two info segments are in a row.</li>
+        </ul>
+      )}
+      edit={(r, set) => (
+        <div className="num-grid">
+          <NumberField label="Open at least" suffix="of 5" value={r.openMin} onChange={(n) => set({ ...r, openMin: n })} />
+          <NumberField label="Close at least" suffix="of 5" value={r.closeMin} onChange={(n) => set({ ...r, closeMin: n })} />
+          <NumberField
+            label="Low energy is"
+            suffix="or lower"
+            value={r.lowThreshold}
+            onChange={(n) => set({ ...r, lowThreshold: n })}
+          />
+        </div>
+      )}
+    />
+  )
+}
+
+function Principles({ s, canEdit }: { s: AppSettings; canEdit: boolean }) {
+  return (
+    <SettingsSection<string[]>
+      title="Coaching principles"
+      value={s.coachingPrinciples}
+      canEdit={canEdit}
+      check={checkPrinciples}
+      onSave={(list) => save({ coachingPrinciples: list.map((p) => p.trim()) })}
+      view={(list) => (
+        <>
+          <p className="hint">The AI coach ties every question back to one of these.</p>
+          <ol className="principles">
+            {list.map((p, i) => (
+              <li key={i}>{p}</li>
+            ))}
+          </ol>
+        </>
+      )}
+      edit={(list, set) => (
+        <>
+          {list.map((p, i) => (
+            <div key={i} className="principle-edit">
+              <label className="field-label" htmlFor={`principle-${i}`}>
+                Principle {i + 1}
+              </label>
+              <textarea
+                id={`principle-${i}`}
+                className="input textarea"
+                rows={2}
+                value={p}
+                onChange={(e) => set(list.map((x, j) => (j === i ? e.target.value : x)))}
+              />
+              <button className="text-button" onClick={() => set(list.filter((_, j) => j !== i))}>
+                Remove principle {i + 1}
+              </button>
+            </div>
+          ))}
+          <button className="text-button add" onClick={() => set([...list, ''])}>
+            Add a principle
+          </button>
+        </>
+      )}
+    />
+  )
+}
+
+function Club({ s, canEdit }: { s: AppSettings; canEdit: boolean }) {
+  type Draft = { schoolYearEnd: string; coachDailyCap: number }
+  return (
+    <SettingsSection<Draft>
+      title="School year and coach"
+      value={{ schoolYearEnd: s.schoolYearEnd, coachDailyCap: s.coachDailyCap }}
+      canEdit={canEdit}
+      check={(d) => checkClub(d.schoolYearEnd, d.coachDailyCap)}
+      onSave={(d) => save(d)}
+      view={(d) => (
+        <ul className="rows">
+          <li>
+            <span>Officer roles end</span>
+            <span className="row-value">{formatDay(d.schoolYearEnd)}</span>
+          </li>
+          <li>
+            <span>Coach questions per day</span>
+            <span className="row-value">{d.coachDailyCap}</span>
+          </li>
+        </ul>
+      )}
+      edit={(d, set) => (
+        <>
+          <div className="field">
+            <label className="field-label" htmlFor="year-end">
+              Last day of the school year
+            </label>
+            <input
+              id="year-end"
+              className="input"
+              type="date"
+              value={d.schoolYearEnd}
+              onChange={(e) => set({ ...d, schoolYearEnd: e.target.value })}
+            />
+            <p className="hint">Officer roles end after this day. Changing it doesn’t move current officers. Make them officers again to carry them over.</p>
+          </div>
+          <NumberField
+            label="Coach questions per day"
+            value={d.coachDailyCap}
+            onChange={(n) => set({ ...d, coachDailyCap: n })}
+          />
+        </>
+      )}
+    />
+  )
+}
+
+// ---------- Screen ----------
 
 export function Settings({ user, onSignOut }: { user: User; onSignOut: () => void }) {
   const mode = useMode()
+  const state = useSettings()
+  const canEdit = mode.can('manageClub')
+
   return (
     <div className="stack">
-      <section className="card" aria-labelledby="you-heading">
-        <h2 id="you-heading" className="card-title">
-          You
-        </h2>
-        <dl className="facts">
-          <div>
-            <dt>Name</dt>
-            <dd>{user.displayName ?? user.email}</dd>
-          </div>
-          <div>
-            <dt>Role</dt>
-            <dd>{ROLE_LABELS[mode.role]}</dd>
-          </div>
-        </dl>
-        <button className="button secondary" onClick={onSignOut}>
-          Sign out
-        </button>
-      </section>
+
+      {state.status === 'missing' && (
+        <section className="empty">
+          <h2 className="empty-title">Settings aren’t set up yet</h2>
+          <p className="empty-text">
+            Settings hold the defaults for every event. A sponsor sets them up once with the seed script.
+          </p>
+        </section>
+      )}
+      {state.status === 'error' && (
+        <p className="error" role="alert">
+          Settings didn’t load. Check your connection, then reload.
+        </p>
+      )}
+      {state.status === 'ready' && (
+        <>
+          {!canEdit && <p className="hint">Only sponsors can change these settings.</p>}
+          <PepRallyClock s={state.settings} canEdit={canEdit} />
+          <Countdown s={state.settings} canEdit={canEdit} kind="pepRally" />
+          <PhaseBoxes s={state.settings} canEdit={canEdit} />
+          <Countdown s={state.settings} canEdit={canEdit} kind="homeGame" />
+          <ReadinessGate s={state.settings} canEdit={canEdit} />
+          <EnergyWarnings s={state.settings} canEdit={canEdit} />
+          <Principles s={state.settings} canEdit={canEdit} />
+          <Club s={state.settings} canEdit={canEdit} />
+        </>
+      )}
+      {/* Last, where people look for sign out, so the settings themselves come first. */}
+      <YouSection user={user} onSignOut={onSignOut} />
     </div>
   )
 }

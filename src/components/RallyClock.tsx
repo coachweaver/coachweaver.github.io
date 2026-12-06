@@ -1,6 +1,7 @@
 // Every pep rally's 30 minutes, one tick per minute. Grey ticks are the locked logistics
-// minutes, blue outlined ticks are show time. The 2 + 1 split of the 3 locked minutes is a
-// placeholder until settings/app.eventTypes.pepRally.logisticsBlocks is built (Phase 2).
+// minutes, blue outlined ticks are show time. The 2 + 1 split of the 3 locked minutes
+// matches the Settings defaults. The sign-in screen can't read settings (only signed-in
+// school accounts can), so these stay fixed here.
 const TOTAL_MIN = 30
 const SEATING_MIN = 2
 const DISMISSAL_MIN = 1

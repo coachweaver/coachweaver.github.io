@@ -22,7 +22,7 @@ export const SCHOOL_DOMAIN = env.VITE_SCHOOL_DOMAIN ?? 'greermiddlecollege.org'
 
 // While developing, everything talks to the local emulators, never to real data.
 // A production build always uses the real project, even if the flag is left on.
-if (env.DEV && env.VITE_USE_EMULATORS === 'true') {
+if (import.meta.env.DEV && import.meta.env.VITE_USE_EMULATORS === 'true') {
   connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true })
   connectFirestoreEmulator(db, '127.0.0.1', 8080)
   connectFunctionsEmulator(functions, '127.0.0.1', 5001)
@@ -31,7 +31,7 @@ if (env.DEV && env.VITE_USE_EMULATORS === 'true') {
 // Dev and emulators only: lets a test (or you, in the browser console) sign in as one of the
 // fake accounts from scripts/devUsers.ts, e.g. __devSignIn('dev-officer'). It never exists in
 // a production build, because import.meta.env.DEV is false there and the code is removed.
-if (env.DEV && env.VITE_USE_EMULATORS === 'true') {
+if (import.meta.env.DEV && import.meta.env.VITE_USE_EMULATORS === 'true') {
   ;(window as unknown as Record<string, unknown>).__devSignIn = async (who: string) => {
     const { GoogleAuthProvider, signInWithCredential } = await import('firebase/auth')
     const email = `${who}@${SCHOOL_DOMAIN}`

@@ -431,8 +431,8 @@ body {
 
 .toast {
   position: fixed;
-  left: 12px;
-  right: 12px;
+  left: 20px;
+  right: 20px;
   bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 12px);
   max-width: 560px;
   margin: 0 auto;
@@ -459,3 +459,128 @@ body {
   cursor: pointer;
 }
 .toast-button:focus-visible { outline: 2px solid var(--navy); outline-offset: -2px; }
+
+/* ---------- Settings ---------- */
+
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+.card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; margin: -10px 0; }
+.saved { font-size: 0.875rem; line-height: 20px; color: var(--text-3); }
+
+.edit-body { display: grid; gap: 20px; }
+.edit-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.edit-actions .button.secondary { padding-left: 24px; }
+
+.problems {
+  margin: 0;
+  padding: 12px 16px 12px 32px;
+  border-radius: 4px;
+  background: #ffe1e1;
+  color: #8a1010;
+  font-size: 0.9375rem;
+  line-height: 22px;
+  font-weight: 600;
+}
+
+/* The pep rally's show minutes: the one number that matters on this card. */
+.big-fact { margin: 0; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; font-size: 1rem; line-height: 24px; color: var(--text-2); }
+.big-num { font-family: var(--display); font-weight: 800; font-size: 3rem; line-height: 1; color: var(--white); font-variant-numeric: tabular-nums; }
+
+/* Label on the left, value on the right, one hairline between rows. */
+.rows { list-style: none; margin: 0; padding: 0; }
+.rows li {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+  font-size: 1rem;
+  line-height: 24px;
+}
+.rows li:last-child { border-bottom: 1px solid var(--line); }
+.row-value { color: var(--text-2); text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.plain-list, .principles { margin: 0; padding-left: 20px; display: grid; gap: 8px; font-size: 1rem; line-height: 24px; }
+.plain-list li::marker, .principles li::marker { color: var(--text-3); }
+.principles li { padding-left: 4px; }
+
+.sports { list-style: none; margin: 0; padding: 0; display: grid; }
+.sports li { display: grid; gap: 2px; padding: 10px 0; border-top: 1px solid var(--line); }
+.sports li:last-child { border-bottom: 1px solid var(--line); }
+.sport-name { font-size: 1rem; line-height: 24px; font-weight: 600; }
+.sport-boxes { font-size: 0.875rem; line-height: 20px; color: var(--text-2); font-variant-numeric: tabular-nums; }
+
+.num-field { display: grid; gap: 8px; min-width: 0; }
+.num-row { display: flex; align-items: center; gap: 8px; }
+.input.num { width: 5.5rem; flex: none; text-align: right; font-variant-numeric: tabular-nums; }
+.suffix { font-size: 0.9375rem; line-height: 20px; color: var(--text-2); }
+.num-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; }
+
+.block-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px; align-items: center; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+.block-row .field { grid-column: 1 / -1; }
+.block-row .text-button { justify-self: end; }
+
+.sport-edit { padding-bottom: 20px; border-bottom: 1px solid var(--line); gap: 16px; }
+.sport-edit .text-button, .principle-edit .text-button, .text-button.add { justify-self: start; }
+
+.principle-edit { display: grid; gap: 8px; }
+.textarea { min-height: 72px; resize: vertical; line-height: 24px; }
+
+/* "Show more" rows open in place. */
+.more { border-top: 1px solid var(--line); padding-top: 4px; }
+.more summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--blue);
+  cursor: pointer;
+  list-style: none;
+}
+.more summary::-webkit-details-marker { display: none; }
+.more summary::after { content: '+'; margin-left: 8px; font-weight: 700; }
+.more[open] summary::after { content: '−'; }
+.more summary:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.more[open] { display: grid; gap: 12px; }
+
+/* ---------- Polish: press, hover timing and motion ---------- */
+
+:root {
+  --ease-out: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* Small controls answer a press by giving a little. Wide rows change colour instead. */
+.button, .banner-button, .chip span, .toast-button {
+  transition: transform 150ms var(--ease-out), background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+.button:active:not(:disabled), .banner-button:active, .chip:active span, .toast-button:active { transform: scale(0.97); }
+.text-button, .nav-tab, .more summary { transition: color 150ms ease; }
+.person-head { transition: background-color 150ms ease; border-radius: 4px; }
+.person-head:active { background: rgb(255 255 255 / 0.06); }
+@media (hover: hover) and (pointer: fine) {
+  .person-head:hover { background: rgb(255 255 255 / 0.04); }
+  .chip:hover input:not(:checked) + span { border-color: var(--white); color: var(--white); }
+}
+
+/* The sheet rises from the bottom edge, and the dimmed backdrop fades with it. */
+.sheet[open] { animation: sheet-in 300ms var(--ease-out); }
+.sheet[open]::backdrop { animation: fade-in 300ms var(--ease-out); }
+@keyframes sheet-in { from { transform: translateY(100%); } }
+@keyframes fade-in { from { opacity: 0; } }
+@media (min-width: 640px) {
+  .sheet[open] { animation: modal-in 250ms var(--ease-out); }
+  @keyframes modal-in { from { opacity: 0; transform: scale(0.97); } }
+}
+
+.toast { animation: toast-in 200ms var(--ease-out); }
+@keyframes toast-in { from { opacity: 0; transform: translateY(8px); } }
+
+/* Same information, no movement. */
+@media (prefers-reduced-motion: reduce) {
+  .sheet[open], .toast { animation: fade-in 150ms ease; }
+  .button:active:not(:disabled), .banner-button:active, .chip:active span, .toast-button:active { transform: none; }
+}
