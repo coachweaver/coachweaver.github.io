@@ -1,9 +1,16 @@
+/* Spacing comes from one 4px scale: 4, 8, 12, 16, 20, 24, 32, 48, 64. */
 :root {
   --navy: #00205b;
   --blue: #6495ed;
   --white: #ffffff;
   --error: #ffd2d2;
+
+  --space-group: 16px; /* inside a group */
+  --space-section: 32px; /* between groups: at least twice the inside gap */
+
   color-scheme: dark;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 * {
@@ -21,48 +28,58 @@ body {
   background: var(--navy);
   color: var(--white);
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: env(safe-area-inset-top) 20px env(safe-area-inset-bottom);
-}
-
-#root {
-  width: 100%;
+  /* Pinned near the top, not centred, so the wordmark never moves when the text below changes. */
+  padding: calc(env(safe-area-inset-top) + clamp(48px, 20vh, 160px)) 20px calc(env(safe-area-inset-bottom) + 48px);
 }
 
 .shell {
   width: min(100%, 560px);
   margin: 0 auto;
+  display: grid;
+  justify-items: center;
+  gap: var(--space-section);
   text-align: center;
 }
 
+.brand,
+.message {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-group);
+}
+
+/* Type: three sizes by role. Display 56 to 104px, lede 18px, body and button 16px. */
 .wordmark {
   margin: 0;
   font-size: clamp(3.5rem, 18vw, 6.5rem);
-  line-height: 0.9;
-  letter-spacing: -0.04em;
+  line-height: 1;
+  letter-spacing: -0.022em;
   font-weight: 800;
+  text-wrap: balance;
 }
 
 .divider {
   width: 60px;
-  height: 5px;
-  margin: 24px auto;
+  height: 4px;
   background: var(--blue);
 }
 
 .lede {
-  margin: 0 auto 28px;
+  margin: 0;
   max-width: 440px;
-  font-size: 1.1rem;
-  line-height: 1.55;
+  font-size: 1.125rem;
+  line-height: 28px;
+  text-wrap: pretty;
 }
 
 .error {
-  margin: 0 auto 20px;
-  color: var(--error);
+  margin: 0;
+  max-width: 440px;
+  font-size: 1rem;
+  line-height: 24px;
   font-weight: 600;
+  color: var(--error);
+  text-wrap: pretty;
 }
 
 .button {
@@ -73,24 +90,26 @@ body {
   max-width: 320px;
   min-height: 48px;
   padding: 12px 24px;
+  /* The border matches the fill so filled and outline buttons share one size. */
   border: 2px solid var(--blue);
   border-radius: 8px;
   background: var(--blue);
   color: var(--navy);
   font: inherit;
   font-size: 1rem;
+  line-height: 24px;
   font-weight: 700;
+  white-space: nowrap;
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.button:hover,
-.button:focus-visible {
-  background: var(--white);
-  border-color: var(--white);
+.button[aria-busy='true'] {
+  cursor: progress;
 }
 
 .button:focus-visible {
-  outline: 3px solid var(--blue);
+  outline: 2px solid var(--blue);
   outline-offset: 3px;
 }
 
@@ -99,8 +118,17 @@ body {
   color: var(--white);
 }
 
-.button.secondary:hover,
-.button.secondary:focus-visible {
+/* Press feedback for touch. Hover styles only apply to a real mouse, so they never stick after a tap. */
+.button:active {
   background: var(--white);
+  border-color: var(--white);
   color: var(--navy);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .button:hover {
+    background: var(--white);
+    border-color: var(--white);
+    color: var(--navy);
+  }
 }
