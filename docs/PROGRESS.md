@@ -76,5 +76,5 @@ Only when the owner asks, and not within 48 hours of an event. The order matters
 1. Should the sign-in screen stay as it is, or wait for the rebrand?
 2. What is the last day of the 2026-27 school year? Settings starts with May 28, 2027 as a placeholder. Sponsors can change it in Settings.
 3. The home game time boxes per sport (Basketball, Football, Soccer, Volleyball) are guesses. Sponsors should check them in Settings.
-4. CLAUDE.md says Cloud Functions run on Node 20. Google has retired Node 20 for Cloud Functions, so the first deploy may be refused. Switch to Node 22?
+4. CLAUDE.md says Cloud Functions run on Node 20. Node 20 reached end of life in April 2026, and Google may already refuse new Node 20 deploys. Check before the first deploy, and switch to Node 22 if needed?
 5. Viewers can't read the roster, so in Phase 3 owner names on segments need another way to reach viewers (for example a name copied onto each segment). Decide then.
