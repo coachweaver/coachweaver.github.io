@@ -90,6 +90,7 @@ Done once for Phase 2 on Dec 6. For a fresh project, or to repeat it: only when 
 | Dec 6 | A template keeps segment content but drops dates and people (owners, presenter, setup person, supply bringers). Copying the last event works the same way. Copying a single segment inside an event keeps its people | People change between events. Every copied segment starts Not ready so the gate runs again |
 | Dec 6 | Picking a Game Bank game fills in the title, the first 3 steps, the supplies (up to 6) and `gameId`. The segment stays or goes back to Not ready | The bank's games are written for classrooms, so officers still rewrite them for the gym |
 | Dec 6 | The Game Bank "fits the minutes" filter is a toggle, on by default | Only 4 of the 159 games run 5 minutes or less. Turning it off shows the rest |
+| Dec 6 | Keep every finished Game Bank game, including ones whose notes say they need adapting. Keep the name My stuff | Owner's call. The club will curate the bank at meetings through the year |
 | Dec 6 | Event, task and partner deletes are permanent, behind a confirm sheet for events and segments | No archive is in v1 scope |
 
 ## Design notes
@@ -104,6 +105,11 @@ Done once for Phase 2 on Dec 6. For a fresh project, or to repeat it: only when 
 
 1. Should the sign-in screen stay as it is, or wait for the rebrand?
 2. The home game time boxes per sport (Basketball, Football, Soccer, Volleyball) are guesses. Sponsors should check them in Settings.
-3. Most Game Bank games are 15-minute class activities. Should the club add short rally games to the bank, or is the bank mainly for ideas?
-4. Some Game Bank rows have notes saying the game needs adapting (for example boy-girl pairings). Editors see those notes in the picker. Should any games be left out of the import instead?
-5. Is My stuff the right name for the tab with your own tasks and segments?
+
+## Planned later (owner, Dec 6)
+
+Not part of any phase yet. Build only when the owner asks.
+
+- **Game Bank curation page** in the club member view: go through the bank at meetings, remove games the club will never use, and tweak the rest (as in the original briefing).
+- **Game submissions:** students and club members submit new games, which get reviewed and added to the permanent bank.
+- **Watch out:** `scripts/importGames.ts` replaces every game from the spreadsheet and removes games not marked done. Once games are edited in the app, the import must stop overwriting them (or be retired) before it runs again.
