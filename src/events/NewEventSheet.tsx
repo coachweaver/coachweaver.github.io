@@ -6,6 +6,9 @@ import { useSettings } from '../settings/useSettings'
 import { go } from '../shell/useRoute'
 import { checkNewEvent, newEventDoc, type NewEventDraft } from './newEvent'
 import type { EventType } from '../../shared/types'
+import { addSegments, segmentsFromEvent, useTemplates } from '../templates/data'
+import { segmentsFromSnapshot } from '../templates/templateLogic'
+import { useEvents } from './data'
 
 const blank: NewEventDraft = { type: 'pepRally', title: '', date: '', startTime: '', theme: '', goals: [''], sport: '' }
 
@@ -17,9 +20,16 @@ export function NewEventSheet({ open, onClose, uid }: { open: boolean; onClose: 
   const [error, setError] = useState<string>()
   const sports = settings.status === 'ready' ? Object.keys(settings.settings.eventTypes.homeGame.phaseDefaultsBySport).sort() : []
   const problems = checkNewEvent(d)
+  const templates = useTemplates(open)
+  const events = useEvents()
+  const [startFrom, setStartFrom] = useState('blank')
+  // The most recent earlier event of the same type that has segments to copy.
+  const last = events.status === 'ready' ? [...events.data].reverse().find((e) => e.type === d.type && (e.summary?.segmentsTotal ?? 0) > 0) : undefined
+  const myTemplates = templates.status === 'ready' ? templates.data.filter((t) => t.type === d.type) : []
 
   function close() {
     setD(blank)
+    setStartFrom('blank')
     setTried(false)
     setError(undefined)
     onClose()
@@ -33,6 +43,10 @@ export function NewEventSheet({ open, onClose, uid }: { open: boolean; onClose: 
     try {
       const boxes = d.type === 'homeGame' ? settings.settings.eventTypes.homeGame.phaseDefaultsBySport[d.sport] : undefined
       const ref = await addDoc(collection(db, 'events'), { ...newEventDoc(d, boxes, uid), createdAt: serverTimestamp() })
+      const homeGame = d.type === 'homeGame'
+      const tpl = myTemplates.find((t) => `tpl:${t.id}` === startFrom)
+      const segs = tpl ? segmentsFromSnapshot(tpl.segments, homeGame) : startFrom === 'last' && last ? await segmentsFromEvent(last.id, homeGame) : []
+      await addSegments(ref.id, segs, uid)
       close()
       go(`events/${ref.id}`)
     } catch {
@@ -75,12 +89,28 @@ export function NewEventSheet({ open, onClose, uid }: { open: boolean; onClose: 
         <div className="chips two">
           {(['pepRally', 'homeGame'] as EventType[]).map((t) => (
             <label key={t} className="chip">
-              <input type="radio" name="event-type" checked={d.type === t} onChange={() => set({ type: t })} />
+              <input type="radio" name="event-type" checked={d.type === t} onChange={() => { set({ type: t }); setStartFrom('blank') }} />
               <span>{t === 'pepRally' ? 'Pep rally' : 'Home game'}</span>
             </label>
           ))}
         </div>
       </fieldset>
+
+      {(myTemplates.length > 0 || last) && (
+        <div className="field">
+          <label className="field-label" htmlFor="start-from">Start from</label>
+          <select id="start-from" className="input" value={startFrom} onChange={(e) => setStartFrom(e.target.value)}>
+            <option value="blank">A blank plan</option>
+            {last && <option value="last">Copy {last.title}</option>}
+            {myTemplates.map((t) => (
+              <option key={t.id} value={`tpl:${t.id}`}>
+                Template: {t.name} ({t.segments.length} segments)
+              </option>
+            ))}
+          </select>
+          {startFrom !== 'blank' && <p className="hint">Segments come over without dates or people, and each starts Not ready.</p>}
+        </div>
+      )}
 
       {d.type === 'homeGame' && (
         <fieldset className="choices">
