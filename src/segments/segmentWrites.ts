@@ -12,7 +12,7 @@ export const EDITABLE = [
   'speaker', 'keyMessage',
 ] as const
 
-export type SaveResult = { update: Record<string, unknown>; droppedToNotReady: string[] }
+export type SaveResult = { update: Record<string, unknown>; droppedToNotReady: string[]; newGame?: boolean }
 
 // Firestore refuses undefined, so empty values are written as '' or removed from lists.
 function clean(draft: Segment): Record<string, unknown> {
@@ -32,6 +32,10 @@ export function prepareSave(current: Segment, draft: Segment, infoCapMin: number
   const update = clean(draft)
   const next = { ...current, ...update } as Segment
   const missing = missingFields(next, infoCapMin)
+  // A newly picked Game Bank game is a starting point, never a finished segment.
+  if (current.status === 'ready' && draft.gameId && draft.gameId !== current.gameId) {
+    return { update: { ...update, status: 'notReady', overrideReason: '' }, droppedToNotReady: missing, newGame: true }
+  }
   if (current.status === 'ready' && missing.length > 0) {
     // An override no longer covers changed content, so it goes too.
     return { update: { ...update, status: 'notReady', overrideReason: '' }, droppedToNotReady: missing }

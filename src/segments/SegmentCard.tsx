@@ -75,12 +75,14 @@ export function SegmentCard(p: Props) {
 
   async function save() {
     if (!draft) return
-    const { update, droppedToNotReady } = prepareSave(seg, draft, p.infoCapMin)
+    const { update, droppedToNotReady, newGame } = prepareSave(seg, draft, p.infoCapMin)
     if (await write(update)) {
       setDraft(null)
       setFocusField(undefined)
       setNotice(
-        droppedToNotReady.length
+        newGame
+          ? 'Moved back to Not ready. Check the new game’s steps and supplies before marking it ready.'
+          : droppedToNotReady.length
           ? `Moved back to Not ready. ${droppedToNotReady.map((f) => FIELD_LABELS[f] ?? f).join(', ')} still ${droppedToNotReady.length === 1 ? 'needs' : 'need'} filling in.`
           : undefined,
       )

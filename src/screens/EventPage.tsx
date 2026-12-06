@@ -1,4 +1,7 @@
+import { useState } from 'react'
 import type { User } from 'firebase/auth'
+import { GamePicker } from '../games/GamePicker'
+import type { Segment } from '../../shared/types'
 import { Countdown } from '../events/Countdown'
 import { useCoordination, useEvent, useMilestones, usePeople, useSegments, useTasks } from '../events/data'
 import { PartnerList } from '../tasks/PartnerList'
@@ -34,6 +37,7 @@ export function EventPage({ id, sub, user }: { id: string; sub?: string; user: U
   const settings = useSettings()
   const people = usePeople()
   const mode = useMode()
+  const [picker, setPicker] = useState<{ apply: (patch: Partial<Segment>) => void; minutes?: number } | null>(null)
   const tab: EventTab = TABS.some((t) => t.key === sub) ? (sub as EventTab) : 'plan'
 
   if (event.status === 'error' || (event.status === 'ready' && !event.data)) {
@@ -87,12 +91,16 @@ export function EventPage({ id, sub, user }: { id: string; sub?: string; user: U
             name={people.name}
             infoCapMin={settings.settings.infoCapMin}
             uid={user.uid}
+            pickGame={(apply, minutes) => setPicker({ apply, minutes })}
             onDuplicate={(seg) => duplicateSegment(id, seg, Math.max(0, ...segs.map((x) => x.order)) + 1, user.uid)}
           />
           <EnergyArc segments={inShowOrder(segs) as typeof segs} rules={settings.settings.energyRules} />
           <ReadyCheck event={e} signedOffName={people.name(e.signedOffBy)} uid={user.uid} />
           <EventDetails event={e} />
           {mode.can('editPlan') && <ReuseCard event={e} segments={segs} uid={user.uid} />}
+          {mode.can('editPlan') && (
+            <GamePicker open={!!picker} minutes={picker?.minutes} showNotes onPick={(patch) => picker?.apply(patch)} onClose={() => setPicker(null)} />
+          )}
         </>
       )}
 

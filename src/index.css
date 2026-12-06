@@ -907,3 +907,23 @@ body {
 .segmented .chip:first-child span { border-radius: 4px 0 0 4px; margin-left: 0; }
 .segmented .chip:last-child span { border-radius: 0 4px 4px 0; }
 .form-sheet select.input { appearance: auto; }
+
+/* ---------- Game Bank picker (light sheet) ---------- */
+.game-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.game-card { width: 100%; display: grid; gap: 4px; padding: 12px 14px; border: 1px solid #c3cbdd; border-radius: 4px; background: var(--white); color: var(--navy); font: inherit; text-align: left; cursor: pointer; transition: background-color 150ms ease, border-color 150ms ease; }
+.game-card:active { background: #e6edfb; }
+.game-card:focus-visible { outline: 2px solid #1d4fb8; outline-offset: 2px; }
+.game-card[aria-busy='true'] { opacity: 0.6; }
+@media (hover: hover) and (pointer: fine) { .game-card:hover { border-color: #1d4fb8; } }
+.game-title { font-size: 1rem; line-height: 22px; font-weight: 700; }
+.game-hook { font-size: 0.875rem; line-height: 20px; color: #2b3a5c; }
+.game-meta { font-size: 0.8125rem; line-height: 18px; color: #4a587a; }
+.game-notes { padding: 12px; border-radius: 4px; background: #fff4d6; color: #3d2e00; font-size: 0.875rem; line-height: 20px; }
+.game-notes p { margin: 4px 0 0; }
+.game-block { display: grid; gap: 4px; color: var(--navy); font-size: 0.9375rem; line-height: 22px; }
+.game-block h3 { margin: 0; font-size: 0.875rem; color: #2b3a5c; }
+.form-sheet .steps li + li { margin-top: 4px; }
+.form-sheet .suffix { color: #2b3a5c; }
+.form-sheet .more { border-top-color: #d9dfec; }
+.form-sheet .more summary { color: #1d4fb8; }
+.form-sheet .more.filters[open] { gap: 20px; padding-bottom: 8px; }

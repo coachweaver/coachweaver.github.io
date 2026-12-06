@@ -20,6 +20,12 @@ describe('prepareSave', () => {
     expect(r.update.overrideReason).toBe('')
     expect(r.droppedToNotReady).toEqual(['startCue'])
   })
+  it('moves a Ready game back to Not ready when a new Game Bank game is picked', () => {
+    const g = { ...ready, type: 'game', gameId: 'old' } as Segment
+    const r = prepareSave(g, { ...g, gameId: 'new' }, 2)
+    expect(r.update.status).toBe('notReady')
+    expect(r.newGame).toBe(true)
+  })
   it('drops blank steps and empty supply rows', () => {
     const game: Segment = { order: 1, type: 'game', status: 'notReady', howToPlay: ['a', ' ', ''], supplies: [{ item: '', qty: 1, bringerUid: '' }, { item: 'Cones', qty: 4, bringerUid: 'u' }] }
     const r = prepareSave(game, game, 2)
