@@ -8,7 +8,7 @@ This repo is public, so private details (calendar IDs, emails, billing) are not 
 | Phase | Status | Notes |
 |---|---|---|
 | 1. Setup | Done (Dec 6, 2026) | Sign-in tested on an iPhone in Safari with a school account |
-| 2. Foundation | Built (Dec 6, 2026), not deployed | All 5 features done and tested on the emulators. Going live needs the steps under "To go live with Phase 2" |
+| 2. Foundation | Done (Dec 6, 2026) | All 5 features tested on the emulators, then deployed. The owner is the first Sponsor |
 | 3. Planning core | Not started | Needs `Game Bank Download.xlsx` in the project folder |
 | 4. Rehearsal and after | Not started | |
 | 5. AI coach | Not started | Owner stores the Claude API key in Secret Manager |
@@ -16,8 +16,8 @@ This repo is public, so private details (calendar IDs, emails, billing) are not 
 
 ## What exists now
 
-- **Live site:** https://pitcrew.club (GitHub Pages). It shows the sign-in screen only. Last deployed Dec 6, 2026 (commit 585e65a, the scoreboard sign-in screen).
-- **Firebase project:** `pit-crew-planner` in the school's Google Cloud org, on the Blaze plan with a $10 budget alert. Firestore is created, and all rules deny everything until Phase 2. Google sign-in is on, and pitcrew.club and www.pitcrew.club are approved sign-in domains.
+- **Live site:** https://pitcrew.club (GitHub Pages). Sign-in, then Events (empty until Phase 3), Roster (Sponsors) and Settings. Last deployed Dec 6, 2026 (commit 5bb551a, Phase 2).
+- **Firebase project:** `pit-crew-planner` in the school's Google Cloud org, on the Blaze plan with a $10 budget alert. Firestore holds `settings/app` (seeded Dec 6) and `users`. The Phase 2 rules are live. Functions `setRole` and `onUserCreated` run on Node 22 in us-central1. Google sign-in is on, and pitcrew.club and www.pitcrew.club are approved sign-in domains.
 - **Service account** `pit-crew-calendar` for calendar sync. No key file exists or should ever be downloaded.
 - **Code:** a Vite + React + TypeScript app that can be installed to a phone's home screen.
   - `src/auth/useAuth.ts`: Google popup sign-in. It signs out any account outside the school domain.
@@ -26,16 +26,16 @@ This repo is public, so private details (calendar IDs, emails, billing) are not 
   - `src/components/GoogleMark.tsx`: Google's "G" for the sign-in button.
   - `src/index.css`: the styles and design tokens.
 
-- **Phase 2 (on the emulators, not live yet):**
+- **Phase 2 (live since Dec 6):**
   - `firestore.rules` and `tests/rules/foundation.test.ts`: the school domain check (read from `settings/app`), roles from the claim, officer terms, and the rules for `users` and `settings/app`. Everything else stays closed until Phase 3. 35 tests.
   - `functions/`: `setRole` (Sponsor only, can't change your own role) and `onUserCreated` (creates a Viewer record, never overwrites one). Role logic tests in `functions/src/roles.test.ts`.
   - `scripts/`: `seedSettings.ts`, `setFirstSponsor.ts`, and `devUsers.ts` (emulators only).
   - `src/lib/permissions.ts`: the roles table as one tested function. `src/shell/`: the tabs, "Preview as viewer", and mode context.
   - Screens: Events (an empty state until Phase 3), Roster (Sponsors only: role changes with a confirm sheet and undo, team picker), Settings (everyone can read it, Sponsors edit one section at a time).
 
-## To go live with Phase 2
+## Deploying functions and rules
 
-Only when the owner asks, and not within 48 hours of an event. The order matters, because the new rules read `settings/app` and lock everyone out if it's missing.
+Done once for Phase 2 on Dec 6. For a fresh project, or to repeat it: only when the owner asks, and not within 48 hours of an event. The order matters, because the rules read `settings/app` and lock everyone out if it's missing. The first functions deploy can fail with "Repository gcf-artifacts not found". Deploying again fixes it.
 
 1. `gcloud auth application-default login` and `gcloud auth application-default set-quota-project pit-crew-planner`
 2. `node scripts/seedSettings.ts --live`
