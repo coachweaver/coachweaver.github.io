@@ -3,6 +3,14 @@
 The running log for Pit Crew Planner. Read this after `CLAUDE.md` at the start of a session.
 This repo is public, so private details (calendar IDs, emails, billing) are not kept here.
 
+## Start here next time (as of Dec 6, 2026)
+
+- Phases 1 to 3 are live at pitcrew.club. Code, docs and the live site all match commit `1d4c45c` or later.
+- **Next:** Phase 4, rehearsal and after. Before building, list the files it will touch and wait for the owner's approval.
+- **Club setup:** give members their roles in Roster after they first sign in. New accounts start as Viewers.
+- **Planned later, only when asked:** a Game Bank curation page and student game submissions (see the end of this file).
+- **Dev setup:** `npm run emulators`, then `node scripts/seedSettings.ts`, `node scripts/devUsers.ts` and `node scripts/importGames.ts` (with the spreadsheet in the folder), then `npm run dev`.
+
 ## Phase status
 
 | Phase | Status | Notes |
