@@ -18,3 +18,6 @@ firebase-debug.log*
 firestore-debug.log*
 ui-debug.log*
 emulator-data/
+
+# Game Bank source file: lives in a private repo, never commit it here
+Game Bank Download.xlsx

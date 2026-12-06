@@ -173,11 +173,11 @@ describe('users (roster): writing', () => {
   })
 })
 
-describe('collections that open in later phases stay closed', () => {
+describe('collections the app never uses stay closed', () => {
   for (const name of ['sponsor', 'officer', 'member', 'viewer'] as const) {
-    it(`${name} cannot read or write events yet`, async () => {
-      await assertFails(getDoc(doc(as(name), 'events/e1')))
-      await assertFails(setDoc(doc(as(name), 'events/e2'), { title: 'x' }))
+    it(`${name} cannot read or write an unknown collection`, async () => {
+      await assertFails(getDoc(doc(as(name), 'secrets/x')))
+      await assertFails(setDoc(doc(as(name), 'secrets/y'), { title: 'x' }))
     })
   }
 

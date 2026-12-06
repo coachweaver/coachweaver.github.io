@@ -1,8 +1,9 @@
 rules_version = '2';
 
 // Pit Crew Planner security rules.
-// Phase 2 covers sign-in, roles, the roster (users) and settings.
-// Events and everything under them arrive in Phase 3. Until then they stay closed.
+// Phase 2: sign-in, roles, the roster (users) and settings.
+// Phase 3: events, segments and the readiness gate, tasks, coordination, milestones,
+// templates, games and display names.
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -85,6 +86,266 @@ service cloud.firestore {
             || request.resource.data.team in ['Production', 'Game Masters', 'Promo'])
         && request.resource.data.onRoster is bool
         && request.resource.data.active is bool;
+    }
+
+    // ---------- Display names (option a): names only, no emails ----------
+
+    // A copy of each person's display name and team, written only by a function,
+    // so teachers and other viewers can see who owns what without seeing emails.
+    match /people/{uid} {
+      allow read: if isSchoolUser();
+      allow write: if false;
+    }
+
+    // ---------- Readiness gate helpers ----------
+
+    // A text field that has something in it besides spaces.
+    function filled(d, f) {
+      return d.get(f, '') is string && d.get(f, '').trim().size() > 0;
+    }
+
+    function stepOk(steps, i) {
+      return steps.size() <= i || (steps[i] is string && steps[i].trim().size() > 0);
+    }
+
+    // Every segment, whatever its type.
+    function universalOk(d) {
+      return filled(d, 'title')
+        && filled(d, 'ownerUid')
+        && d.get('minutes', 0) is number && d.get('minutes', 0) > 0
+        && d.get('energy', 0) is int && d.get('energy', 0) >= 1 && d.get('energy', 0) <= 5
+        && d.get('crowdRole', '') in ['watch', 'cheer', 'play']
+        && filled(d, 'crowdAction')
+        && filled(d, 'transitionOut');
+    }
+
+    // The "none" flags count as filled: they mean "we decided nothing is needed".
+    function gameOk(d) {
+      let steps = d.get('howToPlay', []);
+      return steps is list && steps.size() >= 1 && steps.size() <= 3
+        && stepOk(steps, 0) && stepOk(steps, 1) && stepOk(steps, 2)
+        && filled(d, 'winCondition')
+        && filled(d, 'players')
+        && (d.get('suppliesNone', false) == true
+            || (d.get('supplies', []) is list && d.get('supplies', []).size() > 0))
+        && (d.get('songNone', false) == true || filled(d, 'songLink'))
+        && filled(d, 'setupResetOwnerUid');
+    }
+
+    function hypeOk(d) {
+      return filled(d, 'performers')
+        && (d.get('mediaNone', false) == true || filled(d, 'mediaLink'))
+        && filled(d, 'startCue');
+    }
+
+    // The name list must be a Google Drive or Docs link (no uploads in v1).
+    function recognitionOk(d) {
+      return filled(d, 'honorees')
+        && filled(d, 'nameListLink')
+        && d.nameListLink.matches('https://(drive|docs)[.]google[.]com/.*')
+        && filled(d, 'presenterUid')
+        && (d.get('walkupNone', false) == true || filled(d, 'walkupLink'));
+    }
+
+    function infoOk(d) {
+      return filled(d, 'speaker') && filled(d, 'keyMessage');
+    }
+
+    // Info segments over the cap can never be Ready, not even with an override.
+    function infoCapOk(d) {
+      return d.type != 'info' || d.get('minutes', 0) <= settings().infoCapMin;
+    }
+
+    function complete(d) {
+      return universalOk(d) && (
+        (d.type == 'game' && gameOk(d))
+        || (d.type == 'hype' && hypeOk(d))
+        || (d.type == 'recognition' && recognitionOk(d))
+        || (d.type == 'info' && infoOk(d))
+      );
+    }
+
+    // The gate. A write that leaves status at 'ready' must pass the checks, so emptying a
+    // required field forces the writer to set status back to 'notReady' in the same write.
+    // Only a sponsor can mark Ready with gaps, and only with a written reason.
+    function readyOk(d) {
+      return d.status != 'ready' || (
+        infoCapOk(d) && (complete(d) || (isSponsor() && filled(d, 'overrideReason')))
+      );
+    }
+
+    function segmentShapeOk(d) {
+      return d.type in ['game', 'hype', 'recognition', 'info']
+        && d.status in ['notReady', 'ready']
+        && d.get('order', 0) is number;
+    }
+
+    function eventData(eventId) {
+      return get(/databases/$(database)/documents/events/$(eventId)).data;
+    }
+
+    function eventOpen(eventId) {
+      return eventData(eventId).status != 'Locked';
+    }
+
+    // Who marked it Ready is stamped by the person doing it.
+    function readyStampOk(d, wasReady) {
+      return d.status != 'ready' || wasReady
+        || (d.get('readyBy', '') == request.auth.uid && d.get('readyAt', null) == request.time);
+    }
+
+    // ---------- Events ----------
+
+    function eventShapeOk(d) {
+      return d.type in ['pepRally', 'homeGame']
+        && filled(d, 'title')
+        && d.get('date', '') is string && d.get('date', '').matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
+        && d.get('goals', []) is list && d.get('goals', []).size() <= 3
+        && d.status in ['Planning', 'Ready'];
+    }
+
+    // An event is Ready only when every segment is Ready and the clock fits.
+    // The summary is written by the onSegmentWrite function, never by the app.
+    function eventReadyOk() {
+      let s = resource.data.get('summary', {});
+      return s.get('segmentsTotal', 0) > 0
+        && s.get('segmentsReady', -1) == s.get('segmentsTotal', 0)
+        && s.get('overClock', true) == false
+        && request.resource.data.get('goals', []).size() >= 1;
+    }
+
+    function eventStatusOk() {
+      let before = resource.data.status;
+      let after = request.resource.data.status;
+      return after == before || after == 'Planning' || (after == 'Ready' && eventReadyOk());
+    }
+
+    // Final sign-off is a sponsor's, on a Ready event. Anyone can clear it by moving the
+    // event back to Planning.
+    function signOffOk() {
+      let d = request.resource.data;
+      let changed = request.resource.data.diff(resource.data).affectedKeys().hasAny(['signedOffBy', 'signedOffAt']);
+      return !changed
+        || (isSponsor() && d.status == 'Ready' && d.signedOffBy == request.auth.uid && d.signedOffAt == request.time)
+        || (d.status == 'Planning' && d.get('signedOffBy', null) == null && d.get('signedOffAt', null) == null);
+    }
+
+    match /events/{eventId} {
+      allow read: if isSchoolUser();
+      allow create: if isEditor()
+        && eventShapeOk(request.resource.data)
+        && request.resource.data.status == 'Planning'
+        && !request.resource.data.keys().hasAny(['summary', 'signedOffBy', 'signedOffAt', 'calendarEventIds']);
+      allow update: if isEditor()
+        && resource.data.status != 'Locked'
+        && eventShapeOk(request.resource.data)
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['summary', 'calendarEventIds', 'type'])
+        && eventStatusOk()
+        && signOffOk();
+      // Deleting an event removes everything under it (the onEventWrite function cleans up).
+      allow delete: if isSponsor();
+
+      match /segments/{segId} {
+        allow read: if isSchoolUser();
+        allow create: if isEditor()
+          && eventOpen(eventId)
+          && segmentShapeOk(request.resource.data)
+          && !request.resource.data.keys().hasAny(['missingFields'])
+          && readyOk(request.resource.data)
+          && readyStampOk(request.resource.data, false)
+          && (!filled(request.resource.data, 'overrideReason') || isSponsor());
+        allow update: if isEditor()
+          && eventOpen(eventId)
+          && segmentShapeOk(request.resource.data)
+          && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['missingFields'])
+          && readyOk(request.resource.data)
+          && readyStampOk(request.resource.data, resource.data.status == 'ready')
+          // Only a sponsor can write a new override reason. Anyone may clear it.
+          && (request.resource.data.get('overrideReason', '') == resource.data.get('overrideReason', '')
+              || request.resource.data.get('overrideReason', '') == ''
+              || isSponsor());
+        allow delete: if isEditor() && eventOpen(eventId);
+      }
+
+      match /tasks/{taskId} {
+        allow read: if isSchoolUser();
+        allow create, update: if isEditor() && taskShapeOk(request.resource.data);
+        // Members (and everyone above) can tick off their own task or their team's.
+        allow update: if isMember()
+          && ownTask(resource.data)
+          && onlyChanges(['done', 'doneBy', 'doneAt'])
+          && doneOk(request.resource.data);
+        allow delete: if isEditor();
+      }
+
+      match /coordination/{itemId} {
+        allow read: if isSchoolUser();
+        allow create, update: if isEditor()
+          && filled(request.resource.data, 'partner')
+          && request.resource.data.partnerType in ['club', 'teacher', 'coach', 'team', 'admin', 'custodial', 'av']
+          && request.resource.data.status in ['notAsked', 'asked', 'confirmed'];
+        allow delete: if isEditor();
+      }
+
+      // Milestone dates and statuses come from functions. Editors only mark them done or undo.
+      match /milestones/{key} {
+        allow read: if isSchoolUser();
+        allow create, delete: if false;
+        allow update: if isEditor()
+          && onlyChanges(['status', 'doneAt'])
+          && ((request.resource.data.status == 'done' && request.resource.data.doneAt == request.time)
+              || (request.resource.data.status in ['upcoming', 'due', 'behind'] && request.resource.data.doneAt == null));
+      }
+    }
+
+    function taskShapeOk(d) {
+      return filled(d, 'title')
+        && d.get('size', '') in ['S', 'M', 'L']
+        && d.get('done', false) is bool
+        && (filled(d, 'ownerUid') || d.get('ownerTeam', '') in ['Production', 'Game Masters', 'Promo']);
+    }
+
+    function myTeam() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('team', null);
+    }
+
+    function ownTask(t) {
+      return t.get('ownerUid', '') == request.auth.uid
+        || (t.get('ownerTeam', null) != null && t.get('ownerTeam', null) == myTeam());
+    }
+
+    function doneOk(d) {
+      return (d.done == true && d.doneBy == request.auth.uid && d.doneAt == request.time)
+        || (d.done == false && d.get('doneBy', null) == null && d.get('doneAt', null) == null);
+    }
+
+    // My stuff reads tasks and segments across all events.
+    match /{path=**}/tasks/{taskId} {
+      allow read: if isSchoolUser();
+    }
+    match /{path=**}/segments/{segId} {
+      allow read: if isSchoolUser();
+    }
+
+    // ---------- Templates and games ----------
+
+    match /templates/{templateId} {
+      allow read: if isMember();
+      allow create, update: if isEditor()
+        && filled(request.resource.data, 'name')
+        && request.resource.data.type in ['pepRally', 'homeGame']
+        && request.resource.data.segments is list;
+      allow delete: if isEditor();
+    }
+
+    // Imported once by scripts/importGames.ts. The picker reads the compact index.
+    match /games/{gameId} {
+      allow read: if isSchoolUser();
+      allow write: if false;
+    }
+    match /meta/gamesIndex {
+      allow read: if isSchoolUser();
+      allow write: if false;
     }
 
     // ---------- Everything else stays closed until its phase ----------
