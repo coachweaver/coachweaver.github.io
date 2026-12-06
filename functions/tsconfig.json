@@ -4,11 +4,17 @@
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
     "outDir": "lib",
-    "rootDir": "src",
+    "rootDir": "..",
     "strict": true,
     "skipLibCheck": true,
     "noUnusedLocals": true
   },
-  "include": ["src"],
-  "exclude": ["src/**/*.test.ts"]
+  "include": [
+    "src",
+    "../shared"
+  ],
+  "exclude": [
+    "src/**/*.test.ts",
+    "../shared/**/*.test.ts"
+  ]
 }

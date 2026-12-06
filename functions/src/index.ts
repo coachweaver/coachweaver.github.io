@@ -4,7 +4,11 @@ import { FieldValue, Timestamp, getFirestore } from 'firebase-admin/firestore'
 import { HttpsError, onCall } from 'firebase-functions/v2/https'
 import { setGlobalOptions } from 'firebase-functions/v2'
 import * as v1 from 'firebase-functions/v1'
+import { onDocumentWritten } from 'firebase-functions/v2/firestore'
+import { onSchedule } from 'firebase-functions/v2/scheduler'
 import { isSchoolEmail, planRoleChange, type Role } from './roles.js'
+import { handleEventWrite, handleSegmentWrite, mirrorPerson, refreshAllMilestones } from './planning.js'
+import type { PlanEvent, Segment } from '../../shared/types.js'
 
 initializeApp()
 setGlobalOptions({ maxInstances: 5 })
@@ -77,4 +81,35 @@ export const onUserCreated = v1.auth.user().onCreate(async (user) => {
   } catch (e) {
     if ((e as { code?: number }).code !== 6) throw e // 6 = the record already exists
   }
+})
+
+// ---------- Planning (Phase 3) ----------
+
+export const onSegmentWrite = onDocumentWritten('events/{eventId}/segments/{segId}', async (e) => {
+  const after = e.data?.after
+  await handleSegmentWrite(
+    e.params.eventId,
+    after?.ref ?? db.doc(`events/${e.params.eventId}/segments/${e.params.segId}`),
+    after?.exists ? (after.data() as Segment) : undefined,
+  )
+})
+
+export const onEventWrite = onDocumentWritten('events/{eventId}', async (e) => {
+  const before = e.data?.before
+  const after = e.data?.after
+  await handleEventWrite(
+    db.doc(`events/${e.params.eventId}`),
+    before?.exists ? (before.data() as PlanEvent) : undefined,
+    after?.exists ? (after.data() as PlanEvent) : undefined,
+  )
+})
+
+// 6 a.m. school time, every day.
+export const milestoneStatus = onSchedule({ schedule: 'every day 06:00', timeZone: 'America/New_York' }, async () => {
+  await refreshAllMilestones()
+})
+
+export const onUserWrite = onDocumentWritten('users/{uid}', async (e) => {
+  const after = e.data?.after
+  await mirrorPerson(e.params.uid, after?.exists ? (after.data() as Record<string, unknown>) : undefined)
 })
