@@ -198,6 +198,15 @@ describe('format rules inside the gate', () => {
   it('how to play allows at most 3 steps', async () => {
     await assertFails(setDoc(seg('four')(as('officer')), ready({ ...complete.game, howToPlay: ['a', 'b', 'c', 'd'] })))
   })
+  it('each supply needs an item and who brings it, 6 at most', async () => {
+    const db = as('officer')
+    const bag = { item: 'Bags', qty: 1, bringerUid: 'member' }
+    await assertFails(setDoc(seg('sup1')(db), ready({ ...complete.game, supplies: [bag, { ...bag, bringerUid: '' }] })))
+    await assertFails(setDoc(seg('sup2')(db), ready({ ...complete.game, supplies: [{ ...bag, item: ' ' }] })))
+    await assertFails(setDoc(seg('sup3')(db), ready({ ...complete.game, supplies: Array(7).fill(bag) })))
+    await assertSucceeds(setDoc(seg('sup4')(db), ready({ ...complete.game, supplies: Array(6).fill(bag) })))
+    await assertFails(setDoc(seg('sup5')(db), ready({ ...complete.game, supplies: [...Array(5).fill(bag), { item: 'Cones', qty: 4 }] })))
+  })
   it('a blank step does not count', async () => {
     await assertFails(setDoc(seg('blank')(as('officer')), ready({ ...complete.game, howToPlay: ['a', ' '] })))
   })
@@ -238,6 +247,13 @@ describe('emptying a field on a Ready segment', () => {
   })
   it('passes when the same write sets Not ready', async () => {
     await assertSucceeds(updateDoc(seg('readyOne')(as('officer')), { winCondition: '', status: 'notReady' }))
+  })
+  it('a sponsor can edit a Ready segment that has the full 6 supplies', async () => {
+    const bag = { item: 'Bags', qty: 1, bringerUid: 'member' }
+    await env.withSecurityRulesDisabled((ctx) =>
+      setDoc(doc(ctx.firestore(), 'events/e1/segments/full'), { ...complete.game, supplies: Array(6).fill(bag), status: 'ready', readyBy: 'officer' }),
+    )
+    await assertSucceeds(updateDoc(seg('full')(as('sponsor')), { title: 'Bigger toss', overrideReason: '' }))
   })
   it('editing a Ready segment and keeping it complete is fine', async () => {
     await assertSucceeds(updateDoc(seg('readyOne')(as('officer')), { winCondition: 'Most bags in after 90 seconds' }))

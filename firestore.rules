@@ -126,10 +126,22 @@ service cloud.firestore {
         && stepOk(steps, 0) && stepOk(steps, 1) && stepOk(steps, 2)
         && filled(d, 'winCondition')
         && filled(d, 'players')
-        && (d.get('suppliesNone', false) == true
-            || (d.get('supplies', []) is list && d.get('supplies', []).size() > 0))
+        && (d.get('suppliesNone', false) == true || suppliesOk(d.get('supplies', [])))
         && (d.get('songNone', false) == true || filled(d, 'songLink'))
         && filled(d, 'setupResetOwnerUid');
+    }
+
+    // Each supply names the item and who brings it. Rules can't loop, so the list is capped
+    // at 6 and each place is checked by hand. (At 8, a full check passes Firestore's limit
+    // on how much one rule may evaluate, so 6 leaves room.)
+    function supplyOk(list, i) {
+      return list.size() <= i || (filled(list[i], 'item') && filled(list[i], 'bringerUid'));
+    }
+
+    function suppliesOk(list) {
+      return list is list && list.size() > 0 && list.size() <= 6
+        && supplyOk(list, 0) && supplyOk(list, 1) && supplyOk(list, 2)
+        && supplyOk(list, 3) && supplyOk(list, 4) && supplyOk(list, 5);
     }
 
     function hypeOk(d) {
