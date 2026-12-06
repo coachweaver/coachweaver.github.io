@@ -272,6 +272,14 @@ describe('sponsor override', () => {
   it('an officer cannot override, even with a reason', async () => {
     await assertFails(setDoc(seg('ov4')(as('officer')), ready({ ...gappy, overrideReason: 'Trust me' })))
   })
+  it('an officer can move an overridden segment, but not edit it while Ready', async () => {
+    await env.withSecurityRulesDisabled((ctx) =>
+      setDoc(doc(ctx.firestore(), 'events/e1/segments/ovr'), { ...gappy, status: 'ready', overrideReason: 'Cue at rehearsal', readyBy: 'sponsor' }),
+    )
+    await assertSucceeds(updateDoc(seg('ovr')(as('officer')), { order: 5 }))
+    await assertFails(updateDoc(seg('ovr')(as('officer')), { order: 6, title: 'Renamed' }))
+    await assertFails(updateDoc(seg('ovr')(as('member')), { order: 7 }))
+  })
   it('an officer cannot write an override reason at all', async () => {
     await assertFails(updateDoc(seg('existing')(as('officer')), { overrideReason: 'Sneaky' }))
   })

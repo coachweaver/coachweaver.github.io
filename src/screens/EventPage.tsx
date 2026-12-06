@@ -3,11 +3,14 @@ import { Countdown } from '../events/Countdown'
 import { useEvent, useMilestones, usePeople, useSegments } from '../events/data'
 import { EventDetails } from '../events/EventDetails'
 import { ReadyCheck } from '../events/ReadyCheck'
+import { EnergyArc } from '../segments/EnergyArc'
+import { SegmentList } from '../segments/SegmentList'
 import { StatusChip } from '../events/StatusChip'
 import { SummaryStrip } from '../events/SummaryStrip'
 import { daysAwayText, formatEventDate, formatTime } from '../lib/dates'
 import { useSettings } from '../settings/useSettings'
 import { daysBetween, todayInSchool } from '../../shared/milestones'
+import { inShowOrder } from '../../shared/clock'
 
 export type EventTab = 'plan' | 'countdown'
 const TABS: { key: EventTab; label: string }[] = [
@@ -67,6 +70,15 @@ export function EventPage({ id, sub, user }: { id: string; sub?: string; user: U
 
       {tab === 'plan' && (
         <>
+          <SegmentList
+            event={e}
+            segments={segs}
+            people={people.list}
+            name={people.name}
+            infoCapMin={settings.settings.infoCapMin}
+            uid={user.uid}
+          />
+          <EnergyArc segments={inShowOrder(segs) as typeof segs} rules={settings.settings.energyRules} />
           <ReadyCheck event={e} signedOffName={people.name(e.signedOffBy)} uid={user.uid} />
           <EventDetails event={e} />
         </>

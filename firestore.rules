@@ -266,6 +266,10 @@ service cloud.firestore {
           && readyOk(request.resource.data)
           && readyStampOk(request.resource.data, false)
           && (!filled(request.resource.data, 'overrideReason') || isSponsor());
+        // Moving a segment (order only) doesn't touch its content, so it skips the gate.
+        // That lets officers reorder a segment a sponsor overrode to Ready.
+        allow update: if isEditor() && eventOpen(eventId) && onlyChanges(['order'])
+          && request.resource.data.order is number;
         allow update: if isEditor()
           && eventOpen(eventId)
           && segmentShapeOk(request.resource.data)

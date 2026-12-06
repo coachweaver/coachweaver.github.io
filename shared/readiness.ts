@@ -110,5 +110,5 @@ export function missingReason(seg: Segment, field: string, infoCapMin: number): 
   }
   if (field === 'songLink' || field === 'mediaLink' || field === 'walkupLink') return 'Add a link, or choose none.'
   if (field === 'supplies') return 'List what’s needed, or choose none needed.'
-  return 'Fill this in.'
+  return ''
 }
