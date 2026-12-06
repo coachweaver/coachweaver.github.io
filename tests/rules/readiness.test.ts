@@ -435,6 +435,23 @@ describe('everything else under an event', () => {
     await assertFails(getDoc(doc(as('viewer'), 'templates/t1')))
     await assertFails(setDoc(doc(as('member'), 'templates/t2'), tpl))
   })
+  it('locking: officers lock a signed-off Ready event, only a sponsor unlocks, nothing changes while locked', async () => {
+    const ready = { type: 'pepRally', title: 'Rally', date: '2027-01-15', goals: ['Loud'], status: 'Ready', summary: { segmentsTotal: 1, segmentsReady: 1, overClock: false } }
+    await env.withSecurityRulesDisabled(async (c) => {
+      await setDoc(doc(c.firestore(), 'events/signed'), { ...ready, signedOffBy: 'sponsor', signedOffAt: Timestamp.fromMillis(1) })
+      await setDoc(doc(c.firestore(), 'events/unsigned'), ready)
+    })
+    await assertFails(updateDoc(doc(as('officer'), 'events/unsigned'), { status: 'Locked' }))
+    await assertFails(updateDoc(doc(as('officer'), 'events/e1'), { status: 'Locked' })) // still Planning
+    await assertFails(updateDoc(doc(as('member'), 'events/signed'), { status: 'Locked' }))
+    await assertFails(updateDoc(doc(as('officer'), 'events/signed'), { status: 'Locked', title: 'New name' }))
+    await assertSucceeds(updateDoc(doc(as('officer'), 'events/signed'), { status: 'Locked' }))
+    await assertFails(updateDoc(doc(as('officer'), 'events/signed'), { status: 'Ready' }))
+    await assertFails(updateDoc(doc(as('officer'), 'events/signed'), { status: 'Planning' }))
+    await assertFails(updateDoc(doc(as('sponsor'), 'events/signed'), { title: 'New name' }))
+    await assertFails(updateDoc(doc(as('sponsor'), 'events/signed'), { status: 'Planning' }))
+    await assertSucceeds(updateDoc(doc(as('sponsor'), 'events/signed'), { status: 'Ready' }))
+  })
   it('rehearsals: editors log runs and actual times, members do not, and the gate is untouched', async () => {
     const run = { startedAt: Timestamp.fromMillis(1), endedAt: Timestamp.fromMillis(2), segmentTimes: [], createdBy: 'officer' }
     await assertSucceeds(setDoc(doc(as('officer'), 'events/e1/rehearsals/r1'), run))

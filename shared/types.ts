@@ -51,6 +51,7 @@ export type Segment = {
   status: SegmentStatus
   missingFields?: string[]
   overrideReason?: string
+  rehearsalActualSec?: number // seconds the segment took in the latest saved rehearsal
   readyBy?: string
 }
 

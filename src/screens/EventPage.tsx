@@ -7,6 +7,7 @@ import { useCoordination, useEvent, useMilestones, usePeople, useSegments, useTa
 import { PartnerList } from '../tasks/PartnerList'
 import { TaskList } from '../tasks/TaskList'
 import { RehearsalTimer } from '../rehearsal/RehearsalTimer'
+import { RunSheet } from '../runsheet/RunSheet'
 import { ReuseCard } from '../templates/ReuseCard'
 import { duplicateSegment } from '../templates/data'
 import { useMode } from '../shell/ModeContext'
@@ -21,13 +22,14 @@ import { useSettings } from '../settings/useSettings'
 import { daysBetween, todayInSchool } from '../../shared/milestones'
 import { inShowOrder } from '../../shared/clock'
 
-export type EventTab = 'plan' | 'tasks' | 'partners' | 'rehearsal' | 'countdown'
+export type EventTab = 'plan' | 'tasks' | 'partners' | 'countdown' | 'rehearsal' | 'runsheet'
 const TABS: { key: EventTab; label: string }[] = [
   { key: 'plan', label: 'Plan' },
   { key: 'tasks', label: 'Tasks' },
   { key: 'partners', label: 'Partners' },
-  { key: 'rehearsal', label: 'Rehearsal' },
   { key: 'countdown', label: 'Countdown' },
+  { key: 'rehearsal', label: 'Rehearsal' },
+  { key: 'runsheet', label: 'Run sheet' },
 ]
 
 export function EventPage({ id, sub, user }: { id: string; sub?: string; user: User }) {
@@ -120,6 +122,16 @@ export function EventPage({ id, sub, user }: { id: string; sub?: string; user: U
           name={people.name}
           showMin={showMin}
           uid={user.uid}
+        />
+      )}
+
+      {tab === 'runsheet' && (
+        <RunSheet
+          event={e}
+          segments={inShowOrder(segs) as typeof segs}
+          milestones={milestones.status === 'ready' ? milestones.data : []}
+          blocks={settings.settings.eventTypes.pepRally.logisticsBlocks}
+          name={people.name}
         />
       )}
 

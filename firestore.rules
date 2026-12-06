@@ -213,7 +213,7 @@ service cloud.firestore {
         && filled(d, 'title')
         && d.get('date', '') is string && d.get('date', '').matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
         && d.get('goals', []) is list && d.get('goals', []).size() <= 3
-        && d.status in ['Planning', 'Ready'];
+        && d.status in ['Planning', 'Ready', 'Locked'];
     }
 
     // An event is Ready only when every segment is Ready and the clock fits.
@@ -229,7 +229,9 @@ service cloud.firestore {
     function eventStatusOk() {
       let before = resource.data.status;
       let after = request.resource.data.status;
-      return after == before || after == 'Planning' || (after == 'Ready' && eventReadyOk());
+      return after == before || after == 'Planning' || (after == 'Ready' && eventReadyOk())
+        // Locking freezes the run sheet: only a signed-off Ready event, and nothing else changes.
+        || (after == 'Locked' && before == 'Ready' && resource.data.get('signedOffBy', null) != null && onlyChanges(['status']));
     }
 
     // Final sign-off is a sponsor's, on a Ready event. Anyone can clear it by moving the
@@ -254,6 +256,11 @@ service cloud.firestore {
         && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['summary', 'calendarEventIds', 'type'])
         && eventStatusOk()
         && signOffOk();
+      // Only a sponsor unlocks, back to Ready, so the sign-off still stands.
+      allow update: if isSponsor()
+        && resource.data.status == 'Locked'
+        && onlyChanges(['status'])
+        && request.resource.data.status == 'Ready';
       // Deleting an event removes everything under it (the onEventWrite function cleans up).
       allow delete: if isSponsor();
 
