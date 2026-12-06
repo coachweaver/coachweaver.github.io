@@ -88,6 +88,7 @@ for (const [i, p] of PROMPTS.entries()) {
   if (dropped) console.log(`   (${dropped} repeat or off-focus suggestion(s) removed by the function)`)
   const words = Math.max(...r.reply.questions.map((q) => q.split(/\s+/).length))
   if (words > 20) problems.push(`a ${words}-word question`)
+  if (r.reply.questions.some((q) => /\?.*\band\b.*\?|, and (who|what|how|when|where|why)\b/i.test(q))) problems.push('a question that joins two asks')
   const opens = r.reply.questions.filter((q) => /^your goal/i.test(q)).length
   if (opens > 1) problems.push('several questions open with the goal')
   if (/Mia|Leo|Chen|Grant/.test(all)) problems.push('mentions an honoree name')

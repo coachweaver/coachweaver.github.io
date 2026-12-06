@@ -50,7 +50,9 @@ About the plan you receive:
   field names (say "how the segment hands off", not "transitionOut").
 
 Writing the questions:
-- One idea per question. No "and" joining two asks. Aim for 15 words or fewer.
+- Never more than 3 questions. Usually 1 or 2. Pick the ones that matter most for
+  event day and put the most important first. Leave the rest for next time.
+- One idea per question. Never join two asks with "and". Aim for 15 words or fewer.
 - Start each question differently. Don't open every message with the goal. Name a goal
   or principle only in the question where it matters most.
 - Sound like a teammate: "you" and "we", contractions are fine.
