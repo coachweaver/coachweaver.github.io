@@ -5,7 +5,7 @@ import {
   initializeTestEnvironment,
   type RulesTestEnvironment,
 } from '@firebase/rules-unit-testing'
-import { deleteDoc, doc, getDoc, getDocs, collectionGroup, query, where, serverTimestamp, setDoc, updateDoc, deleteField } from 'firebase/firestore'
+import { deleteDoc, doc, getDoc, getDocs, collectionGroup, query, where, serverTimestamp, setDoc, updateDoc, deleteField, Timestamp } from 'firebase/firestore'
 import { afterAll, beforeAll, beforeEach, describe, it } from 'vitest'
 
 // Phase 3: the readiness gate and everything under an event. Emulator only.
@@ -434,6 +434,27 @@ describe('everything else under an event', () => {
     await assertSucceeds(getDoc(doc(as('member'), 'templates/t1')))
     await assertFails(getDoc(doc(as('viewer'), 'templates/t1')))
     await assertFails(setDoc(doc(as('member'), 'templates/t2'), tpl))
+  })
+  it('rehearsals: editors log runs and actual times, members do not, and the gate is untouched', async () => {
+    const run = { startedAt: Timestamp.fromMillis(1), endedAt: Timestamp.fromMillis(2), segmentTimes: [], createdBy: 'officer' }
+    await assertSucceeds(setDoc(doc(as('officer'), 'events/e1/rehearsals/r1'), run))
+    await assertSucceeds(getDoc(doc(as('viewer'), 'events/e1/rehearsals/r1')))
+    await assertFails(setDoc(doc(as('member'), 'events/e1/rehearsals/r2'), { ...run, createdBy: 'member' }))
+    await assertFails(setDoc(doc(as('officer'), 'events/e1/rehearsals/r3'), { ...run, createdBy: 'someone' }))
+    await assertFails(updateDoc(doc(as('officer'), 'events/e1/rehearsals/r1'), { segmentTimes: [1] }))
+    await env.withSecurityRulesDisabled((c) => setDoc(doc(c.firestore(), 'events/e1/segments/rs'), { type: 'info', status: 'notReady', order: 1 }))
+    await assertSucceeds(updateDoc(doc(as('officer'), 'events/e1/segments/rs'), { rehearsalActualSec: 95 }))
+    await assertFails(updateDoc(doc(as('member'), 'events/e1/segments/rs'), { rehearsalActualSec: 90 }))
+    await assertFails(updateDoc(doc(as('officer'), 'events/e1/segments/rs'), { rehearsalActualSec: 90, status: 'ready' }))
+    // A sponsor-overridden Ready segment: the normal edit rule refuses officers here, so only
+    // the narrow rehearsal rule decides. It takes a real time and refuses a bad one.
+    await env.withSecurityRulesDisabled((c) =>
+      setDoc(doc(c.firestore(), 'events/e1/segments/ro'), { type: 'info', status: 'ready', order: 2, overrideReason: 'Speaker confirmed by email' }),
+    )
+    await assertSucceeds(updateDoc(doc(as('officer'), 'events/e1/segments/ro'), { rehearsalActualSec: 120 }))
+    await assertFails(updateDoc(doc(as('officer'), 'events/e1/segments/ro'), { rehearsalActualSec: -1 }))
+    await assertFails(updateDoc(doc(as('officer'), 'events/e1/segments/ro'), { rehearsalActualSec: 1.5 }))
+    await assertFails(updateDoc(doc(as('officer'), 'events/e1/segments/ro'), { rehearsalActualSec: 120, title: 'Changed' }))
   })
   it('the sports schedule: anyone at school reads it, nobody writes it from the app', async () => {
     await assertSucceeds(getDoc(doc(as('viewer'), 'sports/schedule')))

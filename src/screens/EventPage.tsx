@@ -6,6 +6,7 @@ import { Countdown } from '../events/Countdown'
 import { useCoordination, useEvent, useMilestones, usePeople, useSegments, useTasks } from '../events/data'
 import { PartnerList } from '../tasks/PartnerList'
 import { TaskList } from '../tasks/TaskList'
+import { RehearsalTimer } from '../rehearsal/RehearsalTimer'
 import { ReuseCard } from '../templates/ReuseCard'
 import { duplicateSegment } from '../templates/data'
 import { useMode } from '../shell/ModeContext'
@@ -20,11 +21,12 @@ import { useSettings } from '../settings/useSettings'
 import { daysBetween, todayInSchool } from '../../shared/milestones'
 import { inShowOrder } from '../../shared/clock'
 
-export type EventTab = 'plan' | 'tasks' | 'partners' | 'countdown'
+export type EventTab = 'plan' | 'tasks' | 'partners' | 'rehearsal' | 'countdown'
 const TABS: { key: EventTab; label: string }[] = [
   { key: 'plan', label: 'Plan' },
   { key: 'tasks', label: 'Tasks' },
   { key: 'partners', label: 'Partners' },
+  { key: 'rehearsal', label: 'Rehearsal' },
   { key: 'countdown', label: 'Countdown' },
 ]
 
@@ -109,6 +111,17 @@ export function EventPage({ id, sub, user }: { id: string; sub?: string; user: U
       )}
 
       {tab === 'partners' && <PartnerList event={e} items={coordination.status === 'ready' ? coordination.data : []} />}
+
+      {tab === 'rehearsal' && (
+        <RehearsalTimer
+          event={e}
+          segments={inShowOrder(segs) as typeof segs}
+          milestones={milestones.status === 'ready' ? milestones.data : []}
+          name={people.name}
+          showMin={showMin}
+          uid={user.uid}
+        />
+      )}
 
       {tab === 'countdown' && <Countdown eventId={id} type={e.type} milestones={milestones.status === 'ready' ? milestones.data : []} />}
     </div>

@@ -266,10 +266,13 @@ service cloud.firestore {
           && readyOk(request.resource.data)
           && readyStampOk(request.resource.data, false)
           && (!filled(request.resource.data, 'overrideReason') || isSponsor());
-        // Moving a segment (order only) doesn't touch its content, so it skips the gate.
-        // That lets officers reorder a segment a sponsor overrode to Ready.
-        allow update: if isEditor() && eventOpen(eventId) && onlyChanges(['order'])
-          && request.resource.data.order is number;
+        // Moving a segment (order) or saving its rehearsal time doesn't touch plan content, so
+        // it skips the gate. That lets officers reorder a segment a sponsor overrode to Ready.
+        // One rule for both: every extra update rule counts against Firestore's evaluation limit.
+        allow update: if isEditor() && eventOpen(eventId) && onlyChanges(['order', 'rehearsalActualSec'])
+          && request.resource.data.get('order', 0) is number
+          && request.resource.data.get('rehearsalActualSec', 0) is int
+          && request.resource.data.get('rehearsalActualSec', 0) >= 0;
         allow update: if isEditor()
           && eventOpen(eventId)
           && segmentShapeOk(request.resource.data)
@@ -300,6 +303,20 @@ service cloud.firestore {
           && filled(request.resource.data, 'partner')
           && request.resource.data.partnerType in ['club', 'teacher', 'coach', 'team', 'admin', 'custodial', 'av']
           && request.resource.data.status in ['notAsked', 'asked', 'confirmed'];
+        allow delete: if isEditor();
+      }
+
+      // A rehearsal run: when it started and ended, and each segment's planned and actual seconds.
+      match /rehearsals/{runId} {
+        allow read: if isSchoolUser();
+        allow create: if isEditor()
+          && eventOpen(eventId)
+          && request.resource.data.startedAt is timestamp
+          && request.resource.data.endedAt is timestamp
+          && request.resource.data.segmentTimes is list
+          && request.resource.data.segmentTimes.size() <= 60
+          && request.resource.data.createdBy == request.auth.uid;
+        allow update: if false;
         allow delete: if isEditor();
       }
 
