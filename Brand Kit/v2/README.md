@@ -26,4 +26,4 @@ The kit for Pit Crew at Greer Middle College. Start with `Pit-Crew-Brand-Guide.p
 - **A photo poster.** A game poster in the "sports micrographics" style needs a real media team photo. None was available, so it wasn't made.
 - **The old lanes-only mark** (in `alternates/`) can look like a menu icon. That's why PC replaced it.
 - **The R** could get one more refinement pass on its leg if it reads too soft in print.
-- **The app** still uses its old look. Mapping these tokens into `src/index.css` is a separate job.
+- **The app** now uses these colors and Archivo, with light, dark and device modes. Review it in both looks before the next deploy.
