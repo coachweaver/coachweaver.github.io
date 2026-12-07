@@ -7,7 +7,8 @@ This repo is public, so private details (calendar IDs, emails, billing) are not 
 
 - Phases 1 to 5 are live at pitcrew.club (Phase 5, the AI coach, deployed Dec 6 after 4 voice test runs, the last with all hard rules holding).
 - Phase 6 (calendar sync and emails) was deployed Dec 6. Setup steps 1 to 4 and 6 are done.
-- **Next:** (1) the owner saves the 3 Gmail secrets (step 5), then `sendMail` is deployed and a test email is sent. Until then, emails queue in `mail` and nothing is sent. (2) Confirm the calendar works: edit the Jan 29 rally once in the app, then check that it shows `calendarEventIds` and that 7 entries appear on the Pit Crew calendar. If not, read the `calendarSync` logs (a 403 or 404 means the calendar isn't shared with the service account).
+- Email works: `sendMail` was deployed Dec 6 and a live test email to the owner was marked sent.
+- **Next:** confirm the calendar works: edit the Jan 29 rally once in the app, then check that it shows `calendarEventIds` and that 7 entries appear on the Pit Crew calendar. If not, read the `calendarSync` logs (a 403 or 404 means the calendar isn't shared with the service account).
 - **Club setup:** give members their roles in Roster after they first sign in. New accounts start as Viewers.
 - **Planned later, only when asked:** a Game Bank curation page and student game submissions (see the end of this file).
 - **Dev setup:** `npm run emulators`, then `node scripts/seedSettings.ts`, `node scripts/devUsers.ts` and `node scripts/importGames.ts` (with the spreadsheet in the folder), then `npm run dev`. In the emulator, Ask the coach uses the real key from Secret Manager and the real model on emulator data, so it costs a cent or two per ask.
@@ -33,7 +34,7 @@ A read-only Sports tab for everyone signed in, outside the 6 phases. The athleti
 | 3. Planning core | Done (Dec 6, 2026) | All 8 features tested on the emulators, then deployed. 159 games imported |
 | 4. Rehearsal and after | Built (Dec 6, 2026), not deployed | Rehearsal timer, printable run sheet with lock, debrief. Tested on the emulators |
 | 5. AI coach | Done (Dec 6, 2026) | Key in Secret Manager as `ANTHROPIC_API_KEY`. Voice test passed on the hard rules. The owner can keep tuning the voice in `functions/src/prompt.ts` |
-| 6. Integrations | Deployed (Dec 6, 2026) | Countdown check passes on the emulators. `sendMail` needs its 3 Gmail secrets and a deploy, and the calendar needs one real check |
+| 6. Integrations | Deployed (Dec 6, 2026) | Countdown check passes on the emulators. Email tested live. The calendar needs one real check |
 
 ## What exists now
 
@@ -105,7 +106,7 @@ Only when the owner asks. Steps 1 to 5 are one-time setup.
      gcloud projects add-iam-policy-binding pit-crew-planner --member=serviceAccount:pit-crew-calendar@pit-crew-planner.iam.gserviceaccount.com --role=$r
    done
    ```
-5. Gmail sign-in for the club account (done Dec 6 up to the secrets). In the Cloud console, Google Auth Platform: an Internal app and a Web application client named `Trigger Email` with the redirect URI `https://developers.google.com/oauthplayground`. In the OAuth Playground, with that client, the scope `https://mail.google.com/` authorized as the club account gives the refresh token. Then, in Terminal, run `firebase functions:secrets:set` for `GMAIL_CLIENT_ID`, `GMAIL_CLIENT_SECRET` and `GMAIL_REFRESH_TOKEN` (`--project pit-crew-planner`). If the token ever stops working (for example, the club account's password changes), get a new one in the Playground and set `GMAIL_REFRESH_TOKEN` again.
+5. Gmail sign-in for the club account (done Dec 6). In the Cloud console, Google Auth Platform: an Internal app and a Web application client named `Trigger Email` with the redirect URI `https://developers.google.com/oauthplayground`. In the OAuth Playground, with that client, the scope `https://mail.google.com/` authorized as the club account gives the refresh token. Then, in Terminal, run `firebase functions:secrets:set` for `GMAIL_CLIENT_ID`, `GMAIL_CLIENT_SECRET` and `GMAIL_REFRESH_TOKEN` (`--project pit-crew-planner`). If the token ever stops working (for example, the club account's password changes), get a new one in the Playground and set `GMAIL_REFRESH_TOKEN` again.
 6. `git push`, then `firebase deploy --only functions` (adds `calendarSync`, `dailyEmails`, `mondayStatus` and `sendMail`). No rules or site changes. The deploy fails if the 3 Gmail secrets don't exist yet.
 7. Existing events go on the calendar the next time each one is edited.
 
