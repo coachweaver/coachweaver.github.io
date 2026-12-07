@@ -8,7 +8,8 @@ This repo is public, so private details (calendar IDs, emails, billing) are not 
 - Phases 1 to 5 are live at pitcrew.club (Phase 5, the AI coach, deployed Dec 6 after 4 voice test runs, the last with all hard rules holding).
 - Phase 6 (calendar sync and emails) was deployed Dec 6. Setup steps 1 to 4 and 6 are done.
 - Email works: `sendMail` was deployed Dec 6 and a live test email to the owner was marked sent.
-- Calendar: the first live test failed (403). The school blocks sharing the calendar with the service account, so `calendarSync` now signs in as the club account. Needs a new refresh token with both scopes, then a deploy and a check that all 3 rallies (Jan 29, Feb 19, Feb 26) get their 7 entries.
+- Calendar works: `calendarSync` signs in as the club account (the school blocks sharing with the service account). On Dec 6 all 3 rallies got their 7 entries (21 in all, checked on the calendar), and a test email still sent with the new token. Phase 6 is done, so all 6 phases are live.
+- **Events on the planner (Dec 6):** Winter sports rally (Jan 29), Spirit week kickoff rally (Feb 19), Spirit week wrap-up rally (Feb 26), all at 10:20 with the placeholder goal "No phones" for officers to replace at Kickoff. A spring sports rally on Apr 30 is tentative and not created yet.
 - **Club setup:** give members their roles in Roster after they first sign in. New accounts start as Viewers.
 - **Planned later, only when asked:** a Game Bank curation page and student game submissions (see the end of this file).
 - **Dev setup:** `npm run emulators`, then `node scripts/seedSettings.ts`, `node scripts/devUsers.ts` and `node scripts/importGames.ts` (with the spreadsheet in the folder), then `npm run dev`. In the emulator, Ask the coach uses the real key from Secret Manager and the real model on emulator data, so it costs a cent or two per ask.
@@ -34,7 +35,7 @@ A read-only Sports tab for everyone signed in, outside the 6 phases. The athleti
 | 3. Planning core | Done (Dec 6, 2026) | All 8 features tested on the emulators, then deployed. 159 games imported |
 | 4. Rehearsal and after | Built (Dec 6, 2026), not deployed | Rehearsal timer, printable run sheet with lock, debrief. Tested on the emulators |
 | 5. AI coach | Done (Dec 6, 2026) | Key in Secret Manager as `ANTHROPIC_API_KEY`. Voice test passed on the hard rules. The owner can keep tuning the voice in `functions/src/prompt.ts` |
-| 6. Integrations | Deployed (Dec 6, 2026) | Email tested live. Calendar moving to club-account sign-in after a 403 |
+| 6. Integrations | Done (Dec 6, 2026) | Email and calendar tested live. Both sign in as the club account with OAuth |
 
 ## What exists now
 
