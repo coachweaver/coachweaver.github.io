@@ -6,7 +6,8 @@ import { daysBetween } from './milestones.js'
 import { agendaLines, clockTime } from './meetings.js'
 import { APP_URL } from './reminders.js'
 
-export const EMAIL_ASSETS = `${APP_URL}/email` // crew.png and lanes.png, served from public/email
+// crew.png and lanes.png from public/email. The www host, because pitcrew.club redirects there.
+export const EMAIL_ASSETS = 'https://www.pitcrew.club/email'
 export const NOTE_MAX = 500
 export const DEFAULT_SIGNATURE = 'Coach Weaver'
 
