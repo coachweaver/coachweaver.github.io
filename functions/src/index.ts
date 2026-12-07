@@ -11,6 +11,9 @@ import { isSchoolEmail, planRoleChange, type Role } from './roles.js'
 import { syncSports } from './sports.js'
 import { submitDebrief as runDebrief } from './debrief.js'
 import { askCoach as runCoach, claudeCall, milestoneCheckIns, postEventCheckIns } from './coach.js'
+import { googleCalendar, loggingCalendar, syncCalendar } from './calendar.js'
+import { runDailyEmails, runMondayStatus } from './email.js'
+import { todayInSchool } from '../../shared/milestones.js'
 import { handleEventWrite, handleSegmentWrite, mirrorPerson, refreshAllMilestones } from './planning.js'
 import type { PlanEvent, Segment } from '../../shared/types.js'
 
@@ -21,6 +24,9 @@ const db = getFirestore()
 
 // The Claude API key lives in Secret Manager. Only the coach functions can read it.
 const anthropicKey = defineSecret('ANTHROPIC_API_KEY')
+// The shared calendar's id stays out of this public repo. Only calendarSync reads it.
+const calendarId = defineSecret('CALENDAR_ID')
+const onEmulator = process.env.FUNCTIONS_EMULATOR === 'true'
 
 async function readSettings() {
   const snap = await db.doc('settings/app').get()
@@ -150,4 +156,35 @@ export const askCoach = onCall({ secrets: [anthropicKey], timeoutSeconds: 120 },
     claudeCall(anthropicKey.value()),
     settings.schoolDomain,
   )
+})
+
+// ---------- Integrations (Phase 6) ----------
+
+// Adds, moves or removes the event and its milestones on the shared calendar. Runs as the
+// pit-crew-calendar service account. On the emulators it only logs, so tests never touch
+// the real calendar.
+export const calendarSync = onDocumentWritten(
+  { document: 'events/{eventId}', serviceAccount: 'pit-crew-calendar@', secrets: [calendarId] },
+  async (e) => {
+    const before = e.data?.before
+    const after = e.data?.after
+    await syncCalendar(
+      db.doc(`events/${e.params.eventId}`),
+      before?.exists ? (before.data() as PlanEvent) : undefined,
+      after?.exists ? (after.data() as PlanEvent) : undefined,
+      onEmulator ? loggingCalendar() : googleCalendar(calendarId.value()),
+    )
+  },
+)
+
+// 7 a.m. school time, every day: owner reminders and the day 2 debrief reminder.
+export const dailyEmails = onSchedule({ schedule: 'every day 07:00', timeZone: 'America/New_York', timeoutSeconds: 300 }, async () => {
+  const run = await runDailyEmails(db, todayInSchool())
+  console.log('dailyEmails', run)
+})
+
+// 7 a.m. Mondays: the sponsor status email.
+export const mondayStatus = onSchedule({ schedule: 'every monday 07:00', timeZone: 'America/New_York' }, async () => {
+  const run = await runMondayStatus(db, todayInSchool())
+  console.log('mondayStatus', run)
 })

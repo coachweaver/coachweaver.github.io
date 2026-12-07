@@ -1,0 +1,102 @@
+// Keeps the shared "Pit Crew" Google Calendar in step with each event: the event, and one
+// all-day entry per milestone. Runs as the pit-crew-calendar service account, which has
+// "Make changes to events" on that calendar. No key file: Google signs the function in.
+import { GoogleAuth } from 'google-auth-library'
+import { getFirestore, type DocumentReference } from 'firebase-admin/firestore'
+import { CALENDAR_KEYS, calendarEntries, calendarFingerprint, type CalendarEntry, type CalendarKey } from '../../shared/calendar.js'
+import type { MilestoneKey, PlanEvent } from '../../shared/types.js'
+
+export type CalendarApi = {
+  insert(entry: CalendarEntry): Promise<string>
+  update(id: string, entry: CalendarEntry): Promise<'ok' | 'gone'>
+  remove(id: string): Promise<void>
+}
+
+// The real Calendar API.
+export function googleCalendar(calendarId: string): CalendarApi {
+  const auth = new GoogleAuth({ scopes: ['https://www.googleapis.com/auth/calendar.events'] })
+  const base = `https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(calendarId)}/events`
+  const call = async (method: string, url: string, data?: unknown) => {
+    const client = await auth.getClient()
+    return client.request({ method: method as 'GET', url, data, validateStatus: () => true })
+  }
+  return {
+    async insert(entry) {
+      const res = await call('POST', base, entry)
+      if (res.status >= 300) throw new Error(`Calendar insert failed (${res.status})`)
+      return (res.data as { id: string }).id
+    },
+    async update(id, entry) {
+      // status: confirmed brings an entry back if someone deleted it by hand on the calendar.
+      const res = await call('PUT', `${base}/${encodeURIComponent(id)}`, { ...entry, status: 'confirmed' })
+      if (res.status === 404 || res.status === 410) return 'gone'
+      if (res.status >= 300) throw new Error(`Calendar update failed (${res.status})`)
+      return 'ok'
+    },
+    async remove(id) {
+      const res = await call('DELETE', `${base}/${encodeURIComponent(id)}`)
+      if (res.status >= 300 && res.status !== 404 && res.status !== 410) throw new Error(`Calendar delete failed (${res.status})`)
+    },
+  }
+}
+
+// On the emulators nothing touches the real calendar. The entries are logged instead.
+export function loggingCalendar(log: (msg: string) => void = console.log): CalendarApi {
+  let n = 0
+  return {
+    async insert(entry) {
+      log(`[calendar] add ${entry.summary} ${JSON.stringify(entry.start)}`)
+      return `emulator-${++n}`
+    },
+    async update(id, entry) {
+      log(`[calendar] update ${id} ${entry.summary} ${JSON.stringify(entry.start)}`)
+      return 'ok'
+    },
+    async remove(id) {
+      log(`[calendar] delete ${id}`)
+    },
+  }
+}
+
+type Settings = { eventTypes: { pepRally: { totalMin?: number; milestoneOffsets: Record<MilestoneKey, number> }; homeGame: { milestoneOffsets: Record<MilestoneKey, number> } } }
+
+export async function syncCalendar(
+  eventRef: DocumentReference,
+  before: PlanEvent | undefined,
+  after: PlanEvent | undefined,
+  api: CalendarApi,
+): Promise<void> {
+  if (!after) {
+    // The event was deleted: remove its calendar entries.
+    for (const id of Object.values(before?.calendarEventIds ?? {})) if (id) await api.remove(id)
+    return
+  }
+
+  const s = (await getFirestore().doc('settings/app').get()).data() as Settings | undefined
+  if (!s) throw new Error('settings/app is missing')
+  const offsets = s.eventTypes[after.type].milestoneOffsets
+  const rallyMin = s.eventTypes.pepRally.totalMin ?? 30
+
+  const ids = { ...(after.calendarEventIds ?? {}) }
+  const complete = CALENDAR_KEYS.every((k) => ids[k])
+  // Nothing on the calendar changed (this is often our own write of calendarEventIds).
+  if (before && complete && calendarFingerprint(before, offsets) === calendarFingerprint(after, offsets)) return
+
+  const entries = calendarEntries(after, offsets, rallyMin)
+  let changed = false
+  for (const key of CALENDAR_KEYS as CalendarKey[]) {
+    const id = ids[key]
+    if (id && (await api.update(id, entries[key])) === 'ok') continue
+    ids[key] = await api.insert(entries[key])
+    changed = true
+  }
+  // update() bypasses the rules, which keep the app from writing calendarEventIds.
+  if (!changed) return
+  try {
+    await eventRef.update({ calendarEventIds: ids })
+  } catch (e) {
+    // The event was deleted while this ran. Its delete couldn't see these ids, so remove them here.
+    if ((e as { code?: number }).code !== 5) throw e
+    for (const id of Object.values(ids)) if (id) await api.remove(id)
+  }
+}
