@@ -26,6 +26,14 @@ A read-only Sports tab for everyone signed in, outside the 6 phases. The athleti
 - **To run a sync by hand:** `gcloud scheduler jobs run firebase-schedule-sportsSync-us-central1 --location us-central1 --project pit-crew-planner`, or `node scripts/syncSports.ts --live`.
 - **If the agent adds more files** (for example spring sports in their own file), `SPORTS_SOURCE` in `shared/sports.ts` needs the new path.
 
+## Team meetings and sign-in text (Dec 7, live)
+
+- **Sign-in screen:** three short lines under the wordmark. Faculty and students sign in with their GMC email to see athletic events. Crew members sign in for plans and club info. "Go Blazers!" is in the display face, in ember. Wording from the owner, lightly edited.
+- **Team meetings:** a third choice in New event, "Meeting", for officers and sponsors only. Defaults: "Team meeting", 3:00 PM, Coach Weaver's room. Each one can be changed. The agenda is optional, one item per line, and shows as a numbered list.
+- **Stored apart from events** in `meetings/{id}`, because meetings have no segments, countdown, debrief or Ready check. They sit in the Plans list by date with a Columbia tile. Tapping one opens a sheet: everyone in the crew sees the details. Officers and sponsors see Edit and Delete (delete asks first).
+- **Privacy:** the rules let members, officers and sponsors read meetings. Viewers can't, and they already couldn't read events. Viewers see the sports schedule only. Rules tests: `tests/rules/meetings.test.ts`.
+- **Not done yet:** meetings don't go on the shared Google Calendar and get no reminder emails. Ask the owner before adding either.
+
 ## Schedule, game picker and directions (Dec 7, live)
 
 - **Ember for home games:** home game date tiles and the Home tag use ember `#c2410c` (white text 5.2:1), a brand colour not used anywhere else. Pep rallies stay gold. Added to `Brand Kit/v2/color/palette.json`.

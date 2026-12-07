@@ -1241,3 +1241,14 @@ a.game-card { color: inherit; text-decoration: none; }
 .map-apps { display: grid; gap: 8px; }
 .venue-edit { display: grid; gap: 8px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
 .ai-tag { display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 4px; background: var(--well); color: var(--text-2); font-size: 0.75rem; line-height: 20px; font-weight: 600; vertical-align: 2px; }
+
+/* Team meetings: a calm Columbia tile with navy type, quieter than the game day colours. */
+.date-block.meeting { background: var(--columbia); color: var(--navy); }
+.chips.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.button.danger { border-color: var(--bad-fg); background: var(--bad-fg); color: #ffffff; }
+.agenda { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
+.agenda li { padding-left: 4px; }
+.signin-info { margin: 0; display: grid; gap: 16px; max-width: 34ch; font-size: 1rem; line-height: 24px; color: var(--text-2); text-wrap: pretty; }
+.signin-info p { margin: 0; }
+.signin-info .cheer { font-family: var(--display); font-stretch: 125%; font-style: italic; font-weight: 800; font-size: 1.25rem; line-height: 28px; color: var(--ember); }
+button.event-card { width: 100%; text-align: left; font: inherit; cursor: pointer; }

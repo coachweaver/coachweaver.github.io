@@ -32,6 +32,14 @@ export default function App() {
             <img className="logo-dark" src="/brand/pit-crew-reversed.svg" width={548} height={228} alt="" aria-hidden="true" />
           </h1>
 
+          {state.status !== 'loading' && (
+            <div className="signin-info">
+              <p>GMC faculty and students can sign in with their GMC email to see the details for every upcoming athletic event.</p>
+              <p>Crew members can sign in to see upcoming plans, events and other club info.</p>
+              <p className="cheer">Go Blazers!</p>
+            </div>
+          )}
+
           {state.status === 'signedOut' && state.error && (
             <p className="error" role="alert">
               {state.error}

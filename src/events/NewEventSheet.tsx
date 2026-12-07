@@ -15,6 +15,15 @@ import { todayInSchool } from '../../shared/milestones'
 import type { SportsGame } from '../../shared/sports'
 import { gameKey, gameLabel, gameTitle, settingsSport, to24h, upcomingGames } from '../sports/gameOptions'
 import { startTimeOf, timeLine } from '../sports/weeks'
+import { blankMeeting, checkMeeting, meetingFields, type MeetingDraft } from '../meetings/meeting'
+import { MeetingFields } from '../meetings/MeetingFields'
+
+type Kind = EventType | 'meeting'
+const KINDS: { key: Kind; label: string }[] = [
+  { key: 'pepRally', label: 'Pep rally' },
+  { key: 'homeGame', label: 'Home game' },
+  { key: 'meeting', label: 'Meeting' },
+]
 
 const blank: NewEventDraft = { type: 'pepRally', title: '', date: '', startTime: '', theme: '', goals: [''], sport: '', gameKey: '' }
 // The picker's last option: a home game that isn't on the sports schedule.
@@ -23,11 +32,14 @@ const OFF_SCHEDULE = 'off'
 export function NewEventSheet({ open, onClose, uid }: { open: boolean; onClose: () => void; uid: string }) {
   const settings = useSettings()
   const [d, setD] = useState<NewEventDraft>(blank)
+  // A team meeting is its own small form: no goals, segments or countdown.
+  const [kind, setKind] = useState<Kind>('pepRally')
+  const [m, setM] = useState<MeetingDraft>(blankMeeting)
   const [tried, setTried] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string>()
   const sports = settings.status === 'ready' ? Object.keys(settings.settings.eventTypes.homeGame.phaseDefaultsBySport).sort() : []
-  const problems = checkNewEvent(d)
+  const problems = kind === 'meeting' ? checkMeeting(m) : checkNewEvent(d)
   const templates = useTemplates(open)
   const events = useEvents()
   const [startFrom, setStartFrom] = useState('blank')
@@ -42,6 +54,8 @@ export function NewEventSheet({ open, onClose, uid }: { open: boolean; onClose: 
 
   function close() {
     setD(blank)
+    setKind('pepRally')
+    setM(blankMeeting())
     setStartFrom('blank')
     setGamePick('')
     setTried(false)
@@ -54,6 +68,17 @@ export function NewEventSheet({ open, onClose, uid }: { open: boolean; onClose: 
     if (problems.length > 0 || settings.status !== 'ready') return
     setBusy(true)
     setError(undefined)
+    if (kind === 'meeting') {
+      try {
+        await addDoc(collection(db, 'meetings'), { ...meetingFields(m), createdBy: uid, createdAt: serverTimestamp() })
+        close()
+      } catch {
+        setError('The meeting didn’t save. Check your connection and try again.')
+      } finally {
+        setBusy(false)
+      }
+      return
+    }
     try {
       const boxes = d.type === 'homeGame' ? settings.settings.eventTypes.homeGame.phaseDefaultsBySport[d.sport] : undefined
       const ref = await addDoc(collection(db, 'events'), { ...newEventDoc(d, boxes, uid), createdAt: serverTimestamp() })
@@ -112,22 +137,41 @@ export function NewEventSheet({ open, onClose, uid }: { open: boolean; onClose: 
             </p>
           )}
           <button className="button" onClick={create} disabled={busy} aria-busy={busy}>
-            {busy ? 'Creating…' : 'Create event'}
+            {busy ? 'Creating…' : kind === 'meeting' ? 'Create meeting' : 'Create event'}
           </button>
         </>
       }
     >
       <fieldset className="choices">
         <legend>Type</legend>
-        <div className="chips two">
-          {(['pepRally', 'homeGame'] as EventType[]).map((t) => (
-            <label key={t} className="chip">
-              <input type="radio" name="event-type" checked={d.type === t} onChange={() => { setD({ ...d, type: t, gameKey: '', date: '', startTime: '', sport: '' }); setGamePick(''); setStartFrom('blank') }} />
-              <span>{t === 'pepRally' ? 'Pep rally' : 'Home game'}</span>
+        <div className="chips three">
+          {KINDS.map(({ key, label }) => (
+            <label key={key} className="chip">
+              <input
+                type="radio"
+                name="event-type"
+                checked={kind === key}
+                onChange={() => {
+                  setKind(key)
+                  if (key !== 'meeting') setD({ ...d, type: key, gameKey: '', date: '', startTime: '', sport: '' })
+                  setGamePick('')
+                  setStartFrom('blank')
+                  setTried(false)
+                }}
+              />
+              <span>{label}</span>
             </label>
           ))}
         </div>
       </fieldset>
+
+      {kind === 'meeting' ? (
+        <>
+          <p className="hint">Only the crew sees meetings, not the rest of the school.</p>
+          <MeetingFields d={m} set={(p) => setM({ ...m, ...p })} />
+        </>
+      ) : (
+      <>
 
       {(myTemplates.length > 0 || last) && (
         <div className="field">
@@ -247,6 +291,8 @@ export function NewEventSheet({ open, onClose, uid }: { open: boolean; onClose: 
           </button>
         )}
       </fieldset>
+      </>
+      )}
     </Sheet>
   )
 }

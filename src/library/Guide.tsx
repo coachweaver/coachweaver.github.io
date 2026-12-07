@@ -40,7 +40,7 @@ export function Guide() {
         <dl className="facts">
           <div>
             <dt>Plans</dt>
-            <dd>Every pep rally and home game on the calendar. Open one to see its segments, tasks, partners and countdown. Officers edit here.</dd>
+            <dd>Every pep rally, home game and team meeting on the calendar. Open an event to see its segments, tasks, partners and countdown, or a meeting to see when, where and the agenda. Officers edit here.</dd>
           </div>
           <div>
             <dt>Library</dt>
@@ -62,11 +62,11 @@ export function Guide() {
           </div>
           <div>
             <dt>Officers</dt>
-            <dd>Create and edit events, segments, tasks and partners. Mark segments Ready. Ask the Crew Chief, an AI planning partner.</dd>
+            <dd>Create and edit events, team meetings, segments, tasks and partners. Mark segments Ready. Ask the Crew Chief, an AI planning partner.</dd>
           </div>
           <div>
             <dt>Members</dt>
-            <dd>See every plan, tick off their own tasks and answer the debrief after each event.</dd>
+            <dd>See every plan and meeting, tick off their own tasks and answer the debrief after each event.</dd>
           </div>
           <div>
             <dt>Viewers</dt>

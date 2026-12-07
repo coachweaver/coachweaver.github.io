@@ -101,6 +101,8 @@ events/{eventId}/coachNotes/{id}
   trigger (milestone | onDemand | postEvent), segmentId, askedBy,
   messages[], suggestions[{field, before, after, status}], inputTokens, outputTokens, createdAt
 
+meetings/{id}      title, date, startTime (default 15:00), place (default Coach Weaver's room), agenda,
+                   createdBy, createdAt. Crew reads, Officers and Sponsors write, Viewers never see them
 templates/{id}     name, type, segments[] snapshot, no dates
 games/{gameId}     imported from Game Bank (see below)
 mail/{id}          written by functions, sent by sendMail (delivery: {state, error})
@@ -233,7 +235,7 @@ Coaching principles live in `settings/app.coachingPrinciples` and are sponsor-ed
 
 ## Out of scope for v1
 
-Live show control, file uploads, an archive of past scripts, club values, event types beyond pep rallies and home games, Google Classroom, leaderboards or points, and a native app. Don't build these. Don't add stubs for them.
+Live show control, file uploads, an archive of past scripts, club values, event types beyond pep rallies, home games and team meetings, Google Classroom, leaderboards or points, and a native app. Don't build these. Don't add stubs for them.
 
 ## Build order
 
