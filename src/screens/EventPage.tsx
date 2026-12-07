@@ -112,6 +112,7 @@ export function EventPage({ id, sub, user }: { id: string; sub?: string; user: U
             <span>Goals</span> {e.goals.join(' · ')}
           </p>
         )}
+        {e.demo && <p className="demo-note">Demo event. It stays off the shared calendar and out of every email.</p>}
       </header>
 
       {/* The clock and the tabs stay pinned while the page scrolls. */}

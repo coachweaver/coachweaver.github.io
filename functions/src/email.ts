@@ -62,6 +62,8 @@ async function loadPlanning(db: Firestore, fromDate: string) {
   const tasks: ReminderTask[] = []
   const milestones: ReminderMilestone[] = []
   for (const e of snap.docs) {
+    // A demo event never sends reminders or shows in the sponsor status email.
+    if (e.get('demo') === true) continue
     events.push({ id: e.id, title: String(e.get('title') ?? 'Untitled event'), date: e.get('date') })
     const [t, m] = await Promise.all([e.ref.collection('tasks').get(), e.ref.collection('milestones').get()])
     for (const d of t.docs) {

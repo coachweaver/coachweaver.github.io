@@ -1336,3 +1336,4 @@ button.add-slot:focus-visible { outline: 2px solid var(--focus); outline-offset:
 .plan-more > .stack { margin-top: 12px; }
 .strip-phases li { display: grid; gap: 0; }
 @media (prefers-reduced-motion: reduce) { .type-tile:active { transform: none; } }
+.demo-note { margin: 8px 0 0; padding: 8px 12px; border-radius: 6px; background: var(--well); font-size: 0.8125rem; line-height: 18px; color: var(--text-2); }

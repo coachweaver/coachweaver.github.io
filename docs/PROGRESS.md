@@ -258,6 +258,11 @@ Done once for Phase 2 on Dec 6. For a fresh project, or to repeat it: only when 
 - The Plan tab is the run of show. Each list ends in a dashed slot for the next segment, with its number and the minutes left. Tapping it shows the four types, and one tap adds the segment and opens it for editing (the Add a segment sheet is gone). An empty plan opens with the types showing. Home games get a slot per part of the game.
 - The goals sit under the event title. "Ask the Chief" is a link beside Run of show. The Crew Chief card shows only with a fresh check-in or post-event questions. The Ready check shows only when there is something to do. Event details and Save as a template fold under one row at the bottom.
 
+## Demo pep rally (Dec 7)
+
+- `scripts/demoRally.ts` builds a finished "Demo pep rally" (Jan 15, 2027, six Ready segments filling 27 minutes, owned by the first sponsor) for showing the app at club meetings. Run it with `--live` for the real app and `--remove --live` to delete it.
+- Events with `demo: true` stay off the shared calendar and out of every email, and show a Demo label. Only scripts can set or clear the flag (rules test in `foundation.test.ts`).
+
 ## Open questions for the owner
 
 1. The app now uses the v2 brand colours, font and icons (not deployed, not committed). Review it in light and dark before the next deploy.

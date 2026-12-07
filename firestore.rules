@@ -253,11 +253,11 @@ service cloud.firestore {
       allow create: if isEditor()
         && eventShapeOk(request.resource.data)
         && request.resource.data.status == 'Planning'
-        && !request.resource.data.keys().hasAny(['summary', 'signedOffBy', 'signedOffAt', 'calendarEventIds']);
+        && !request.resource.data.keys().hasAny(['summary', 'signedOffBy', 'signedOffAt', 'calendarEventIds', 'demo']);
       allow update: if isEditor()
         && resource.data.status != 'Locked'
         && eventShapeOk(request.resource.data)
-        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['summary', 'calendarEventIds', 'type'])
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['summary', 'calendarEventIds', 'type', 'demo'])
         && eventStatusOk()
         && signOffOk();
       // Only a sponsor unlocks, back to Ready, so the sign-off still stands.

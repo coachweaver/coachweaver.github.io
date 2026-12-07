@@ -193,3 +193,16 @@ describe('collections the app never uses stay closed', () => {
     await assertFails(setDoc(doc(as('sponsor'), 'mail/m1'), { to: 'a@b.c' }))
   })
 })
+
+describe('the demo flag is set only by scripts', () => {
+  const rally = { type: 'pepRally', title: 'Rally', date: '2027-01-15', goals: ['Be loud'], status: 'Planning' }
+  it('an officer creates an event, but not one marked demo', async () => {
+    await assertSucceeds(setDoc(doc(as('officer'), 'events/d1'), rally))
+    await assertFails(setDoc(doc(as('officer'), 'events/d2'), { ...rally, demo: true }))
+  })
+  it('an officer edits a demo event but cannot turn the flag off', async () => {
+    await env.withSecurityRulesDisabled((c) => setDoc(doc(c.firestore(), 'events/d3'), { ...rally, demo: true }))
+    await assertSucceeds(updateDoc(doc(as('officer'), 'events/d3'), { title: 'Demo rally' }))
+    await assertFails(updateDoc(doc(as('officer'), 'events/d3'), { demo: false }))
+  })
+})

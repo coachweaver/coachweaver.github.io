@@ -77,6 +77,7 @@ export type PlanEvent = {
   signedOffBy?: string | null
   summary?: EventSummary
   calendarEventIds?: Partial<Record<MilestoneKey | 'event', string>> // written only by calendarSync
+  demo?: boolean // set only by scripts/demoRally.ts: kept off the calendar and out of every email
 }
 
 export const PHASES: Phase[] = ['Pregame', 'Breaks', 'Halftime', 'Postgame']

@@ -74,6 +74,8 @@ export async function syncCalendar(
     for (const id of Object.values(before?.calendarEventIds ?? {})) if (id) await api.remove(id)
     return
   }
+  // A demo event for a club meeting never goes on the shared calendar.
+  if (after.demo) return
 
   const s = (await getFirestore().doc('settings/app').get()).data() as Settings | undefined
   if (!s) throw new Error('settings/app is missing')
