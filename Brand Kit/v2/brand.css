@@ -1,0 +1,79 @@
+/* CREW brand tokens and type roles. Shared by templates/ and guide/. */
+@font-face {
+  font-family: "Archivo";
+  src: url("fonts/Archivo[wdth,wght].ttf") format("truetype");
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-style: normal;
+}
+@font-face {
+  font-family: "Archivo";
+  src: url("fonts/Archivo-Italic[wdth,wght].ttf") format("truetype");
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-style: italic;
+}
+
+:root {
+  --navy: #073383;
+  --white: #ffffff;
+  --cyan: #008ccd;
+  --sky: #6cace4;
+  --columbia: #bbd9e8;
+  --gold: #fdb03b;
+  --deep-cyan: #0073aa;
+  --light-sky: #b9ddff;
+  --slant: -18deg;          /* the logo's slant, used by every lane */
+  --unit: 8px;              /* every gap is a multiple of this */
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: "Archivo", system-ui, sans-serif;
+  font-stretch: 100%;
+  font-weight: 400;
+  color: var(--navy);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Type roles. One family, five jobs. */
+.display {                 /* headlines: wide, heavy, slanted like the logo */
+  font-stretch: 125%;
+  font-weight: 900;
+  font-style: italic;
+  line-height: 0.95;
+  letter-spacing: -0.022em;
+}
+.numbers {                 /* times, scores, dates */
+  font-stretch: 125%;
+  font-weight: 900;
+  font-style: italic;
+  font-variant-numeric: tabular-nums lining-nums;
+  line-height: 0.9;
+  letter-spacing: -0.02em;
+}
+.label {                   /* small headings and tags */
+  font-stretch: 112%;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  line-height: 1.2;
+}
+.body {                    /* sentences */
+  font-stretch: 100%;
+  font-weight: 400;
+  line-height: 1.5;
+}
+.caption {                 /* the smallest text */
+  font-stretch: 100%;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+/* The lanes: three bars at the logo's slant, the middle one shorter. Always run off an edge. */
+.lanes { position: absolute; display: flex; flex-direction: column; }
+.lanes i {
+  display: block;
+  transform: skewX(var(--slant));
+  background: currentColor;
+}

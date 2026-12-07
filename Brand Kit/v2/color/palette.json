@@ -1,0 +1,38 @@
+{
+  "name": "CREW palette v2",
+  "measured_with": "charles-color-analysis (OKLCH, APCA Lc and WCAG ratios), Dec 6 2026",
+  "core": {
+    "navy":  { "hex": "#073383", "oklch": "0.351 0.142 261.4", "role": "Main field and all body text. About 60% of anything we make." },
+    "white": { "hex": "#FFFFFF", "oklch": "1 0 0", "role": "Type on navy, and the light field." }
+  },
+  "lanes": {
+    "cyan": { "hex": "#008CCD", "oklch": "0.610 0.139 239.7", "role": "The lanes of the E on white. Big type on white (24px and up)." },
+    "sky":  { "hex": "#6CACE4", "oklch": "0.724 0.105 246.3", "role": "The lanes of the E on navy. Big type on navy (24px and up)." }
+  },
+  "support": {
+    "columbia": { "hex": "#BBD9E8", "oklch": "0.868 0.038 229.4", "role": "Light panels and info boxes. Navy text only." }
+  },
+  "accent": {
+    "pit_gold": { "hex": "#FDB03B", "oklch": "0.812 0.154 73.0", "role": "One highlight per piece: the time, the score, the one action. 10% or less. Never touches sky." }
+  },
+  "text_tints": {
+    "deep_cyan": { "hex": "#0073AA", "role": "Small cyan text or links on white (Lc 75)." },
+    "light_sky": { "hex": "#B9DDFF", "role": "Small light-blue text on navy (Lc 75)." }
+  },
+  "contrast": [
+    { "text": "#FFFFFF", "on": "#073383", "wcag": 11.6, "apca": -99.7, "use": "All text" },
+    { "text": "#073383", "on": "#FFFFFF", "wcag": 11.6, "apca": 96.0, "use": "All text" },
+    { "text": "#073383", "on": "#BBD9E8", "wcag": 7.85, "apca": 71.1, "use": "All text" },
+    { "text": "#073383", "on": "#FDB03B", "wcag": 6.32, "apca": 59.7, "use": "Labels and big type" },
+    { "text": "#FDB03B", "on": "#073383", "wcag": 6.32, "apca": -60.3, "use": "Big type and short labels" },
+    { "text": "#6CACE4", "on": "#073383", "wcag": 4.78, "apca": -46.2, "use": "Logo lanes and type 24px and up" },
+    { "text": "#008CCD", "on": "#FFFFFF", "wcag": 3.73, "apca": 64.2, "use": "Logo lanes and type 24px and up" },
+    { "text": "#FFFFFF", "on": "#BBD9E8", "wcag": 1.48, "apca": -25.7, "use": "Never" }
+  ],
+  "rules": [
+    "Navy leads. White or navy carries every word.",
+    "Cyan and sky are for the lanes and big type, never small text.",
+    "Pit gold marks one thing per piece and never touches sky.",
+    "No gray, no black type, no gradients."
+  ]
+}

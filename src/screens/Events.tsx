@@ -15,7 +15,7 @@ function EventCard({ e, today }: { e: PlanEvent & { id: string }; today: string 
   return (
     <li>
       <a className="event-card" href={`#/events/${e.id}`}>
-        <span className="date-block" aria-hidden="true">
+        <span className={`date-block ${e.type}`} aria-hidden="true">
           <span className="date-month">{day.toLocaleDateString('en-US', { month: 'short' })}</span>
           <span className="date-day">{day.getDate()}</span>
         </span>

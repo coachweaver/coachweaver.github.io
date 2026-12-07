@@ -1,5 +1,5 @@
-// Every pep rally's 30 minutes, one tick per minute. Grey ticks are the locked logistics
-// minutes, blue outlined ticks are show time. The 2 + 1 split of the 3 locked minutes
+// Every pep rally's 30 minutes, one tick per minute. Gold ticks are the locked logistics
+// minutes, outlined lane-blue ticks are show time. The 2 + 1 split of the 3 locked minutes
 // matches the Settings defaults. The sign-in screen can't read settings (only signed-in
 // school accounts can), so these stay fixed here.
 const TOTAL_MIN = 30

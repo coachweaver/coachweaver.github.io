@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Schedule</title>
+<link rel="stylesheet" href="../brand.css">
+<style>
+  html, body { width: 1080px; height: 1350px; overflow: hidden; }
+  .sheet { position: relative; width: 1080px; height: 1350px; overflow: hidden; background: var(--white); color: var(--navy); }
+  .m { position: absolute; left: 72px; right: 72px; }
+  .foot { position: absolute; left: 72px; right: 72px; bottom: 64px; display: flex; align-items: flex-end;
+          justify-content: space-between; }
+  .foot img { height: 52px; display: block; }
+  .foot .caption { font-size: 24px; }
+  .lane { position: absolute; right: 0; display: block; }
+  .chip { display: inline-block; background: var(--gold); color: var(--navy); padding: 8px 16px 10px; border-radius: 6px; }
+  .drop { position: absolute; background: var(--columbia); color: var(--navy); display: flex; flex-direction: column;
+           align-items: center; justify-content: center; gap: 8px; text-align: center; }
+  .drop .label { font-size: 28px; }
+  .drop .caption { font-size: 22px; }
+
+  .row { display: grid; grid-template-columns: 300px 1fr; align-items: center; gap: 24px; padding: 32px 0;
+         border-top: 3px solid var(--navy); }
+  .row:last-child { border-bottom: 3px solid var(--navy); }
+  .day { font-size: 80px; }
+  .opp { font-size: 44px; }
+  .meta { font-size: 26px; margin-top: 8px; }
+
+</style></head><body><div class="sheet">
+
+<div class="m label" style="top:72px;font-size:28px">[Week of date]</div>
+<div class="m display" style="top:150px;font-size:120px">This week<br>in the Pit.</div>
+<img class="lane" src="../graphics/lanes-exit-right-cyan.svg" alt="" style="top:430px;width:480px;height:48px">
+<div class="m" style="top:520px">
+  <div class="row">
+    <div class="numbers day">[Tue]</div>
+    <div><div class="label opp">vs [Opponent] <span class="chip" style="font-size:22px;margin-left:12px;vertical-align:4px">Next up</span></div>
+    <div class="caption meta">[Sport], [Time], Fire Pit</div></div>
+  </div>
+  <div class="row">
+    <div class="numbers day">[Thu]</div>
+    <div><div class="label opp">vs [Opponent]</div>
+    <div class="caption meta">[Sport], [Time], Fire Pit</div></div>
+  </div>
+  <div class="row">
+    <div class="numbers day">[Fri]</div>
+    <div><div class="label opp">vs [Opponent]</div>
+    <div class="caption meta">[Sport], [Time], Fire Pit</div></div>
+  </div></div>
+<div class="m body" style="top:1100px;font-size:32px">Bring your crew. We'll see you in the Pit.</div>
+<div class="foot"><img src="../logo/crew-primary.svg" alt="CREW"><span class="caption">Pit Crew at Greer Middle College</span></div>
+
+</div></body></html>

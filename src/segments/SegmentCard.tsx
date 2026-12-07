@@ -106,8 +106,8 @@ export function SegmentCard(p: Props) {
   return (
     <li className={`seg-card seg-${seg.status}`} id={`card-${seg.id}`}>
       <button className="seg-head" aria-expanded={open} onClick={() => setOpen(!open)}>
-        <span className="seg-num" aria-hidden="true">
-          {p.number}
+        <span className={`seg-num ${seg.type}`} aria-hidden="true">
+          <span>{p.number}</span>
         </span>
         <span className="seg-main">
           <span className="seg-title">{seg.title || `Untitled ${TYPE_LABELS[seg.type].toLowerCase()}`}</span>

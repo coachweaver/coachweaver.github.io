@@ -185,13 +185,15 @@ Done once for Phase 2 on Dec 6. For a fresh project, or to repeat it: only when 
 
 - **Reviews done:** a design-principles review (sign-in states, touch hover, layout shift, spacing scale) and an unslop pass (direction, type, layout). Both were on the sign-in screen.
 - **Tokens:** spacing on a 4px scale. Secondary text is white at 78% (9.8:1 on navy), labels white at 66% (7.3:1). The error message is a solid `#ffe1e1` block with `#8a1010` text (7.9:1). Corners are 4px.
-- **Font:** Big Shoulders Display, SIL Open Font License. Self-hosted in `public/fonts` as a Latin-only woff2, with the licence beside it.
+- **Font:** Archivo, SIL Open Font License, from the brand kit. Self-hosted in `public/fonts` as Latin-only variable woff2 files (upright and italic), with the licence beside them. Display text is Archivo at its widest, heavy and italic. Big Shoulders Display was removed.
+- **Themes (Dec 6):** light is the default. Dark uses brand navy. Device follows the phone. The choice is per device (localStorage `pitcrew-theme`), set under Settings, You, "Look on this device". `index.html` applies it before the first paint. Every colour is a token at the top of `src/index.css`, with one light set and one dark set. Only the printed run sheet keeps fixed greys.
+- **Brand colours in the app:** gold date tiles for pep rallies and sky tiles for home games. Segment number tiles are coloured by type (game cyan, hype gold, recognition sky, info Columbia). Tiles lean at the logo's 18 degrees. Not ready is gold, Ready is cyan, Behind is red. The viewer preview banner is gold. The sign-in screen shows the CREW wordmark, and the app icons are the PC mark.
 - **Phase 2 reviews:** charles-design-laws shaped the shell, roster and settings (text-only tabs ordered Events, Roster, Settings, visible role and team chips, one edit card per settings section, "days before" in place of negative offsets). A charles-polish pass added press states, a sliding confirm sheet and toast with reduced-motion fallbacks, and moved Sign out to the bottom of Settings. Every screen was checked at 390 x 844 with no sideways scroll.
-- **Rebrand:** the owner is developing a full club brand (colours, fonts, mark, merch) with a separate Codex agent. Its results come back as a `pit-crew-brand/` folder with `HANDOFF.md` and `tokens.json`, which then get mapped into `src/index.css`.
+- **Rebrand (Dec 6, draft for owner review):** Claude rebuilt the Codex brand kit in `Brand Kit/v2/`. The logo is a heavy italic CREW wordmark with an E made of three lanes, in navy and cyan on white or white and sky on navy. The club is still called Pit Crew in writing. A PC monogram is the small mark (favicon, app icons), with a liquid glass apple touch icon. Type is Archivo only. Tokens live in `Brand Kit/v2/brand.css` and `color/palette.json`. Nothing is mapped into `src/index.css` yet. The kit is not committed.
 
 ## Open questions for the owner
 
-1. Should the sign-in screen stay as it is, or wait for the rebrand?
+1. The app now uses the v2 brand colours, font and icons (not deployed, not committed). Review it in light and dark before the next deploy.
 2. The home game time boxes per sport (Basketball, Football, Soccer, Volleyball) are guesses. Sponsors should check them in Settings.
 
 ## Planned later (owner, Dec 6)

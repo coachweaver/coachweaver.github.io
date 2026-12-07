@@ -4,7 +4,7 @@ const LABELS: Record<string, [string, string]> = {
   Ready: ['Ready', 'good'],
   Locked: ['Locked', 'neutral'],
   Done: ['Done', 'neutral'],
-  notReady: ['Not ready', 'neutral'],
+  notReady: ['Not ready', 'warn'],
   ready: ['Ready', 'good'],
   locked: ['Locked', 'neutral'],
   upcoming: ['Upcoming', 'neutral'],

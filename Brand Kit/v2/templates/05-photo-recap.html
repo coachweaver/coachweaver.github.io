@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Photo recap</title>
+<link rel="stylesheet" href="../brand.css">
+<style>
+  html, body { width: 1080px; height: 1350px; overflow: hidden; }
+  .sheet { position: relative; width: 1080px; height: 1350px; overflow: hidden; background: var(--navy); color: var(--white); }
+  .m { position: absolute; left: 72px; right: 72px; }
+  .foot { position: absolute; left: 72px; right: 72px; bottom: 64px; display: flex; align-items: flex-end;
+          justify-content: space-between; }
+  .foot img { height: 52px; display: block; }
+  .foot .caption { font-size: 24px; }
+  .lane { position: absolute; right: 0; display: block; }
+  .chip { display: inline-block; background: var(--gold); color: var(--navy); padding: 8px 16px 10px; border-radius: 6px; }
+  .drop { position: absolute; background: var(--columbia); color: var(--navy); display: flex; flex-direction: column;
+           align-items: center; justify-content: center; gap: 8px; text-align: center; }
+  .drop .label { font-size: 28px; }
+  .drop .caption { font-size: 22px; }
+
+</style></head><body><div class="sheet">
+
+<div class="drop" style="left:0;right:0;top:0;height:780px">
+  <span class="label">Drop the game photo here</span>
+  <span class="caption">A real moment from the media team. It can bleed off the top and sides.</span>
+</div>
+<img class="lane" src="../graphics/lanes-exit-right-sky.svg" alt="" style="top:812px;width:520px;height:52px">
+<div class="m" style="top:820px"><span class="chip label" style="font-size:24px">Photo recap</span></div>
+<div class="m display" style="top:900px;font-size:120px">In the Pit.</div>
+<div class="m body" style="top:1040px;font-size:36px;color:var(--white)">[One line about the moment. What happened, and who made it happen.]</div>
+<div class="foot"><img src="../logo/crew-reversed.svg" alt="CREW"><span class="caption" style="color:var(--light-sky)">Pit Crew at Greer Middle College</span></div>
+
+</div></body></html>
