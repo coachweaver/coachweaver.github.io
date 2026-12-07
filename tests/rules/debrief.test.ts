@@ -62,22 +62,23 @@ describe('debrief', () => {
     }
   })
 
-  it('shows the count to everyone but hides scores and comments under 3 answers', async () => {
+  it('shows the count to the club but hides scores and comments under 3 answers', async () => {
     await seed(2)
+    await assertFails(getDoc(doc(as('viewer'), 'events/e1/debrief/count')))
     for (const who of ['sponsor', 'officer', 'member', 'viewer'] as const) {
-      await assertSucceeds(getDoc(doc(as(who), 'events/e1/debrief/count')))
+      if (who !== 'viewer') await assertSucceeds(getDoc(doc(as(who), 'events/e1/debrief/count')))
       await assertFails(getDoc(doc(as(who), 'events/e1/debrief/scores')))
       await assertFails(getDoc(doc(as(who), 'events/e1/debrief/comments')))
     }
   })
 
-  it('opens scores to everyone and comments to the club at 3 answers', async () => {
+  it('opens scores and comments to the club at 3 answers, never to viewers', async () => {
     await seed(3)
     for (const who of ['sponsor', 'officer', 'member'] as const) {
       await assertSucceeds(getDoc(doc(as(who), 'events/e1/debrief/scores')))
       await assertSucceeds(getDoc(doc(as(who), 'events/e1/debrief/comments')))
     }
-    await assertSucceeds(getDoc(doc(as('viewer'), 'events/e1/debrief/scores')))
+    await assertFails(getDoc(doc(as('viewer'), 'events/e1/debrief/scores')))
     await assertFails(getDoc(doc(as('viewer'), 'events/e1/debrief/comments')))
     await assertFails(getDocs(collection(as('sponsor'), 'events/e1/debrief')))
   })

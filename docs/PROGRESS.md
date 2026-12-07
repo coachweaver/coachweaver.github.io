@@ -26,6 +26,17 @@ A read-only Sports tab for everyone signed in, outside the 6 phases. The athleti
 - **To run a sync by hand:** `gcloud scheduler jobs run firebase-schedule-sportsSync-us-central1 --location us-central1 --project pit-crew-planner`, or `node scripts/syncSports.ts --live`.
 - **If the agent adds more files** (for example spring sports in their own file), `SPORTS_SOURCE` in `shared/sports.ts` needs the new path.
 
+## Three-button bar, Library and Viewer lockdown (Dec 7, not deployed)
+
+- **Bottom bar** (`src/shell/NavBar.tsx`): Plans (left half) and My stuff (right half) make one bar. Library is a round button raised over the seam, ringed in the page colour. The open half turns Columbia blue, Library turns gold when open.
+- **Plans** (`#/events`): the event list, unchanged. Old `#/sports`, `#/roster` and `#/settings` links still work.
+- **Library** (`src/screens/Library.tsx`, `src/library/`): Schedule (the Sports screen), Game Bank (search, filters, each game on its own page at `#/library/games/<id>`, browse only), and Guide (layout, roles, countdown, what Ready needs, the clock, energy and coaching principles, with numbers read from Settings).
+- **My stuff** (`src/screens/Mine.tsx`): Assignments, Roster (sponsors) and Settings.
+- **Viewers see only the sports schedule** (owner's call, Dec 7). No bar, and an Account button for light or dark and sign out. The rules now refuse Viewers events, segments, tasks, partners, rehearsals, milestones, debrief totals, people and games. Only `settings/app` and `sports/` stay open to everyone at school. This changes the roles table in CLAUDE.md. 187 rules tests pass.
+- **Sport marks** (`src/sports/SportIcon.tsx`, `sportKinds.ts`): one glyph per sport in the slanted brand tile. Boys teams are cyan, girls teams are sky with the logo's three lanes in the corner, and teams for everyone (cross country, swimming) are Columbia blue. Shown on the schedule and on home game cards.
+- **Sign-in:** the stacked PIT CREW wordmark (`public/brand/pit-crew-*.svg`, also in `Brand Kit/v2/logo/`). PIT is navy in light mode and white in dark mode.
+- **Deploy together:** `firebase deploy --only firestore:rules`, then the Pages workflow. Rules alone would break the old site for Viewers. Only when the owner asks.
+
 ## Phase status
 
 | Phase | Status | Notes |

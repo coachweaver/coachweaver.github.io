@@ -26,7 +26,7 @@ import { NumberField, TextField } from '../settings/fields'
 import { SettingsSection } from '../settings/SettingsSection'
 import { useSettings } from '../settings/useSettings'
 import { useMode } from '../shell/ModeContext'
-import { useTheme, type ThemeChoice } from '../shell/theme'
+import { LookPicker } from '../shell/LookPicker'
 
 const settingsRef = () => doc(db, 'settings/app')
 const save = (fields: Record<string, unknown>) => updateDoc(settingsRef(), fields)
@@ -87,30 +87,6 @@ function YouSection({ user, onSignOut }: { user: User; onSignOut: () => void }) 
         Sign out
       </button>
     </section>
-  )
-}
-
-const LOOKS: [ThemeChoice, string][] = [
-  ['system', 'Device'],
-  ['light', 'Light'],
-  ['dark', 'Dark'],
-]
-
-// Saved on this device only. Device follows the phone's own light or dark setting.
-function LookPicker() {
-  const [theme, setTheme] = useTheme()
-  return (
-    <fieldset className="choices">
-      <legend>Look on this device</legend>
-      <div className="segmented">
-        {LOOKS.map(([value, label]) => (
-          <label key={value} className="chip">
-            <input type="radio" name="look" value={value} checked={theme === value} onChange={() => setTheme(value)} />
-            <span>{label}</span>
-          </label>
-        ))}
-      </div>
-    </fieldset>
   )
 }
 

@@ -30,8 +30,8 @@ export default function App() {
       <div className="lead">
         <div className="intro">
           <h1 className="wordmark">
-            <img className="logo-light" src="/brand/crew-primary.svg" width={548} height={100} alt="Pit Crew" />
-            <img className="logo-dark" src="/brand/crew-reversed.svg" width={548} height={100} alt="" aria-hidden="true" />
+            <img className="logo-light" src="/brand/pit-crew-primary.svg" width={548} height={228} alt="Pit Crew" />
+            <img className="logo-dark" src="/brand/pit-crew-reversed.svg" width={548} height={228} alt="" aria-hidden="true" />
           </h1>
 
           {(state.status === 'signedOut' || signingIn) && (

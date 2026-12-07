@@ -3,14 +3,14 @@ import { can, effectiveRole, type Action, type Role } from './permissions'
 
 // Each row is one line of the roles table in CLAUDE.md: sponsor, officer, member, viewer.
 const expected: Record<Action, [boolean, boolean, boolean, boolean]> = {
-  viewEvents: [true, true, true, true],
+  viewEvents: [true, true, true, false],
   editPlan: [true, true, false, false],
   markReady: [true, true, false, false],
   overrideGate: [true, false, false, false],
   signOff: [true, false, false, false],
   markOwnTaskDone: [true, true, true, false],
   submitDebrief: [false, false, true, false],
-  seeDebriefResults: [true, true, true, true],
+  seeDebriefResults: [true, true, true, false],
   useCoach: [true, true, false, false],
   manageClub: [true, false, false, false],
 }

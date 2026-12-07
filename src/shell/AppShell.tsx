@@ -1,34 +1,45 @@
+import { useState } from 'react'
 import type { User } from 'firebase/auth'
-import { isEditorRole } from '../lib/permissions'
+import { Sheet } from '../components/Sheet'
+import { isEditorRole, ROLE_LABELS } from '../lib/permissions'
 import { EventPage } from '../screens/EventPage'
 import { Events } from '../screens/Events'
-import { MyStuff } from '../screens/MyStuff'
-import { Sports } from '../screens/Sports'
-import { Roster } from '../screens/Roster'
-import { Settings } from '../screens/Settings'
+import { Library, type LibrarySection } from '../screens/Library'
+import { Mine, type MineSection } from '../screens/Mine'
+import { LookPicker } from './LookPicker'
 import { useMode } from './ModeContext'
 import { NavBar, type Tab } from './NavBar'
-import { useRoute } from './useRoute'
+import { useRoute, type Route } from './useRoute'
 
-const TITLES: Record<Tab, string> = { events: 'Events', sports: 'Sports', mine: 'My stuff', roster: 'Roster', settings: 'Settings' }
+const TITLES: Record<Tab, string> = { events: 'Plans', library: 'Library', mine: 'My stuff' }
+
+// Old addresses (before the three-button bar) still land in the right place.
+function normalize(r: Route): Route {
+  if (r.tab === 'sports') return { tab: 'library', id: 'schedule' }
+  if (r.tab === 'roster' || r.tab === 'settings') return { tab: 'mine', id: r.tab }
+  return r
+}
 
 export function AppShell({ user, onSignOut }: { user: User; onSignOut: () => void }) {
   const mode = useMode()
-  const route = useRoute()
-  // Hand-ordered: the core task first, settings last. Viewers own no work, so no My stuff.
-  const tabs: Tab[] = [
-    'events',
-    'sports',
-    ...(mode.can('markOwnTaskDone') ? (['mine'] as Tab[]) : []),
-    ...(mode.can('manageClub') ? (['roster'] as Tab[]) : []),
-    'settings',
-  ]
-  const tab: Tab = (tabs as string[]).includes(route.tab) ? (route.tab as Tab) : 'events'
-  const eventId = tab === 'events' ? route.id : undefined
+  const route = normalize(useRoute())
+  const club = mode.can('viewEvents')
   const canPreview = isEditorRole(mode.role)
 
+  // Viewers (teachers, admins, students outside the club) get one page: the sports schedule.
+  const tab: Tab = !club ? 'library' : route.tab === 'library' || route.tab === 'mine' ? route.tab : 'events'
+  const eventId = tab === 'events' ? route.id : undefined
+  const librarySection: LibrarySection = !club ? 'schedule' : route.id === 'games' || route.id === 'guide' ? route.id : 'schedule'
+  const gameId = tab === 'library' && librarySection === 'games' ? route.sub : undefined
+  const mineSection: MineSection =
+    route.id === 'settings' || (route.id === 'roster' && mode.can('manageClub')) ? route.id : 'work'
+
+  let back: { href: string; label: string } | null = null
+  if (eventId) back = { href: '#/events', label: 'Plans' }
+  if (gameId) back = { href: '#/library/games', label: 'Game Bank' }
+
   return (
-    <div className="shell">
+    <div className={`shell${club ? '' : ' solo'}`}>
       {mode.previewing && (
         <div className="preview-banner" role="status">
           <p>Previewing as a viewer</p>
@@ -39,30 +50,65 @@ export function AppShell({ user, onSignOut }: { user: User; onSignOut: () => voi
       )}
 
       <header className="topbar">
-        {eventId ? (
-          <a className="back-link" href="#/events">
-            <span aria-hidden="true">‹</span> Events
+        {back ? (
+          <a className="back-link" href={back.href}>
+            <span aria-hidden="true">‹</span> {back.label}
           </a>
         ) : (
-          <h1 className="screen-title">{TITLES[tab]}</h1>
+          <h1 className="screen-title">{club ? TITLES[tab] : 'Sports'}</h1>
         )}
         {canPreview && !mode.previewing && (
           <button className="text-button" onClick={() => mode.setPreviewing(true)}>
             Preview as viewer
           </button>
         )}
+        {!club && !mode.previewing && <AccountButton user={user} onSignOut={onSignOut} />}
       </header>
 
       <main className="screen">
         {tab === 'events' && !eventId && <Events user={user} />}
         {eventId && <EventPage key={eventId} id={eventId} sub={route.sub} user={user} />}
-        {tab === 'sports' && <Sports />}
-        {tab === 'mine' && <MyStuff user={user} />}
-        {tab === 'roster' && <Roster me={user} />}
-        {tab === 'settings' && <Settings user={user} onSignOut={onSignOut} />}
+        {tab === 'library' && <Library section={librarySection} gameId={gameId} club={club} />}
+        {tab === 'mine' && <Mine section={mineSection} user={user} onSignOut={onSignOut} />}
       </main>
 
-      <NavBar tabs={tabs} current={tab} onChange={(t) => (window.location.hash = `/${t}`)} titles={TITLES} />
+      {club && <NavBar current={tab} />}
     </div>
+  )
+}
+
+// With no My stuff page, viewers still need the look and a way to sign out.
+function AccountButton({ user, onSignOut }: { user: User; onSignOut: () => void }) {
+  const mode = useMode()
+  const [open, setOpen] = useState(false)
+  return (
+    <>
+      <button className="text-button" onClick={() => setOpen(true)}>
+        Account
+      </button>
+      <Sheet
+        open={open}
+        title="Account"
+        onClose={() => setOpen(false)}
+        footer={
+          <button className="button secondary" onClick={onSignOut}>
+            Sign out
+          </button>
+        }
+      >
+        <dl className="facts">
+          <div>
+            <dt>Signed in as</dt>
+            <dd>{user.displayName ?? user.email}</dd>
+          </div>
+          <div>
+            <dt>Role</dt>
+            <dd>{ROLE_LABELS[mode.role]}</dd>
+          </div>
+        </dl>
+        <p className="sheet-note">Club members plan pep rallies and home games here. A sponsor adds you to the club in the roster.</p>
+        <LookPicker />
+      </Sheet>
+    </>
   )
 }

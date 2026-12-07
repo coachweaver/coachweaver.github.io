@@ -4,7 +4,7 @@ Build context for Claude Code. The full product spec is `Pit Crew Planner Spec.m
 
 ## What this is
 
-A mobile-first web app where a high school spirit club (Pit Crew, about 15 students) plans pep rallies and home game events weeks ahead. Officers plan on their phones. Teachers and admins view. A readiness gate, a countdown, and an AI coach replace night-before planning.
+A mobile-first web app where a high school spirit club (Pit Crew, about 15 students) plans pep rallies and home game events weeks ahead. Officers plan on their phones. Everyone else at school (teachers, admins, other students) sees only the sports schedule. A readiness gate, a countdown, and an AI coach replace night-before planning.
 
 The owner is a teacher who builds with AI agents. Explain choices in plain language, keep the code simple, and do one feature per session.
 
@@ -25,14 +25,15 @@ Stored as Firebase custom claims (`role`), set only by a Sponsor-callable functi
 
 | Action | Sponsor | Officer | Member | Viewer |
 |---|---|---|---|---|
-| View events, segments, run sheet, countdown | yes | yes | yes | yes |
+| View events, segments, run sheet, countdown | yes | yes | yes | no |
+| View the sports schedule | yes | yes | yes | yes |
 | Create and edit events, segments, tasks, coordination | yes | yes | no | no |
 | Mark a segment Ready (gate applies) | yes | yes | no | no |
 | Override the gate (written reason required) | yes | no | no | no |
 | Final sign-off on an event, unlock a locked run sheet | yes | no | no | no |
 | Mark own task done | yes | yes | yes | no |
 | Submit debrief | no | no | yes | no |
-| See debrief results | yes | yes | yes | averages only |
+| See debrief results | yes | yes | yes | no |
 | Use AI coach | yes | yes | no | no |
 | Assign roles, edit settings, manage roster | yes | no | no | no |
 

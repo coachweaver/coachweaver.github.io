@@ -4,6 +4,7 @@ import { db } from '../firebase'
 import { useLiveDoc } from '../lib/useFirestore'
 import { todayInSchool } from '../../shared/milestones'
 import type { SportsGame } from '../../shared/sports'
+import { SportIcon } from '../sports/SportIcon'
 import { filterSports, groupByWeek, matchup, weekLabel, type GameFilters } from '../sports/weeks'
 
 type ScheduleDoc = { games?: SportsGame[]; generated?: string; lastError?: string | null }
@@ -96,7 +97,8 @@ export function Sports() {
                       )}
                     </span>
                     <span className="task-main">
-                      <span className="task-title">
+                      <span className="task-title sports-title">
+                        <SportIcon sport={g.sport} size="sm" />
                         {g.sport}
                         {g.kind !== 'Game' && <span className="sports-kind"> · {g.kind}</span>}
                       </span>

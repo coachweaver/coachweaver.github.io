@@ -5,7 +5,7 @@ import {
   initializeTestEnvironment,
   type RulesTestEnvironment,
 } from '@firebase/rules-unit-testing'
-import { deleteDoc, doc, getDoc, getDocs, collectionGroup, query, where, serverTimestamp, setDoc, updateDoc, deleteField, Timestamp } from 'firebase/firestore'
+import { collection, deleteDoc, doc, getDoc, getDocs, collectionGroup, query, where, serverTimestamp, setDoc, updateDoc, deleteField, Timestamp } from 'firebase/firestore'
 import { afterAll, beforeAll, beforeEach, describe, it } from 'vitest'
 
 // Phase 3: the readiness gate and everything under an event. Emulator only.
@@ -292,8 +292,19 @@ describe('who can write segments', () => {
       await assertFails(updateDoc(seg('existing')(as(who)), { title: 'Mine now' }))
     }
   })
-  it('everyone at school can read segments', async () => {
-    await assertSucceeds(getDoc(seg('existing')(as('viewer'))))
+  it('club members read segments, viewers do not', async () => {
+    await assertSucceeds(getDoc(seg('existing')(as('member'))))
+    await assertFails(getDoc(seg('existing')(as('viewer'))))
+  })
+  it('viewers see only the sports schedule: no events, tasks, partners or milestones', async () => {
+    await assertFails(getDoc(doc(as('viewer'), 'events/e1')))
+    await assertFails(getDocs(collection(as('viewer'), 'events')))
+    await assertFails(getDocs(collection(as('viewer'), 'events/e1/tasks')))
+    await assertFails(getDocs(collection(as('viewer'), 'events/e1/coordination')))
+    await assertFails(getDocs(collection(as('viewer'), 'events/e1/milestones')))
+    await assertFails(getDocs(collectionGroup(as('viewer'), 'tasks')))
+    await assertFails(getDocs(collectionGroup(as('viewer'), 'segments')))
+    await assertSucceeds(getDoc(doc(as('member'), 'events/e1')))
   })
   it('the app never writes missingFields', async () => {
     await assertFails(updateDoc(seg('existing')(as('officer')), { missingFields: [] }))
@@ -455,7 +466,8 @@ describe('everything else under an event', () => {
   it('rehearsals: editors log runs and actual times, members do not, and the gate is untouched', async () => {
     const run = { startedAt: Timestamp.fromMillis(1), endedAt: Timestamp.fromMillis(2), segmentTimes: [], createdBy: 'officer' }
     await assertSucceeds(setDoc(doc(as('officer'), 'events/e1/rehearsals/r1'), run))
-    await assertSucceeds(getDoc(doc(as('viewer'), 'events/e1/rehearsals/r1')))
+    await assertSucceeds(getDoc(doc(as('member'), 'events/e1/rehearsals/r1')))
+    await assertFails(getDoc(doc(as('viewer'), 'events/e1/rehearsals/r1')))
     await assertFails(setDoc(doc(as('member'), 'events/e1/rehearsals/r2'), { ...run, createdBy: 'member' }))
     await assertFails(setDoc(doc(as('officer'), 'events/e1/rehearsals/r3'), { ...run, createdBy: 'someone' }))
     await assertFails(updateDoc(doc(as('officer'), 'events/e1/rehearsals/r1'), { segmentTimes: [1] }))
@@ -479,10 +491,13 @@ describe('everything else under an event', () => {
     await assertFails(getDoc(doc(env.authenticatedContext('outsider', { email: 'outsider@gmail.com', email_verified: true, role: 'sponsor' }).firestore(), 'sports/schedule')))
     await assertFails(setDoc(doc(as('sponsor'), 'sports/schedule'), { games: [] }))
   })
-  it('games and display names are read-only from the app', async () => {
-    await assertSucceeds(getDoc(doc(as('viewer'), 'games/g1')))
-    await assertSucceeds(getDoc(doc(as('viewer'), 'meta/gamesIndex')))
-    await assertSucceeds(getDoc(doc(as('viewer'), 'people/member')))
+  it('games and display names are read-only, and for the club only', async () => {
+    await assertSucceeds(getDoc(doc(as('member'), 'games/g1')))
+    await assertSucceeds(getDoc(doc(as('member'), 'meta/gamesIndex')))
+    await assertSucceeds(getDoc(doc(as('member'), 'people/member')))
+    await assertFails(getDoc(doc(as('viewer'), 'games/g1')))
+    await assertFails(getDoc(doc(as('viewer'), 'meta/gamesIndex')))
+    await assertFails(getDoc(doc(as('viewer'), 'people/member')))
     await assertFails(setDoc(doc(as('sponsor'), 'games/g1'), { title: 'x' }))
     await assertFails(setDoc(doc(as('sponsor'), 'people/member'), { displayName: 'x' }))
   })

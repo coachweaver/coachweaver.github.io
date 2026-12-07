@@ -91,9 +91,9 @@ service cloud.firestore {
     // ---------- Display names (option a): names only, no emails ----------
 
     // A copy of each person's display name and team, written only by a function,
-    // so teachers and other viewers can see who owns what without seeing emails.
+    // so club members can see who owns what without seeing emails.
     match /people/{uid} {
-      allow read: if isSchoolUser();
+      allow read: if isMember();
       allow write: if false;
     }
 
@@ -245,7 +245,7 @@ service cloud.firestore {
     }
 
     match /events/{eventId} {
-      allow read: if isSchoolUser();
+      allow read: if isMember();
       allow create: if isEditor()
         && eventShapeOk(request.resource.data)
         && request.resource.data.status == 'Planning'
@@ -265,7 +265,7 @@ service cloud.firestore {
       allow delete: if isSponsor();
 
       match /segments/{segId} {
-        allow read: if isSchoolUser();
+        allow read: if isMember();
         allow create: if isEditor()
           && eventOpen(eventId)
           && segmentShapeOk(request.resource.data)
@@ -294,7 +294,7 @@ service cloud.firestore {
       }
 
       match /tasks/{taskId} {
-        allow read: if isSchoolUser();
+        allow read: if isMember();
         allow create, update: if isEditor() && taskShapeOk(request.resource.data);
         // Members (and everyone above) can tick off their own task or their team's.
         allow update: if isMember()
@@ -305,7 +305,7 @@ service cloud.firestore {
       }
 
       match /coordination/{itemId} {
-        allow read: if isSchoolUser();
+        allow read: if isMember();
         allow create, update: if isEditor()
           && filled(request.resource.data, 'partner')
           && request.resource.data.partnerType in ['club', 'teacher', 'coach', 'team', 'admin', 'custodial', 'av']
@@ -315,7 +315,7 @@ service cloud.firestore {
 
       // A rehearsal run: when it started and ended, and each segment's planned and actual seconds.
       match /rehearsals/{runId} {
-        allow read: if isSchoolUser();
+        allow read: if isMember();
         allow create: if isEditor()
           && eventOpen(eventId)
           && request.resource.data.startedAt is timestamp
@@ -334,10 +334,10 @@ service cloud.firestore {
         allow get: if isSchoolUser() && request.auth.uid == uid;
         allow list, write: if false;
       }
-      // count: how many answered, for everyone. scores: averages once 3 answered, for everyone.
-      // comments: written answers once 3 answered, for the club (members and up).
+      // count: how many answered. scores: averages once 3 answered. comments: written answers
+      // once 3 answered. All for the club only (members and up).
       match /debrief/{docId} {
-        allow get: if isSchoolUser()
+        allow get: if isMember()
           && (docId == 'count'
               || (resource.data.count >= 3
                   && (docId == 'scores' || (docId == 'comments' && isMember()))));
@@ -359,7 +359,7 @@ service cloud.firestore {
 
       // Milestone dates and statuses come from functions. Editors only mark them done or undo.
       match /milestones/{key} {
-        allow read: if isSchoolUser();
+        allow read: if isMember();
         allow create, delete: if false;
         allow update: if isEditor()
           && onlyChanges(['status', 'doneAt'])
@@ -391,10 +391,10 @@ service cloud.firestore {
 
     // My stuff reads tasks and segments across all events.
     match /{path=**}/tasks/{taskId} {
-      allow read: if isSchoolUser();
+      allow read: if isMember();
     }
     match /{path=**}/segments/{segId} {
-      allow read: if isSchoolUser();
+      allow read: if isMember();
     }
 
     // ---------- Templates and games ----------
@@ -410,7 +410,7 @@ service cloud.firestore {
 
     // Imported once by scripts/importGames.ts. The picker reads the compact index.
     match /games/{gameId} {
-      allow read: if isSchoolUser();
+      allow read: if isMember();
       allow write: if false;
     }
     // The athletics schedule, written only by the sportsSync function.
@@ -419,7 +419,7 @@ service cloud.firestore {
       allow write: if false;
     }
     match /meta/gamesIndex {
-      allow read: if isSchoolUser();
+      allow read: if isMember();
       allow write: if false;
     }
 

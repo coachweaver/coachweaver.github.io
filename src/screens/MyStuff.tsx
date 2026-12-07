@@ -44,10 +44,10 @@ export function MyStuff({ user }: { user: User }) {
       <section className="empty">
         <h2 className="empty-title">Nothing on your plate</h2>
         <p className="empty-text">
-          Tasks and segments assigned to you{team ? ` or the ${team} team` : ''} show up here, with what’s due first. Open an event to see the whole plan.
+          Tasks and segments assigned to you{team ? ` or the ${team} team` : ''} show up here, with what’s due first. Open a plan to see the whole event.
         </p>
         <a className="button secondary" href="#/events">
-          See events
+          See plans
         </a>
       </section>
     )

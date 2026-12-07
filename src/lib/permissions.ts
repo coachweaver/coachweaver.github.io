@@ -11,19 +11,20 @@ export type Action =
   | 'signOff' // final sign-off, unlock a locked run sheet
   | 'markOwnTaskDone'
   | 'submitDebrief'
-  | 'seeDebriefResults' // viewers get averages only
+  | 'seeDebriefResults'
   | 'useCoach'
   | 'manageClub' // assign roles, edit settings, manage roster
 
 const TABLE: Record<Action, Role[]> = {
-  viewEvents: ['sponsor', 'officer', 'member', 'viewer'],
+  // Viewers (teachers, admins, students outside the club) see only the sports schedule.
+  viewEvents: ['sponsor', 'officer', 'member'],
   editPlan: ['sponsor', 'officer'],
   markReady: ['sponsor', 'officer'],
   overrideGate: ['sponsor'],
   signOff: ['sponsor'],
   markOwnTaskDone: ['sponsor', 'officer', 'member'],
   submitDebrief: ['member'],
-  seeDebriefResults: ['sponsor', 'officer', 'member', 'viewer'],
+  seeDebriefResults: ['sponsor', 'officer', 'member'],
   useCoach: ['sponsor', 'officer'],
   manageClub: ['sponsor'],
 }

@@ -3,6 +3,7 @@ import type { User } from 'firebase/auth'
 import { useEvents } from '../events/data'
 import { NewEventSheet } from '../events/NewEventSheet'
 import { StatusChip } from '../events/StatusChip'
+import { SportIcon } from '../sports/SportIcon'
 import { daysAwayText } from '../lib/dates'
 import { useMode } from '../shell/ModeContext'
 import { daysBetween, todayInSchool } from '../../shared/milestones'
@@ -21,7 +22,8 @@ function EventCard({ e, today }: { e: PlanEvent & { id: string }; today: string 
         </span>
         <span className="event-main">
           <span className="event-title">{e.title}</span>
-          <span className="event-meta">
+          <span className="event-meta event-kind">
+            {e.type === 'homeGame' && e.sport && <SportIcon sport={e.sport} size="sm" />}
             {e.type === 'pepRally' ? 'Pep rally' : `Home game${e.sport ? ` · ${e.sport}` : ''}`} · {daysAwayText(days)}
           </span>
           <span className="event-meta">

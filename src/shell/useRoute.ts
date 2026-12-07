@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 
 export type Route = { tab: string; id?: string; sub?: string }
 
-// Routes live in the address: #/events, #/events/<id>, #/events/<id>/tasks, #/mine, #/roster.
+// Routes live in the address: #/events (Plans), #/events/<id>/tasks, #/library/games/<id>, #/mine/settings.
 // Reload and the back button keep your place.
 function read(): Route {
   const [tab = '', id, sub] = window.location.hash.replace(/^#\/?/, '').split('/')
