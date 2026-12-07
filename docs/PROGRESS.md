@@ -164,7 +164,7 @@ Done once for Phase 2 on Dec 6. For a fresh project, or to repeat it: only when 
 | Dec 5 | The school seal is the home screen icon (white square background) | The club belongs to the school |
 | Dec 6 | The sign-in screen uses the "scoreboard" look: Big Shoulders Display for the wordmark and numbers, the system font for everything else, the seal top left, and a rally clock | Chosen from a design review. The owner likes the clock and keeps it for now, though it isn't required on the sign-in page |
 | Dec 7 | The AI coach is called the Crew Chief everywhere people see it ("Ask the Chief", "Crew principles"), including its system prompt. Code names stay `askCoach`, `coachNotes`, `coachingPrinciples` | Owner's call. Renaming stored data would need a migration for no gain |
-| Dec 7 | The sign-in line is "Every GMC game, match and meet, and the pep rallies Pit Crew plans around them." | Rewritten with charles-unslop. Most people signing in are outside the club and get only the schedule, so the line names what both readers find |
+| Dec 7 | The sign-in screen has no line of text: the seal, the PIT CREW wordmark and the sign-in button | Owner's call |
 | Dec 7 | The rally clock is removed from the sign-in screen, which is now the seal, the PIT CREW wordmark, one line and the sign-in button | Owner's call |
 | Dec 6 | Keep navy `#00205b` and cornflower `#6495ed` for now | A full club rebrand is being developed separately (see below) |
 | Dec 6 | Up to 5 features per session (CLAUDE.md said 1) | The owner's call for Phase 2 |

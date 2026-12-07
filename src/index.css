@@ -172,15 +172,6 @@ body {
 .logo-light { display: var(--logo-light); }
 .logo-dark { display: var(--logo-dark); }
 
-.lede {
-  margin: 0;
-  max-width: 34ch;
-  font-size: 1.125rem;
-  line-height: 28px;
-  color: var(--text-2);
-  text-wrap: pretty;
-}
-
 /* A solid block so the message can't be missed on the navy. */
 .error {
   margin: 0;

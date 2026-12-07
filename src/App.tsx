@@ -32,17 +32,10 @@ export default function App() {
             <img className="logo-dark" src="/brand/pit-crew-reversed.svg" width={548} height={228} alt="" aria-hidden="true" />
           </h1>
 
-          {(state.status === 'signedOut' || signingIn) && (
-            <>
-              <p className="lede">
-                Every GMC game, match and meet, and the pep rallies Pit Crew plans around them.
-              </p>
-              {state.status === 'signedOut' && state.error && (
-                <p className="error" role="alert">
-                  {state.error}
-                </p>
-              )}
-            </>
+          {state.status === 'signedOut' && state.error && (
+            <p className="error" role="alert">
+              {state.error}
+            </p>
           )}
         </div>
 
@@ -55,7 +48,6 @@ export default function App() {
           </div>
         )}
       </div>
-
     </main>
   )
 }
