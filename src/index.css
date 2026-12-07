@@ -76,20 +76,20 @@
   -moz-osx-font-smoothing: grayscale;
 }
 :root[data-theme='dark'] {
-  --bg: #0b2b66;            /* brand navy, a step deeper for long reading */
-  --surface: #12387d;
-  --raised: #164190;
+  --bg: #16191f;            /* slate, with a hint of the brand blue so the colours sit right */
+  --surface: #20242c;
+  --raised: #2a2f38;
   --well: rgb(255 255 255 / 0.08);
-  --dock-on-bg: rgb(108 172 228 / 0.28);
+  --dock-on-bg: rgb(108 172 228 / 0.22);
   --dock-on-fg: #ffffff;
   --hub-bg: #ffffff;
   --hub-fg: #073383;
   --dock-shadow: 0 1px 2px rgb(0 0 0 / 0.2), 0 8px 24px rgb(0 0 0 / 0.3);
   --line: rgb(255 255 255 / 0.14);
-  --line-strong: #6f86b5;
+  --line-strong: #6b7484;
   --text: #ffffff;
-  --text-2: #d3dcec;
-  --text-3: #a9b8d6;
+  --text-2: #d6dae1;
+  --text-3: #a4acb9;
   --link: #b9ddff;
   --accent: #6cace4;        /* sky with navy words, 5.6:1 */
   --accent-hover: #8cc0ec;
@@ -98,7 +98,7 @@
   --lane: #6cace4;
   --hover: rgb(255 255 255 / 0.05);
   --press: rgb(255 255 255 / 0.09);
-  --scrim: rgb(2 12 36 / 0.6);
+  --scrim: rgb(0 0 0 / 0.6);
   --shadow: 0 8px 24px rgb(0 0 0 / 0.3);
   --good-bg: #6cace4; --good-fg: #0b2b66;
   --warn-bg: #fdb03b; --warn-fg: #0b2b66;
@@ -114,20 +114,20 @@
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-  --bg: #0b2b66;            /* brand navy, a step deeper for long reading */
-  --surface: #12387d;
-  --raised: #164190;
+  --bg: #16191f;            /* slate, with a hint of the brand blue so the colours sit right */
+  --surface: #20242c;
+  --raised: #2a2f38;
   --well: rgb(255 255 255 / 0.08);
-  --dock-on-bg: rgb(108 172 228 / 0.28);
+  --dock-on-bg: rgb(108 172 228 / 0.22);
   --dock-on-fg: #ffffff;
   --hub-bg: #ffffff;
   --hub-fg: #073383;
   --dock-shadow: 0 1px 2px rgb(0 0 0 / 0.2), 0 8px 24px rgb(0 0 0 / 0.3);
   --line: rgb(255 255 255 / 0.14);
-  --line-strong: #6f86b5;
+  --line-strong: #6b7484;
   --text: #ffffff;
-  --text-2: #d3dcec;
-  --text-3: #a9b8d6;
+  --text-2: #d6dae1;
+  --text-3: #a4acb9;
   --link: #b9ddff;
   --accent: #6cace4;        /* sky with navy words, 5.6:1 */
   --accent-hover: #8cc0ec;
@@ -136,7 +136,7 @@
   --lane: #6cace4;
   --hover: rgb(255 255 255 / 0.05);
   --press: rgb(255 255 255 / 0.09);
-  --scrim: rgb(2 12 36 / 0.6);
+  --scrim: rgb(0 0 0 / 0.6);
   --shadow: 0 8px 24px rgb(0 0 0 / 0.3);
   --good-bg: #6cace4; --good-fg: #0b2b66;
   --warn-bg: #fdb03b; --warn-fg: #0b2b66;

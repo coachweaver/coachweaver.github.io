@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react'
 export type ThemeChoice = 'system' | 'light' | 'dark'
 
 const KEY = 'pitcrew-theme'
-const BG = { light: '#f3f7fc', dark: '#0b2b66' }
+const BG = { light: '#f3f7fc', dark: '#16191f' }
 
 export function savedTheme(): ThemeChoice {
   try {

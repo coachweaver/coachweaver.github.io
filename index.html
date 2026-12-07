@@ -10,7 +10,7 @@
         var t = localStorage.getItem('pitcrew-theme')
         if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t)
         var dark = t === 'dark' || (t !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches)
-        document.querySelector('meta[name="theme-color"]').setAttribute('content', dark ? '#0b2b66' : '#f3f7fc')
+        document.querySelector('meta[name="theme-color"]').setAttribute('content', dark ? '#16191f' : '#f3f7fc')
       } catch (e) {}
     </script>
     <meta name="apple-mobile-web-app-capable" content="yes" />
