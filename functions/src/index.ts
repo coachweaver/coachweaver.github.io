@@ -81,24 +81,35 @@ export const setRole = onCall(async (request) => {
   return { role, previousRole }
 })
 
-// Creates the roster record the first time a school account signs in. Everyone starts as a Viewer.
-// Accounts outside the school domain get no record (the app signs them out).
+// Creates the roster record the first time a school account signs in. Everyone starts as a
+// Viewer, unless a sponsor invited their email: then they start as a Member, and the invite
+// is deleted. Accounts outside the school domain get no record (the app signs them out).
 export const onUserCreated = v1.auth.user().onCreate(async (user) => {
   const settings = await readSettings()
   if (!isSchoolEmail(user.email, settings.schoolDomain)) return
+  const email = String(user.email).toLowerCase()
+  const inviteRef = db.doc(`invites/${email}`)
+  const userRef = db.doc(`users/${user.uid}`)
+  // An invite only counts for a brand new record. The claim goes on first, so when the app
+  // sees roleUpdatedAt and refreshes the sign-in, the Member role is already there.
+  const invited = (await inviteRef.get()).exists && !(await userRef.get()).exists
+  if (invited) await getAuth().setCustomUserClaims(user.uid, { role: 'member' })
   // create() never overwrites. If a record already exists (the first-sponsor script, or a
   // sponsor got there first), it wins and this does nothing.
   try {
-    await db.doc(`users/${user.uid}`).create({
-      displayName: user.displayName ?? user.email?.split('@')[0] ?? 'New student',
+    await userRef.create({
+      displayName: user.displayName ?? email.split('@')[0] ?? 'New student',
       email: user.email,
-      role: 'viewer',
+      role: invited ? 'member' : 'viewer',
       team: null,
-      onRoster: false,
+      onRoster: invited,
       officerUntil: null,
       active: true,
       createdAt: FieldValue.serverTimestamp(),
+      // The app refreshes the sign-in when this changes, so the Member role applies at once.
+      ...(invited ? { roleUpdatedAt: FieldValue.serverTimestamp() } : {}),
     })
+    if (invited) await inviteRef.delete()
   } catch (e) {
     if ((e as { code?: number }).code !== 6) throw e // 6 = the record already exists
   }

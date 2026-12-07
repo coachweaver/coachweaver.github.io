@@ -26,6 +26,14 @@ A read-only Sports tab for everyone signed in, outside the 6 phases. The athleti
 - **To run a sync by hand:** `gcloud scheduler jobs run firebase-schedule-sportsSync-us-central1 --location us-central1 --project pit-crew-planner`, or `node scripts/syncSports.ts --live`.
 - **If the agent adds more files** (for example spring sports in their own file), `SPORTS_SOURCE` in `shared/sports.ts` needs the new path.
 
+## Member invites (Dec 7, live)
+
+- **Invites:** a sponsor pastes school emails under Roster, "Invite club members" ("Name <email>" or bare emails). Each goes to `invites/{lowercase email}`. The first time that person signs in, `onUserCreated` sets the Member claim before creating their record, then deletes the invite. The app refreshes the sign-in when the record's role differs from the claim, so the role applies without signing out.
+- **Already signed in:** the Roster skips emails that already have a record and says to change their role in the list. `scripts/inviteMembers.ts` (reads the list from standard input, never a file) makes signed-in Viewers into Members at once and never lowers an officer or sponsor.
+- **Privacy:** invites are sponsor-only in the rules (`tests/rules/invites.test.ts`). Emails live only in Firestore, never in the repo.
+- **Meeting reminders** also go to invited members who haven't signed in yet.
+- **Owner's list (Dec 7):** 18 club members loaded with the script.
+
 ## Team meetings and sign-in text (Dec 7, live)
 
 - **Sign-in screen:** three short lines under the wordmark. Faculty and students sign in with their GMC email to see athletic events. Crew members sign in for plans and club info. "Go Blazers!" is in the display face, in ember. Wording from the owner, lightly edited.

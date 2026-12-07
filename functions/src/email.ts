@@ -106,10 +106,22 @@ export async function runDailyEmails(db: Firestore, today: string, now = Date.no
   // Team meetings today: a reminder to everyone in the crew. The date is in the id, so a
   // meeting moved to another day gets a fresh reminder on its new day.
   const meetings = await db.collection('meetings').where('date', '==', today).get()
+  // Invited members who haven't signed in yet still hear about meetings.
+  const invited: Person[] = meetings.empty
+    ? []
+    : (await db.collection('invites').get()).docs.map((d) => ({
+        uid: `invite-${d.id}`,
+        displayName: String(d.get('name') ?? ''),
+        email: String(d.get('email') ?? d.id),
+        role: 'member' as const,
+        team: null,
+        active: true,
+        officerUntil: null,
+      }))
   for (const m of meetings.docs) {
     const x = m.data()
     const time = /^\d\d:\d\d$/.test(x.startTime ?? '') ? clockTime(x.startTime) : 'the usual time'
-    for (const p of meetingInvitees(people)) {
+    for (const p of meetingInvitees([...people, ...invited])) {
       const email = meetingEmail(p, { title: String(x.title ?? 'Team meeting'), place: String(x.place ?? '') }, time, agendaLines(x.agenda))
       if (await queue(db, `meeting-${m.id}-${today}-${p.uid}`, email)) run.meeting++
       else run.skipped++

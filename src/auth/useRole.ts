@@ -15,8 +15,11 @@ export function useRole(user: User): RoleState {
   useEffect(() => {
     let cancelled = false
 
+    let claimRole: unknown
+    let refreshedFor: unknown
     async function readClaim(forceRefresh: boolean) {
       const token = await user.getIdTokenResult(forceRefresh)
+      claimRole = token.claims.role ?? 'viewer'
       if (!cancelled) setState({ status: 'ready', role: effectiveRole(token.claims.role, token.claims.officerUntil) })
     }
 
@@ -26,7 +29,13 @@ export function useRole(user: User): RoleState {
       doc(db, 'users', user.uid),
       (snap) => {
         const stamp = snap.get('roleUpdatedAt')?.toMillis?.() as number | undefined
+        const docRole = snap.get('role')
         if (lastStamp !== undefined && stamp !== lastStamp) readClaim(true)
+        // An invited student's first record already says Member: pick up the new claim once.
+        else if (docRole && claimRole !== undefined && docRole !== claimRole && refreshedFor !== docRole) {
+          refreshedFor = docRole
+          readClaim(true)
+        }
         lastStamp = stamp ?? 0
       },
       () => {

@@ -8,6 +8,7 @@ import { UndoToast } from '../components/UndoToast'
 import { formatDay, lastDayOf } from '../lib/dates'
 import { ROLE_LABELS, type Role } from '../lib/permissions'
 import { useSettings } from '../settings/useSettings'
+import { Invites } from '../roster/Invites'
 
 type Team = 'Production' | 'Game Masters' | 'Promo' | null
 const TEAMS: Team[] = [null, 'Production', 'Game Masters', 'Promo']
@@ -235,8 +236,8 @@ export function Roster({ me }: { me: User }) {
         <section className="empty">
           <h2 className="empty-title">Only you so far</h2>
           <p className="empty-text">
-            Everyone who signs in with a school account shows up here as a viewer. Ask club members to sign in at
-            pitcrew.club, then give them a role.
+            Everyone who signs in with a school account shows up here as a viewer. Invite club members by email below,
+            and they join as Members the first time they sign in.
           </p>
         </section>
       )}
@@ -248,6 +249,14 @@ export function Roster({ me }: { me: User }) {
           </h2>
           <ul className="people">{club.map(card)}</ul>
         </section>
+      )}
+
+      {!query && settings.status === 'ready' && (
+        <Invites
+          domain={settings.settings.schoolDomain}
+          uid={me.uid}
+          signedIn={new Map((people ?? []).map((p) => [p.email.toLowerCase(), p.uid]))}
+        />
       )}
 
       {others.length > 0 && (
