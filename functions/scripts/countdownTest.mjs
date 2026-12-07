@@ -10,6 +10,7 @@ import { initializeApp } from 'firebase-admin/app'
 import { getFirestore, Timestamp } from 'firebase-admin/firestore'
 import { runDailyEmails, runMondayStatus } from '../lib/functions/src/email.js'
 import { loggingCalendar, syncCalendar } from '../lib/functions/src/calendar.js'
+import { deliver, loggingSender } from '../lib/functions/src/sendMail.js'
 import { addDays, milestoneDates, milestoneStatus, MILESTONE_ORDER } from '../lib/shared/milestones.js'
 
 const PROJECT = 'demo-countdown'
@@ -109,6 +110,22 @@ check('the officer hears about the overdue cones every day after they were due',
 const promo = log.filter((m) => m.to === 'm2@school.test' && m.text.includes('Posters')).map((m) => m.day)
 check('the Promo team hears about Posters from 2 days before until it is done', JSON.stringify(promo) === JSON.stringify(['2027-01-04', '2027-01-05', '2027-01-06', '2027-01-07']))
 check('no email has an em dash or a semicolon', !log.some((m) => /[—;]/.test(m.subject + m.text)))
+
+// ---------- Sending checks ----------
+
+console.log('\nSending')
+const sent = []
+const sender = loggingSender((msg) => sent.push(msg))
+const first = db.collection('mail').doc(log[0].id)
+check('a queued email is sent from the club account and marked sent', (await deliver(first, sender, 'school.test')) === 'sent' && sent[0]?.includes('from Pit Crew <pitcrew@school.test>') && (await first.get()).get('delivery.state') === 'sent')
+check('the same email is never sent twice', (await deliver(first, sender, 'school.test')) === 'skipped' && sent.length === 1)
+const outside = db.collection('mail').doc('outside')
+await outside.set({ to: 'kid@gmail.com', message: { subject: 'x', text: 'y' } })
+check('an address outside the school is refused and marked error', (await deliver(outside, sender, 'school.test')) === 'error' && sent.length === 1 && (await outside.get()).get('delivery.state') === 'error')
+const failing = db.collection('mail').doc('failing')
+await failing.set({ to: 'm1@school.test', message: { subject: 'x', text: 'y' } })
+await deliver(failing, async () => { throw new Error('Gmail said no') }, 'school.test')
+check('a Gmail failure is recorded on the email', (await failing.get()).get('delivery.error') === 'Gmail said no')
 
 // ---------- Calendar checks ----------
 

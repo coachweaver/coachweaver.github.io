@@ -13,7 +13,7 @@ The owner is a teacher who builds with AI agents. Explain choices in plain langu
 - React + Vite + TypeScript, installable PWA (standalone manifest)
 - Hosting: GitHub Pages at pitcrew.club, from the repo `coachweaver/coachweaver.github.io` (decided Dec 5, 2026, replaces Firebase Hosting at plan.pitcrew.club). A GitHub Actions workflow builds and deploys, and it runs only when started by hand (`workflow_dispatch`). Pushing to `main` never deploys. The Firebase web config comes from repo variables at build time.
 - Firebase: Auth (Google, popup sign-in), Firestore, Cloud Functions (Node 22, TypeScript), Secret Manager. Project `pit-crew-planner` in the school's Google Cloud org
-- Firebase Trigger Email extension with school Workspace SMTP
+- Email: our own `sendMail` Cloud Function sends each `mail` document from the club Gmail account, signed in with OAuth (secrets `GMAIL_CLIENT_ID`, `GMAIL_CLIENT_SECRET`, `GMAIL_REFRESH_TOKEN`). This replaced the Trigger Email extension on Dec 6, 2026, because Firebase Extensions shut down March 31, 2027 and the school blocks app passwords
 - Google Calendar API through a service account with edit access to a shared "Pit Crew" calendar
 - Anthropic API (Claude) called only from Cloud Functions
 - Testing: Vitest for logic, @firebase/rules-unit-testing against the emulator for security rules
@@ -102,7 +102,7 @@ events/{eventId}/coachNotes/{id}
 
 templates/{id}     name, type, segments[] snapshot, no dates
 games/{gameId}     imported from Game Bank (see below)
-mail/{id}          written by functions for Trigger Email
+mail/{id}          written by functions, sent by sendMail (delivery: {state, error})
 ```
 
 ## Readiness gate (the core feature)
@@ -155,7 +155,7 @@ The picker filters by energy, `durationMin` <= segment minutes, players, and pre
 - Members can't read other answers until there are at least 3. Viewers see averages only.
 - A scheduled function emails non-submitters once on day 2.
 
-## Emails (Trigger Email)
+## Emails (sendMail)
 
 - **Owners:** one 7 a.m. email when a task or milestone is due within 2 days or overdue. Batch everything into one email per person per day.
 - **Sponsors:** Monday 7 a.m. status email listing each upcoming event as On track or Behind, with what is behind.

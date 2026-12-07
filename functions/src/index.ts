@@ -13,6 +13,8 @@ import { submitDebrief as runDebrief } from './debrief.js'
 import { askCoach as runCoach, claudeCall, milestoneCheckIns, postEventCheckIns } from './coach.js'
 import { googleCalendar, loggingCalendar, syncCalendar } from './calendar.js'
 import { runDailyEmails, runMondayStatus } from './email.js'
+import { deliver, gmailSender, loggingSender, CLUB_MAILBOX } from './sendMail.js'
+import { onDocumentCreated } from 'firebase-functions/v2/firestore'
 import { todayInSchool } from '../../shared/milestones.js'
 import { handleEventWrite, handleSegmentWrite, mirrorPerson, refreshAllMilestones } from './planning.js'
 import type { PlanEvent, Segment } from '../../shared/types.js'
@@ -27,6 +29,10 @@ const anthropicKey = defineSecret('ANTHROPIC_API_KEY')
 // The shared calendar's id stays out of this public repo. Only calendarSync reads it.
 const calendarId = defineSecret('CALENDAR_ID')
 const onEmulator = process.env.FUNCTIONS_EMULATOR === 'true'
+// Gmail sign-in for the club account (OAuth). Only sendMail reads these.
+const gmailClientId = defineSecret('GMAIL_CLIENT_ID')
+const gmailClientSecret = defineSecret('GMAIL_CLIENT_SECRET')
+const gmailRefreshToken = defineSecret('GMAIL_REFRESH_TOKEN')
 
 async function readSettings() {
   const snap = await db.doc('settings/app').get()
@@ -188,3 +194,21 @@ export const mondayStatus = onSchedule({ schedule: 'every monday 07:00', timeZon
   const run = await runMondayStatus(db, todayInSchool())
   console.log('mondayStatus', run)
 })
+
+// Sends each new mail document from the club account. On the emulators it only logs.
+export const sendMail = onDocumentCreated(
+  { document: 'mail/{mailId}', secrets: [gmailClientId, gmailClientSecret, gmailRefreshToken] },
+  async (e) => {
+    if (!e.data) return
+    const { schoolDomain } = await readSettings()
+    const sender = onEmulator
+      ? loggingSender()
+      : gmailSender({
+          user: `${CLUB_MAILBOX}@${schoolDomain}`,
+          clientId: gmailClientId.value(),
+          clientSecret: gmailClientSecret.value(),
+          refreshToken: gmailRefreshToken.value(),
+        })
+    await deliver(e.data.ref, sender, schoolDomain)
+  },
+)
