@@ -35,7 +35,7 @@ export default function App() {
           {(state.status === 'signedOut' || signingIn) && (
             <>
               <p className="lede">
-                Plan each pep rally and home game, <strong>segment by segment</strong>, weeks before the day.
+                Every GMC game, match and meet, and the pep rallies Pit Crew plans around them.
               </p>
               {state.status === 'signedOut' && state.error && (
                 <p className="error" role="alert">

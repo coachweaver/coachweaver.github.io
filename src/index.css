@@ -180,7 +180,6 @@ body {
   color: var(--text-2);
   text-wrap: pretty;
 }
-.lede strong { color: var(--text); font-weight: 600; }
 
 /* A solid block so the message can't be missed on the navy. */
 .error {
