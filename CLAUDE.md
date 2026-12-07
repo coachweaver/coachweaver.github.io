@@ -163,6 +163,7 @@ The picker filters by energy, `durationMin` <= segment minutes, players, and pre
 - **Owners:** one 7 a.m. email when a task or milestone is due within 2 days or overdue. Batch everything into one email per person per day.
 - **Sponsors:** Monday 7 a.m. status email listing each upcoming event as On track or Behind, with what is behind.
 - **Members:** the debrief reminder.
+- **Meetings:** sponsors send a designed email to the whole crew (plus invited people) from the meeting, with a personal note, and everyone is added as a guest on the calendar entry. The 7 a.m. reminder on the day uses the same design. Replies go to the sponsor-only `settings/private.replyTo`.
 - Use the school's time zone: America/New_York.
 
 ## Calendar sync

@@ -10,6 +10,7 @@ export type MeetingDoc = {
   startTime: string // HH:MM
   place: string
   agenda?: string
+  note?: string // the sponsor's note from the last send, repeated in the 7 a.m. reminder
   calendarEventId?: string
 }
 
@@ -47,4 +48,23 @@ export function meetingEntry(m: MeetingDoc): CalendarEntry {
 // Everyone in the crew gets the reminder: sponsors, officers and members. Viewers don't.
 export function meetingInvitees(people: Person[]): Person[] {
   return people.filter((p) => p.active && p.email && (p.role === 'sponsor' || p.role === 'officer' || p.role === 'member'))
+}
+
+export type InviteDoc = { id: string; email?: string; name?: string; firstName?: string; lastName?: string }
+
+// An invited person who hasn't signed in yet, as a member, so meeting emails reach them too.
+export function inviteAsPerson(i: InviteDoc): Person {
+  const full = [i.firstName, i.lastName].filter(Boolean).join(' ') || i.name || ''
+  return { uid: `invite-${i.id}`, displayName: full, firstName: i.firstName || undefined, email: String(i.email ?? i.id), role: 'member', team: null, active: true, officerUntil: null }
+}
+
+// Everyone who gets meeting emails and calendar invites, once each (by email).
+export function meetingRecipients(people: Person[], invites: InviteDoc[]): Person[] {
+  const seen = new Set<string>()
+  return meetingInvitees([...people, ...invites.map(inviteAsPerson)]).filter((p) => {
+    const key = p.email.trim().toLowerCase()
+    if (seen.has(key)) return false
+    seen.add(key)
+    return true
+  })
 }

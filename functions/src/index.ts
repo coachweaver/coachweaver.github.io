@@ -14,6 +14,7 @@ import { askCoach as runCoach, claudeCall, milestoneCheckIns, postEventCheckIns 
 import { googleCalendar, loggingCalendar, syncCalendar, syncMeetingCalendar } from './calendar.js'
 import type { MeetingDoc } from '../../shared/meetings.js'
 import { runDailyEmails, runMondayStatus } from './email.js'
+import { emailCrew as runEmailCrew } from './meetingMail.js'
 import { deliver, gmailSender, loggingSender, CLUB_MAILBOX } from './sendMail.js'
 import { onDocumentCreated } from 'firebase-functions/v2/firestore'
 import { todayInSchool } from '../../shared/milestones.js'
@@ -230,6 +231,28 @@ export const meetingCalendarSync = onDocumentWritten(
             clientSecret: gmailClientSecret.value(),
             refreshToken: gmailRefreshToken.value(),
           }),
+    )
+  },
+)
+
+// A sponsor emails the crew about a meeting: count, a test to themselves, or the real send,
+// which also adds everyone as a guest on the meeting's calendar entry.
+export const emailCrew = onCall(
+  { secrets: [calendarId, gmailClientId, gmailClientSecret, gmailRefreshToken], timeoutSeconds: 120 },
+  async (request) => {
+    if (!request.auth) throw new HttpsError('unauthenticated', 'Sign in first.')
+    const { schoolDomain } = await readSettings()
+    return runEmailCrew(
+      { uid: request.auth.uid, token: request.auth.token as Record<string, unknown> },
+      request.data,
+      onEmulator
+        ? loggingCalendar()
+        : googleCalendar(calendarId.value(), {
+            clientId: gmailClientId.value(),
+            clientSecret: gmailClientSecret.value(),
+            refreshToken: gmailRefreshToken.value(),
+          }),
+      schoolDomain,
     )
   },
 )

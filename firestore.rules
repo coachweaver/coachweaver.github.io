@@ -67,6 +67,17 @@ service cloud.firestore {
       allow create, delete: if false;
     }
 
+    // Sponsor-only settings: where replies to club emails go and how notes are signed.
+    // Kept apart from settings/app because everyone at school can read that one.
+    match /settings/private {
+      allow read: if isSponsor();
+      allow create, update: if isSponsor()
+        && request.resource.data.keys().hasOnly(['replyTo', 'noteSignature'])
+        && request.resource.data.get('replyTo', '') is string && request.resource.data.get('replyTo', '').size() <= 120
+        && request.resource.data.get('noteSignature', '') is string && request.resource.data.get('noteSignature', '').size() <= 60;
+      allow delete: if false;
+    }
+
     // ---------- Roster ----------
 
     match /users/{uid} {
@@ -421,7 +432,8 @@ service cloud.firestore {
     // The crew reads them. Officers and sponsors write them. Viewers never see them.
 
     function meetingShapeOk(d) {
-      return d.keys().hasOnly(['title', 'date', 'startTime', 'place', 'agenda', 'createdBy', 'createdAt', 'calendarEventId'])
+      return d.keys().hasOnly(['title', 'date', 'startTime', 'place', 'agenda', 'createdBy', 'createdAt', 'calendarEventId', 'note', 'sendCount', 'lastSent'])
+        && d.get('note', '') is string && d.get('note', '').size() <= 500
         && filled(d, 'title') && d.title.size() <= 100
         && d.get('date', '') is string && d.get('date', '').matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
         && d.get('startTime', '') is string && d.get('startTime', '').matches('[0-2][0-9]:[0-5][0-9]')
@@ -434,12 +446,17 @@ service cloud.firestore {
       allow create: if isEditor()
         && meetingShapeOk(request.resource.data)
         && !('calendarEventId' in request.resource.data)
+        && !('sendCount' in request.resource.data)
+        && !('lastSent' in request.resource.data)
         && request.resource.data.createdBy == request.auth.uid;
       allow update: if isEditor()
         && meetingShapeOk(request.resource.data)
         && request.resource.data.get('createdBy', null) == resource.data.get('createdBy', null)
         // The calendarSync function writes the calendar id. The app never does.
-        && request.resource.data.get('calendarEventId', null) == resource.data.get('calendarEventId', null);
+        && request.resource.data.get('calendarEventId', null) == resource.data.get('calendarEventId', null)
+        // The emailCrew function records sends. The app never does.
+        && request.resource.data.get('sendCount', null) == resource.data.get('sendCount', null)
+        && request.resource.data.get('lastSent', null) == resource.data.get('lastSent', null);
       allow delete: if isEditor();
     }
 

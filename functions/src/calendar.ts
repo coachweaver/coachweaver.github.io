@@ -12,6 +12,8 @@ export type CalendarApi = {
   insert(entry: CalendarEntry): Promise<string>
   update(id: string, entry: CalendarEntry): Promise<'ok' | 'gone'>
   remove(id: string): Promise<void>
+  // Adds people as guests without Google's own invite email. Returns how many were new.
+  addGuests(id: string, emails: string[]): Promise<number>
 }
 
 // The real Calendar API.
@@ -31,7 +33,8 @@ export function googleCalendar(calendarId: string, creds: { clientId: string; cl
     },
     async update(id, entry) {
       // status: confirmed brings an entry back if someone deleted it by hand on the calendar.
-      const res = await call('PUT', `${base}/${encodeURIComponent(id)}`, { ...entry, status: 'confirmed' })
+      // PATCH, not PUT, so the guest list added by "Email the crew" stays when a meeting moves.
+      const res = await call('PATCH', `${base}/${encodeURIComponent(id)}`, { ...entry, status: 'confirmed' })
       if (res.status === 404 || res.status === 410) return 'gone'
       if (res.status >= 300) throw new Error(`Calendar update failed (${why(res)})`)
       return 'ok'
@@ -39,6 +42,20 @@ export function googleCalendar(calendarId: string, creds: { clientId: string; cl
     async remove(id) {
       const res = await call('DELETE', `${base}/${encodeURIComponent(id)}`)
       if (res.status >= 300 && res.status !== 404 && res.status !== 410) throw new Error(`Calendar delete failed (${why(res)})`)
+    },
+    async addGuests(id, emails) {
+      const url = `${base}/${encodeURIComponent(id)}`
+      const got = await call('GET', url)
+      if (got.status >= 300) throw new Error(`Calendar read failed (${why(got)})`)
+      const attendees = ((got.data as { attendees?: { email: string }[] }).attendees ?? []) as { email: string }[]
+      const have = new Set(attendees.map((a) => a.email.toLowerCase()))
+      const add = [...new Set(emails.map((e) => e.toLowerCase()))].filter((e) => !have.has(e))
+      if (add.length === 0) return 0
+      // sendUpdates=none: the entry lands on their calendars with Yes, Maybe and No, and our
+      // designed email is the only email they get.
+      const res = await call('PATCH', `${url}?sendUpdates=none`, { attendees: [...attendees, ...add.map((email) => ({ email }))] })
+      if (res.status >= 300) throw new Error(`Calendar guests failed (${why(res)})`)
+      return add.length
     },
   }
 }
@@ -57,6 +74,10 @@ export function loggingCalendar(log: (msg: string) => void = console.log): Calen
     },
     async remove(id) {
       log(`[calendar] delete ${id}`)
+    },
+    async addGuests(id, emails) {
+      log(`[calendar] add ${emails.length} guests to ${id}`)
+      return emails.length
     },
   }
 }

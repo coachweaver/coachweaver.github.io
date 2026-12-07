@@ -19,6 +19,7 @@ export const MILESTONE_LABELS: Record<MilestoneKey, string> = {
 export type Person = {
   uid: string
   displayName: string
+  firstName?: string
   email: string
   role: 'sponsor' | 'officer' | 'member' | 'viewer'
   team: Team | null
@@ -237,16 +238,5 @@ export function debriefEmail(p: Person, event: ReminderEvent): Email {
       'Open the event in the planner and answer from the card at the top of the Plan tab.',
     ],
     [],
-  )
-}
-
-// The morning of a team meeting, to everyone in the crew.
-export function meetingEmail(p: Person, m: { title: string; place: string }, timeText: string, agenda: string[]): Email {
-  return render(
-    p.email,
-    `Pit Crew: ${m.title} today at ${timeText}`,
-    `Hi ${firstName(p.displayName)},`,
-    [`${m.title} is today at ${timeText} in ${m.place}.`],
-    agenda.length ? [{ heading: 'Agenda', lines: agenda }] : [],
   )
 }

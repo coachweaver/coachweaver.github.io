@@ -133,7 +133,7 @@ export function Events({ user }: { user: User }) {
         </details>
       )}
 
-      <MeetingSheet meeting={opened} canEdit={canCreate} onClose={() => setOpenId(null)} />
+      <MeetingSheet meeting={opened} canEdit={canCreate} canEmail={mode.can('manageClub')} uid={user.uid} userName={user.displayName ?? ''} onClose={() => setOpenId(null)} />
       {canCreate && <NewEventSheet open={creating} onClose={() => setCreating(false)} uid={user.uid} />}
     </div>
   )

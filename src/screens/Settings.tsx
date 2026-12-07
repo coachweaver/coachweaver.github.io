@@ -1,5 +1,5 @@
 import type { User } from 'firebase/auth'
-import { doc, updateDoc } from 'firebase/firestore'
+import { doc, setDoc, updateDoc } from 'firebase/firestore'
 import { db } from '../firebase'
 import { formatDay } from '../lib/dates'
 import { ROLE_LABELS } from '../lib/permissions'
@@ -29,6 +29,8 @@ import { NumberField, TextField } from '../settings/fields'
 import { SettingsSection } from '../settings/SettingsSection'
 import { useSettings } from '../settings/useSettings'
 import { useMode } from '../shell/ModeContext'
+import { useLiveDoc } from '../lib/useFirestore'
+import { DEFAULT_SIGNATURE } from '../../shared/meetingMail'
 import { LookPicker } from '../shell/LookPicker'
 
 const settingsRef = () => doc(db, 'settings/app')
@@ -496,6 +498,49 @@ function Club({ s, canEdit }: { s: AppSettings; canEdit: boolean }) {
   )
 }
 
+// Sponsor-only: where replies to "Email the crew" and the 7 a.m. reminders go, and how notes
+// are signed. Lives in settings/private, because everyone at school can read settings/app.
+function ClubEmails({ schoolDomain }: { schoolDomain: string }) {
+  type Draft = { replyTo: string; noteSignature: string }
+  const live = useLiveDoc<Partial<Draft>>(doc(db, 'settings/private'), [])
+  if (live.status !== 'ready') return null
+  const value = { replyTo: live.data?.replyTo ?? '', noteSignature: live.data?.noteSignature ?? '' }
+  return (
+    <SettingsSection<Draft>
+      title="Club emails"
+      value={value}
+      canEdit
+      check={(d) => {
+        const problems: string[] = []
+        const r = d.replyTo.trim().toLowerCase()
+        if (r && (!/^[^\s@,;<>]+@[^\s@,;<>]+$/.test(r) || r.split('@')[1] !== schoolDomain.toLowerCase())) problems.push(`Use one school email address, ending in @${schoolDomain}.`)
+        if (d.noteSignature.trim().length > 60) problems.push('Keep the signature under 60 characters.')
+        return problems
+      }}
+      onSave={(d) => setDoc(doc(db, 'settings/private'), { replyTo: d.replyTo.trim().toLowerCase(), noteSignature: d.noteSignature.trim() })}
+      view={(d) => (
+        <ul className="rows">
+          <li>
+            <span>Replies go to</span>
+            <span className="row-value">{d.replyTo || 'The club account'}</span>
+          </li>
+          <li>
+            <span>Notes are signed</span>
+            <span className="row-value">{d.noteSignature || DEFAULT_SIGNATURE}</span>
+          </li>
+        </ul>
+      )}
+      edit={(d, set) => (
+        <>
+          <TextField label="Replies go to" value={d.replyTo} onChange={(v) => set({ ...d, replyTo: v })} />
+          <TextField label="Sign notes as" value={d.noteSignature} onChange={(v) => set({ ...d, noteSignature: v })} />
+          <p className="hint">Only sponsors see this. Members never see the reply address until they reply.</p>
+        </>
+      )}
+    />
+  )
+}
+
 // ---------- Screen ----------
 
 export function Settings({ user, onSignOut }: { user: User; onSignOut: () => void }) {
@@ -531,6 +576,7 @@ export function Settings({ user, onSignOut }: { user: User; onSignOut: () => voi
           <Principles s={state.settings} canEdit={canEdit} />
           <GymAddresses s={state.settings} canEdit={canEdit} />
           <Club s={state.settings} canEdit={canEdit} />
+          {canEdit && <ClubEmails schoolDomain={state.settings.schoolDomain} />}
         </>
       )}
       {/* Last, where people look for sign out, so the settings themselves come first. */}

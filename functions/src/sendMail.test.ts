@@ -21,4 +21,11 @@ describe('readMail', () => {
     expect(readMail({ to: ok.to, message: { subject: 'Hi' } }, 'school.test')).toBe('The text is missing.')
     expect(readMail({ to: ok.to, message: { text: 'x' } }, 'school.test')).toBe('The subject is missing.')
   })
+
+  it('passes one school reply-to address through, and refuses any other', () => {
+    expect(readMail({ ...ok, replyTo: 'Coach@School.test' }, 'school.test')).toMatchObject({ replyTo: 'coach@school.test' })
+    expect(readMail({ ...ok, replyTo: 'coach@gmail.com' }, 'school.test')).toBe('The reply-to address is not one school address.')
+    expect(readMail({ ...ok, replyTo: 'a@school.test, b@school.test' }, 'school.test')).toBe('The reply-to address is not one school address.')
+    expect(readMail({ ...ok, replyTo: '' }, 'school.test')).not.toHaveProperty('replyTo')
+  })
 })

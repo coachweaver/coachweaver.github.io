@@ -20,6 +20,17 @@ This repo is public, so private details (calendar IDs, emails, billing) are not 
 - **Planned later, only when asked:** a Game Bank curation page and student game submissions (see the end of this file).
 - **Dev setup:** `npm run emulators`, then `node scripts/seedSettings.ts`, `node scripts/devUsers.ts` and `node scripts/importGames.ts` (with the spreadsheet in the folder), then `npm run dev`. In the emulator, Ask the coach uses the real key from Secret Manager and the real model on emulator data, so it costs a cent or two per ask.
 
+## Email the crew (Dec 7)
+
+- **What:** on a meeting, sponsors tap Email the crew. They type an optional note and see the exact email as a preview. Then Send me a test, or Send to N people with a confirm step. Sponsors only (owner, Dec 7).
+- **Who gets it:** everyone on the crew (sponsors, officers, members) plus invited people who haven't signed in, once each. Each email greets them by their roster first name ("Sup Jordan,"). Viewers never get it.
+- **Design:** approved by the owner on Dec 7. A navy "pit board" top with the time huge in gold, the day and room, and the brand lanes running off the edge. Then the note, the agenda and the button. Gmail-safe: tables, inline styles, system fonts, two PNGs in `public/email/`, no animation. The template is `shared/meetingMail.ts`, shared by the function and the app's preview. The headline says today, tomorrow, the weekday within a week, or the date.
+- **Calendar:** the send adds everyone as guests on the meeting's calendar entry with `sendUpdates=none`, so Google sends no email of its own. The entry shows on their calendars with Yes, Maybe and No. The guest list is visible (owner's choice). Calendar updates now use PATCH instead of PUT, so a meeting edit keeps its guests.
+- **Sending again:** allowed. The meeting shows "Last sent Dec 7 to 18 people" to sponsors. `sendCount` makes fresh mail ids per send. The app can't write `lastSent` or `sendCount` (rules).
+- **7 a.m. reminder:** same design, subject "Today: Team meeting at 3:00 PM", repeating the note from the last send.
+- **Replies:** go to the address in Settings, Club emails (`settings/private`, sponsor-only, because `settings/app` is readable by everyone at school). It must be a school address. The note signature ("Coach Weaver" by default) lives there too.
+- **Function:** `emailCrew` (callable, modes count, test, send). Tests: `functions/src/meetingMail.test.ts` (emulator), `shared/meetings.test.ts`, `tests/rules/meetings.test.ts`.
+
 ## Kevin the Crew Chief (Dec 7)
 
 - **Rename:** the coach is Kevin ("Ask Kevin", "Kevin the Crew Chief") on every screen and in every error. Code names (`askCoach`, `coachNotes`) stay.

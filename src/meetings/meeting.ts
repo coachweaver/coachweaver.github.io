@@ -8,6 +8,8 @@ export type Meeting = {
   place: string
   agenda: string
   createdBy?: string
+  note?: string // the sponsor's note from the last "Email the crew"
+  lastSent?: { at?: { toDate(): Date }; count: number }
 }
 
 export type MeetingDraft = Pick<Meeting, 'title' | 'date' | 'startTime' | 'place' | 'agenda'>

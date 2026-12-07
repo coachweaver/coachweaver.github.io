@@ -72,6 +72,8 @@ describe('team meetings', () => {
     await assertFails(setDoc(doc(o, 'meetings/x6'), meeting('officer', { segments: [] })))
     await assertFails(setDoc(doc(o, 'meetings/x7'), meeting('sponsor')))
     await assertFails(setDoc(doc(o, 'meetings/x8'), meeting('officer', { calendarEventId: 'fake' })))
+    await assertFails(setDoc(doc(o, 'meetings/x9'), meeting('officer', { lastSent: { count: 18 } })))
+    await assertFails(setDoc(doc(o, 'meetings/x10'), meeting('officer', { note: 'x'.repeat(501) })))
   })
 
   it('are edited and deleted by officers and sponsors only', async () => {
@@ -80,8 +82,26 @@ describe('team meetings', () => {
     await assertFails(updateDoc(doc(as('officer'), 'meetings/m1'), { startTime: 'noon' }))
     await assertFails(updateDoc(doc(as('officer'), 'meetings/m1'), { createdBy: 'officer2' }))
     await assertFails(updateDoc(doc(as('officer'), 'meetings/m1'), { calendarEventId: 'other' }))
+    // Only the emailCrew function records a send.
+    await assertFails(updateDoc(doc(as('sponsor'), 'meetings/m1'), { lastSent: { count: 99 } }))
+    await assertFails(updateDoc(doc(as('sponsor'), 'meetings/m1'), { sendCount: 5 }))
     await assertFails(deleteDoc(doc(as('member'), 'meetings/m1')))
     await assertFails(deleteDoc(doc(as('viewer'), 'meetings/m1')))
     await assertSucceeds(deleteDoc(doc(as('sponsor'), 'meetings/m1')))
+  })
+})
+
+describe('sponsor-only email settings', () => {
+  it('are read and written by sponsors only', async () => {
+    await assertSucceeds(setDoc(doc(as('sponsor'), 'settings/private'), { replyTo: 'coach@school.test', noteSignature: 'Coach Weaver' }))
+    await assertSucceeds(getDoc(doc(as('sponsor'), 'settings/private')))
+    for (const who of ['officer', 'member', 'viewer'] as const) {
+      await assertFails(getDoc(doc(as(who), 'settings/private')))
+      await assertFails(setDoc(doc(as(who), 'settings/private'), { replyTo: 'me@school.test' }))
+    }
+  })
+  it('hold only the reply-to address and signature', async () => {
+    await assertFails(setDoc(doc(as('sponsor'), 'settings/private'), { replyTo: 'a@school.test', apiKey: 'x' }))
+    await assertFails(setDoc(doc(as('sponsor'), 'settings/private'), { noteSignature: 'x'.repeat(61) }))
   })
 })

@@ -7,20 +7,27 @@ import nodemailer from 'nodemailer'
 
 export const CLUB_MAILBOX = 'pitcrew' // the club account is pitcrew@ the school domain
 
-export type MailDoc = { to?: unknown; message?: { subject?: unknown; text?: unknown; html?: unknown }; delivery?: unknown }
-export type Outgoing = { to: string; subject: string; text: string; html?: string }
+export type MailDoc = { to?: unknown; replyTo?: unknown; message?: { subject?: unknown; text?: unknown; html?: unknown }; delivery?: unknown }
+export type Outgoing = { to: string; subject: string; text: string; html?: string; replyTo?: string }
 export type Sender = (from: string, mail: Outgoing) => Promise<string> // returns the message id
 
 // Checks a mail document. Only one recipient, and only at the school, so a mistake can
 // never email someone outside the school.
+// A reply-to address, when there is one, follows the same rule.
+const ONE_ADDRESS = /^[^\s@,;<>]+@[^\s@,;<>]+$/
 export function readMail(doc: MailDoc, schoolDomain: string): Outgoing | string {
   const to = typeof doc.to === 'string' ? doc.to.trim().toLowerCase() : ''
-  if (!/^[^\s@,;]+@[^\s@,;]+$/.test(to)) return 'The recipient is missing or is not one address.'
+  if (!ONE_ADDRESS.test(to)) return 'The recipient is missing or is not one address.'
   if (to.split('@')[1] !== schoolDomain.toLowerCase()) return 'The recipient is outside the school domain.'
+  let replyTo: string | undefined
+  if (doc.replyTo !== undefined && doc.replyTo !== null && doc.replyTo !== '') {
+    replyTo = typeof doc.replyTo === 'string' ? doc.replyTo.trim().toLowerCase() : ''
+    if (!ONE_ADDRESS.test(replyTo) || replyTo.split('@')[1] !== schoolDomain.toLowerCase()) return 'The reply-to address is not one school address.'
+  }
   const m = doc.message ?? {}
   if (typeof m.subject !== 'string' || !m.subject.trim()) return 'The subject is missing.'
   if (typeof m.text !== 'string' || !m.text.trim()) return 'The text is missing.'
-  return { to, subject: m.subject, text: m.text, html: typeof m.html === 'string' ? m.html : undefined }
+  return { to, subject: m.subject, text: m.text, html: typeof m.html === 'string' ? m.html : undefined, ...(replyTo ? { replyTo } : {}) }
 }
 
 export function gmailSender(creds: { user: string; clientId: string; clientSecret: string; refreshToken: string }): Sender {

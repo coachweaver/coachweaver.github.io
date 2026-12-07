@@ -3,14 +3,30 @@ import { deleteDoc, doc, updateDoc } from 'firebase/firestore'
 import { db } from '../firebase'
 import { Sheet } from '../components/Sheet'
 import { formatEventDate, formatTime } from '../lib/dates'
+import { todayInSchool } from '../../shared/milestones'
 import { checkMeeting, meetingFields, type Meeting, type MeetingDraft } from './meeting'
 import { MeetingFields } from './MeetingFields'
+import { EmailCrewSheet } from './EmailCrew'
 
-type Mode = 'view' | 'edit' | 'delete'
+type Mode = 'view' | 'edit' | 'delete' | 'email'
 
 // One meeting. Everyone in the crew sees the details. Officers and sponsors can switch to
-// edit mode or delete it. View mode has no edit controls for anyone else.
-export function MeetingSheet({ meeting, canEdit, onClose }: { meeting: (Meeting & { id: string }) | null; canEdit: boolean; onClose: () => void }) {
+// edit mode or delete it. Sponsors can also email the crew. View mode has no edit controls for anyone else.
+export function MeetingSheet({
+  meeting,
+  canEdit,
+  canEmail,
+  uid,
+  userName,
+  onClose,
+}: {
+  meeting: (Meeting & { id: string }) | null
+  canEdit: boolean
+  canEmail: boolean
+  uid: string
+  userName: string
+  onClose: () => void
+}) {
   const [mode, setMode] = useState<Mode>('view')
   const [d, setD] = useState<MeetingDraft | null>(null)
   const [tried, setTried] = useState(false)
@@ -102,6 +118,11 @@ export function MeetingSheet({ meeting, canEdit, onClose }: { meeting: (Meeting 
   } else {
     footer = canEdit ? (
       <>
+        {canEmail && m && m.date >= todayInSchool() && (
+          <button className="button" onClick={() => setMode('email')}>
+            Email the crew
+          </button>
+        )}
         <button className="button secondary" onClick={startEdit}>
           Edit meeting
         </button>
@@ -114,6 +135,10 @@ export function MeetingSheet({ meeting, canEdit, onClose }: { meeting: (Meeting 
         Close
       </button>
     )
+  }
+
+  if (m && mode === 'email') {
+    return <EmailCrewSheet meeting={m} uid={uid} fallbackName={userName} onBack={() => setMode('view')} onClose={onClose} />
   }
 
   return (
@@ -131,6 +156,15 @@ export function MeetingSheet({ meeting, canEdit, onClose }: { meeting: (Meeting 
             <dt>Where</dt>
             <dd>{m.place}</dd>
           </div>
+          {canEmail && m.lastSent && (
+            <div>
+              <dt>Emailed</dt>
+              <dd>
+                Last sent {m.lastSent.at ? m.lastSent.at.toDate().toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : 'just now'} to {m.lastSent.count}{' '}
+                {m.lastSent.count === 1 ? 'person' : 'people'}
+              </dd>
+            </div>
+          )}
           <div>
             <dt>Agenda</dt>
             <dd>
