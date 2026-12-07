@@ -11,7 +11,8 @@ import { isSchoolEmail, planRoleChange, type Role } from './roles.js'
 import { syncSports } from './sports.js'
 import { submitDebrief as runDebrief } from './debrief.js'
 import { askCoach as runCoach, claudeCall, milestoneCheckIns, postEventCheckIns } from './coach.js'
-import { googleCalendar, loggingCalendar, syncCalendar } from './calendar.js'
+import { googleCalendar, loggingCalendar, syncCalendar, syncMeetingCalendar } from './calendar.js'
+import type { MeetingDoc } from '../../shared/meetings.js'
 import { runDailyEmails, runMondayStatus } from './email.js'
 import { deliver, gmailSender, loggingSender, CLUB_MAILBOX } from './sendMail.js'
 import { onDocumentCreated } from 'firebase-functions/v2/firestore'
@@ -178,6 +179,27 @@ export const calendarSync = onDocumentWritten(
       db.doc(`events/${e.params.eventId}`),
       before?.exists ? (before.data() as PlanEvent) : undefined,
       after?.exists ? (after.data() as PlanEvent) : undefined,
+      onEmulator
+        ? loggingCalendar()
+        : googleCalendar(calendarId.value(), {
+            clientId: gmailClientId.value(),
+            clientSecret: gmailClientSecret.value(),
+            refreshToken: gmailRefreshToken.value(),
+          }),
+    )
+  },
+)
+
+// The same for team meetings: one entry each, with the room as the location.
+export const meetingCalendarSync = onDocumentWritten(
+  { document: 'meetings/{meetingId}', secrets: [calendarId, gmailClientId, gmailClientSecret, gmailRefreshToken] },
+  async (e) => {
+    const before = e.data?.before
+    const after = e.data?.after
+    await syncMeetingCalendar(
+      db.doc(`meetings/${e.params.meetingId}`),
+      before?.exists ? (before.data() as MeetingDoc) : undefined,
+      after?.exists ? (after.data() as MeetingDoc) : undefined,
       onEmulator
         ? loggingCalendar()
         : googleCalendar(calendarId.value(), {

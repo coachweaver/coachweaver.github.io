@@ -32,7 +32,9 @@ A read-only Sports tab for everyone signed in, outside the 6 phases. The athleti
 - **Team meetings:** a third choice in New event, "Meeting", for officers and sponsors only. Defaults: "Team meeting", 3:00 PM, Coach Weaver's room. Each one can be changed. The agenda is optional, one item per line, and shows as a numbered list.
 - **Stored apart from events** in `meetings/{id}`, because meetings have no segments, countdown, debrief or Ready check. They sit in the Plans list by date with a Columbia tile. Tapping one opens a sheet: everyone in the crew sees the details. Officers and sponsors see Edit and Delete (delete asks first).
 - **Privacy:** the rules let members, officers and sponsors read meetings. Viewers can't, and they already couldn't read events. Viewers see the sports schedule only. Rules tests: `tests/rules/meetings.test.ts`.
-- **Not done yet:** meetings don't go on the shared Google Calendar and get no reminder emails. Ask the owner before adding either.
+- **Calendar:** each meeting is an hour-long entry on the shared Pit Crew calendar, with the room as the location and the agenda in the notes (`meetingCalendarSync`). Moving or deleting the meeting moves or deletes the entry. The id is stored as `calendarEventId`, which the rules keep the app from writing.
+- **Reminder email:** at 7 a.m. on the day of a meeting, every active sponsor, officer and member gets one email with the time, room and agenda (part of `dailyEmails`). Viewers get none. The mail id includes the date, so a moved meeting is reminded again on its new day and a rerun never sends twice.
+- **Open Maps** text is ember (`--ember-text`: #c2410c in light, #f0773f in dark, both above 4.5:1).
 
 ## Schedule, game picker and directions (Dec 7, live)
 

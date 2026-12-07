@@ -41,7 +41,7 @@ beforeEach(async () => {
   await env.withSecurityRulesDisabled(async (ctx) => {
     const db = ctx.firestore()
     await setDoc(doc(db, 'settings/app'), { schoolDomain: DOMAIN })
-    await setDoc(doc(db, 'meetings/m1'), { title: 'Team meeting', date: '2027-01-05', startTime: '15:00', place: 'Room 104', agenda: '', createdBy: 'officer' })
+    await setDoc(doc(db, 'meetings/m1'), { title: 'Team meeting', date: '2027-01-05', startTime: '15:00', place: 'Room 104', agenda: '', createdBy: 'officer', calendarEventId: 'cal1' })
   })
 })
 
@@ -71,6 +71,7 @@ describe('team meetings', () => {
     await assertFails(setDoc(doc(o, 'meetings/x5'), meeting('officer', { agenda: 'x'.repeat(2001) })))
     await assertFails(setDoc(doc(o, 'meetings/x6'), meeting('officer', { segments: [] })))
     await assertFails(setDoc(doc(o, 'meetings/x7'), meeting('sponsor')))
+    await assertFails(setDoc(doc(o, 'meetings/x8'), meeting('officer', { calendarEventId: 'fake' })))
   })
 
   it('are edited and deleted by officers and sponsors only', async () => {
@@ -78,6 +79,7 @@ describe('team meetings', () => {
     await assertFails(updateDoc(doc(as('member'), 'meetings/m1'), { place: 'Gym' }))
     await assertFails(updateDoc(doc(as('officer'), 'meetings/m1'), { startTime: 'noon' }))
     await assertFails(updateDoc(doc(as('officer'), 'meetings/m1'), { createdBy: 'officer2' }))
+    await assertFails(updateDoc(doc(as('officer'), 'meetings/m1'), { calendarEventId: 'other' }))
     await assertFails(deleteDoc(doc(as('member'), 'meetings/m1')))
     await assertFails(deleteDoc(doc(as('viewer'), 'meetings/m1')))
     await assertSucceeds(deleteDoc(doc(as('sponsor'), 'meetings/m1')))

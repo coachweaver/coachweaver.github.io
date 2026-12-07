@@ -135,7 +135,7 @@ export function Sports() {
                               return (
                                 <span className="day-game-actions">
                                   {p && (
-                                    <button className="text-button small" onClick={() => setPlace(p)}>
+                                    <button className="text-button small maps-button" onClick={() => setPlace(p)}>
                                       Open Maps
                                     </button>
                                   )}

@@ -9,7 +9,7 @@ export type CalendarKey = 'event' | MilestoneKey
 export const CALENDAR_KEYS: CalendarKey[] = ['event', ...MILESTONE_ORDER]
 
 type When = { date: string } | { dateTime: string; timeZone: string }
-export type CalendarEntry = { summary: string; description: string; start: When; end: When }
+export type CalendarEntry = { summary: string; description: string; start: When; end: When; location?: string }
 
 export type CalendarEvent = Pick<PlanEvent, 'type' | 'title' | 'date' | 'startTime' | 'phaseBoxes'>
 
@@ -20,7 +20,7 @@ export function calendarFingerprint(e: CalendarEvent, offsets: Record<MilestoneK
 }
 
 // "15:00" plus 30 minutes, as a local time with no offset. The calendar applies the time zone.
-function plusMinutes(date: string, time: string, minutes: number): string {
+export function plusMinutes(date: string, time: string, minutes: number): string {
   const [h, m] = time.split(':').map(Number)
   const total = h * 60 + m + minutes
   const day = addDays(date, Math.floor(total / 1440))

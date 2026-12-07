@@ -6,6 +6,7 @@ import { OAuth2Client } from 'google-auth-library'
 import { getFirestore, type DocumentReference } from 'firebase-admin/firestore'
 import { CALENDAR_KEYS, calendarEntries, calendarFingerprint, type CalendarEntry, type CalendarKey } from '../../shared/calendar.js'
 import type { MilestoneKey, PlanEvent } from '../../shared/types.js'
+import { meetingEntry, meetingFingerprint, type MeetingDoc } from '../../shared/meetings.js'
 
 export type CalendarApi = {
   insert(entry: CalendarEntry): Promise<string>
@@ -100,5 +101,30 @@ export async function syncCalendar(
     // The event was deleted while this ran. Its delete couldn't see these ids, so remove them here.
     if ((e as { code?: number }).code !== 5) throw e
     for (const id of Object.values(ids)) if (id) await api.remove(id)
+  }
+}
+
+// One calendar entry per team meeting, with the room as its location. The id is stored on
+// the meeting. The rules keep the app from writing it.
+export async function syncMeetingCalendar(
+  ref: DocumentReference,
+  before: MeetingDoc | undefined,
+  after: MeetingDoc | undefined,
+  api: CalendarApi,
+): Promise<void> {
+  if (!after) {
+    if (before?.calendarEventId) await api.remove(before.calendarEventId)
+    return
+  }
+  const id = after.calendarEventId
+  if (before && id && meetingFingerprint(before) === meetingFingerprint(after)) return
+  if (id && (await api.update(id, meetingEntry(after))) === 'ok') return
+  const newId = await api.insert(meetingEntry(after))
+  try {
+    await ref.update({ calendarEventId: newId })
+  } catch (e) {
+    // Deleted while this ran: take the entry back off the calendar.
+    if ((e as { code?: number }).code !== 5) throw e
+    await api.remove(newId)
   }
 }

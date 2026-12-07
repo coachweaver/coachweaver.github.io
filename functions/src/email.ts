@@ -1,5 +1,5 @@
-// The 7 a.m. emails. These jobs only write documents to `mail`. The Trigger Email extension
-// watches `mail` and sends each one through the club's school email account.
+// The 7 a.m. emails. These jobs only write documents to `mail`. The sendMail function
+// watches `mail` and sends each one from the club's school email account.
 // Each mail document has a fixed id (kind, date, person), and create() refuses to overwrite,
 // so a job that runs twice never sends the same email twice.
 import { FieldValue, Timestamp, type Firestore } from 'firebase-admin/firestore'
@@ -7,6 +7,7 @@ import { addDays } from '../../shared/milestones.js'
 import {
   debriefEmail,
   debriefNonSubmitters,
+  meetingEmail,
   digestEmail,
   eventStatus,
   ownerDigests,
@@ -18,6 +19,7 @@ import {
   type ReminderTask,
 } from '../../shared/reminders.js'
 import type { MilestoneKey, MilestoneStatus, Team } from '../../shared/types.js'
+import { agendaLines, clockTime, meetingInvitees } from '../../shared/meetings.js'
 
 const ALREADY_EXISTS = 6
 
@@ -75,12 +77,12 @@ async function loadPlanning(db: Firestore, fromDate: string) {
   return { events, tasks, milestones }
 }
 
-export type EmailRun = { owner: number; debrief: number; skipped: number }
+export type EmailRun = { owner: number; debrief: number; meeting: number; skipped: number }
 
 // Every morning: one email per person with tasks or milestones due in 2 days or overdue,
 // then the debrief reminder for any event whose debrief closes today.
 export async function runDailyEmails(db: Firestore, today: string, now = Date.now()): Promise<EmailRun> {
-  const run: EmailRun = { owner: 0, debrief: 0, skipped: 0 }
+  const run: EmailRun = { owner: 0, debrief: 0, meeting: 0, skipped: 0 }
   const people = await loadPeople(db)
   // Look back a week so overdue work on an event that just happened still shows.
   const { events, tasks, milestones } = await loadPlanning(db, addDays(today, -7))
@@ -97,6 +99,19 @@ export async function runDailyEmails(db: Firestore, today: string, now = Date.no
     const submitted = new Set(subs.docs.map((d) => d.id))
     for (const p of debriefNonSubmitters(people, submitted, now)) {
       if (await queue(db, `debrief-${event.id}-${p.uid}`, debriefEmail(p, event))) run.debrief++
+      else run.skipped++
+    }
+  }
+
+  // Team meetings today: a reminder to everyone in the crew. The date is in the id, so a
+  // meeting moved to another day gets a fresh reminder on its new day.
+  const meetings = await db.collection('meetings').where('date', '==', today).get()
+  for (const m of meetings.docs) {
+    const x = m.data()
+    const time = /^\d\d:\d\d$/.test(x.startTime ?? '') ? clockTime(x.startTime) : 'the usual time'
+    for (const p of meetingInvitees(people)) {
+      const email = meetingEmail(p, { title: String(x.title ?? 'Team meeting'), place: String(x.place ?? '') }, time, agendaLines(x.agenda))
+      if (await queue(db, `meeting-${m.id}-${today}-${p.uid}`, email)) run.meeting++
       else run.skipped++
     }
   }
