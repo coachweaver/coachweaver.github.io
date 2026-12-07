@@ -175,7 +175,7 @@ export function SegmentCard(p: Props) {
                     </button>
                     {p.onAskCoach && (
                       <button className="text-button" onClick={p.onAskCoach}>
-                        Ask the coach
+                        Ask the Chief
                       </button>
                     )}
                     {p.onDuplicate && (

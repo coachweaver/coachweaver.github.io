@@ -15,7 +15,7 @@ export function checkNewEvent(d: NewEventDraft): string[] {
   if (!d.title.trim()) problems.push('Give the event a title.')
   if (!/^\d{4}-\d{2}-\d{2}$/.test(d.date)) problems.push('Pick the event date.')
   const goals = d.goals.map((g) => g.trim()).filter(Boolean)
-  if (goals.length === 0) problems.push('Write at least one goal. The coach plans from your goals.')
+  if (goals.length === 0) problems.push('Write at least one goal. The Crew Chief plans from your goals.')
   if (goals.length > 3) problems.push('Keep it to 3 goals or fewer.')
   if (d.type === 'homeGame' && !d.sport) problems.push('Pick the sport.')
   return problems

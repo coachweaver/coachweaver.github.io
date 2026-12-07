@@ -72,8 +72,8 @@ export function checkEnergyRules(r: AppSettings['energyRules']): string[] {
 
 export function checkPrinciples(list: string[]): string[] {
   const problems: string[] = []
-  if (list.length === 0) problems.push('Keep at least one coaching principle.')
-  if (list.length > 12) problems.push('Keep it to 12 principles or fewer, so the coach can use them all.')
+  if (list.length === 0) problems.push('Keep at least one crew principle.')
+  if (list.length > 12) problems.push('Keep it to 12 principles or fewer, so the Chief can use them all.')
   list.forEach((p, i) => {
     if (!p.trim()) problems.push(`Principle ${i + 1} is empty. Write it or remove it.`)
     if (p.length > 200) problems.push(`Principle ${i + 1} is over 200 characters. Shorten it.`)
@@ -85,6 +85,6 @@ export function checkClub(schoolYearEnd: string, coachDailyCap: unknown): string
   const problems: string[] = []
   const valid = /^\d{4}-\d{2}-\d{2}$/.test(schoolYearEnd) && !Number.isNaN(Date.parse(`${schoolYearEnd}T12:00:00Z`))
   if (!valid) problems.push('Pick the last day of the school year.')
-  if (!between(coachDailyCap, 0, 500)) problems.push('The daily coach limit must be 0 to 500.')
+  if (!between(coachDailyCap, 0, 500)) problems.push('The daily Crew Chief limit must be 0 to 500.')
   return problems
 }

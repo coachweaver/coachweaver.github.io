@@ -59,7 +59,7 @@ export function CoachSheet({ open, onClose, eventId, event, segments, focus, not
       await askCall({ eventId, ...(focus ? { segmentId: focus.id } : {}), ...(question.trim() ? { question: question.trim() } : {}) })
       setQuestion('')
     } catch (e) {
-      setError(callError(e, 'The coach didn’t answer. Check your connection and try again in a minute.'))
+      setError(callError(e, 'The Chief didn’t answer. Check your connection and try again in a minute.'))
     } finally {
       setBusy(false)
     }
@@ -68,7 +68,7 @@ export function CoachSheet({ open, onClose, eventId, event, segments, focus, not
   return (
     <Sheet
       open={open}
-      title={focus ? `Coach: ${focus.title || `segment ${number(focus.id)}`}` : 'Coach'}
+      title={focus ? `Crew Chief: ${focus.title || `segment ${number(focus.id)}`}` : 'Crew Chief'}
       onClose={onClose}
       busy={busy}
       footer={
@@ -79,7 +79,7 @@ export function CoachSheet({ open, onClose, eventId, event, segments, focus, not
             </p>
           )}
           <button className="button" onClick={ask} disabled={busy} aria-busy={busy}>
-            {busy ? 'The coach is thinking…' : 'Ask the coach'}
+            {busy ? 'The Chief is thinking…' : 'Ask the Chief'}
           </button>
         </>
       }
@@ -94,13 +94,13 @@ export function CoachSheet({ open, onClose, eventId, event, segments, focus, not
             maxLength={QUESTION_MAX}
             value={question}
             onChange={(e) => setQuestion(e.target.value)}
-            placeholder={focus ? 'Leave blank and the coach looks at this segment' : 'Leave blank and the coach looks at the whole plan'}
+            placeholder={focus ? 'Leave blank and the Chief looks at this segment' : 'Leave blank and the Chief looks at the whole plan'}
           />
         </label>
-        <p className="hint">The coach answers with questions, not answers. It sees the plan with names swapped for labels like Officer A, and never sees honoree names.</p>
+        <p className="hint">The Chief answers with questions, not answers. It sees the plan with names swapped for labels like Officer A, and never sees honoree names.</p>
 
         {shown.length === 0 ? (
-          <p className="hint">Nothing from the coach yet{focus ? ' on this segment' : ''}.</p>
+          <p className="hint">Nothing from the Chief yet{focus ? ' on this segment' : ''}.</p>
         ) : (
           <ol className="coach-notes">
             {shown.map((n) => (

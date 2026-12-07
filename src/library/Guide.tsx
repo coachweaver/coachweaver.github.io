@@ -62,7 +62,7 @@ export function Guide() {
           </div>
           <div>
             <dt>Officers</dt>
-            <dd>Create and edit events, segments, tasks and partners. Mark segments Ready. Ask the coach.</dd>
+            <dd>Create and edit events, segments, tasks and partners. Mark segments Ready. Ask the Crew Chief.</dd>
           </div>
           <div>
             <dt>Members</dt>
@@ -129,8 +129,8 @@ export function Guide() {
 
       {s.coachingPrinciples.length > 0 && (
         <details className="guide-item">
-          <summary>Coaching principles</summary>
-          <p>The coach ties every question back to these.</p>
+          <summary>Crew principles</summary>
+          <p>The Crew Chief ties every question back to these.</p>
           <ol className="guide-steps">
             {s.coachingPrinciples.map((p, i) => (
               <li key={i}>{p}</li>

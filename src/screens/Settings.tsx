@@ -348,14 +348,14 @@ function EnergyWarnings({ s, canEdit }: { s: AppSettings; canEdit: boolean }) {
 function Principles({ s, canEdit }: { s: AppSettings; canEdit: boolean }) {
   return (
     <SettingsSection<string[]>
-      title="Coaching principles"
+      title="Crew principles"
       value={s.coachingPrinciples}
       canEdit={canEdit}
       check={checkPrinciples}
       onSave={(list) => save({ coachingPrinciples: list.map((p) => p.trim()) })}
       view={(list) => (
         <>
-          <p className="hint">The AI coach ties every question back to one of these.</p>
+          <p className="hint">The Crew Chief (AI) ties every question back to one of these.</p>
           <ol className="principles">
             {list.map((p, i) => (
               <li key={i}>{p}</li>
@@ -395,7 +395,7 @@ function Club({ s, canEdit }: { s: AppSettings; canEdit: boolean }) {
   type Draft = { schoolYearEnd: string; coachDailyCap: number }
   return (
     <SettingsSection<Draft>
-      title="School year and coach"
+      title="School year and Crew Chief"
       value={{ schoolYearEnd: s.schoolYearEnd, coachDailyCap: s.coachDailyCap }}
       canEdit={canEdit}
       check={(d) => checkClub(d.schoolYearEnd, d.coachDailyCap)}
@@ -407,7 +407,7 @@ function Club({ s, canEdit }: { s: AppSettings; canEdit: boolean }) {
             <span className="row-value">{formatDay(d.schoolYearEnd)}</span>
           </li>
           <li>
-            <span>Coach questions per day</span>
+            <span>Crew Chief questions per day</span>
             <span className="row-value">{d.coachDailyCap}</span>
           </li>
         </ul>
@@ -428,7 +428,7 @@ function Club({ s, canEdit }: { s: AppSettings; canEdit: boolean }) {
             <p className="hint">Officer roles end after this day. Changing it doesn’t move current officers. Make them officers again to carry them over.</p>
           </div>
           <NumberField
-            label="Coach questions per day"
+            label="Crew Chief questions per day"
             value={d.coachDailyCap}
             onChange={(n) => set({ ...d, coachDailyCap: n })}
           />

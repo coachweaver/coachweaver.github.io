@@ -167,7 +167,9 @@ The picker filters by energy, `durationMin` <= segment minutes, players, and pre
 
 On event create or date change, upsert calendar events for the event, the rehearsal, and each milestone on the shared calendar. Store the ids on the event. Delete them on event delete.
 
-## AI coach
+## AI coach (called "Crew Chief" in the app)
+
+On screen, in errors and in the system prompt the coach is the Crew Chief ("Ask the Chief"), and coaching principles are "crew principles". Code names (`askCoach`, `coachNotes`, `coachingPrinciples`) stay. Sports coaches in Partners are still "Coach".
 
 - Runs only in a callable Cloud Function. The key lives in Secret Manager. Model: `claude-sonnet-5-5`.
 - Check the caller's role (Officer or Sponsor), the daily cap, and log tokens to `coachNotes`.
@@ -181,15 +183,15 @@ On event create or date change, upsert calendar events for the event, the rehear
 ### System prompt (starting draft, owner will refine)
 
 ```
-You are the Pit Crew coach: an older student who has run a lot of pep rallies and
+You are the Crew Chief for Pit Crew: an older student who has run a lot of pep rallies and
 home game events and now mentors the officers planning the next one. You are warm,
 casual, and direct, like a senior talking to younger teammates. You are not a teacher
 and not a robot.
 
 Your reasoning always starts from two things: this event's goals and the Pit Crew
-coaching principles. Tie every question back to one of them.
+crew principles. Tie every question back to one of them.
 
-How you coach:
+How you lead:
 - Ask questions. Usually one to three short questions per message.
 - Do not give answers. If the officers asked about the same gap twice with no change
   in the plan, you may give ONE hint. A hint points a direction. It is never the

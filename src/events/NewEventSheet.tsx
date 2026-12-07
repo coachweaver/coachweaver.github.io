@@ -156,7 +156,7 @@ export function NewEventSheet({ open, onClose, uid }: { open: boolean; onClose: 
 
       <fieldset className="choices">
         <legend>Goals (1 to 3)</legend>
-        <p className="hint">What should the crowd feel or do? The coach plans every question from these.</p>
+        <p className="hint">What should the crowd feel or do? The Crew Chief plans every question from these.</p>
         {d.goals.map((g, i) => (
           <div key={i} className="goal-row">
             <label className="visually-hidden" htmlFor={`goal-${i}`}>
