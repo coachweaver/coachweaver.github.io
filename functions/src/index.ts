@@ -164,7 +164,7 @@ export const askCoach = onCall({ secrets: [anthropicKey], timeoutSeconds: 120 },
 // pit-crew-calendar service account. On the emulators it only logs, so tests never touch
 // the real calendar.
 export const calendarSync = onDocumentWritten(
-  { document: 'events/{eventId}', serviceAccount: 'pit-crew-calendar@', secrets: [calendarId] },
+  { document: 'events/{eventId}', serviceAccount: 'pit-crew-calendar@pit-crew-planner.iam.gserviceaccount.com', secrets: [calendarId] },
   async (e) => {
     const before = e.data?.before
     const after = e.data?.after
