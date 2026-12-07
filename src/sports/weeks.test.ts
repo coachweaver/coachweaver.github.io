@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { SportsGame } from '../../shared/sports'
-import { filterSports, groupByWeek, matchup, weekLabel, weekStart } from './weeks'
+import { filterSports, groupByDay, groupByWeek, matchup, weekLabel, weekStart } from './weeks'
 
 const g = (date: string, sport = 'Boys Basketball', homeAway: SportsGame['homeAway'] = 'Home'): SportsGame => ({
   date, sport, kind: 'Game', opponent: 'BMC', homeAway, venue: 'GMC', time: '6:00 PM', season: 'Winter',
@@ -24,6 +24,10 @@ describe('sports weeks', () => {
     expect(filterSports(list, { sport: 'Girls Basketball', homeAway: '', showPast: true }, '2026-12-07')).toHaveLength(1)
     expect(filterSports(list, { sport: '', homeAway: 'Away', showPast: true }, '2026-12-07')).toHaveLength(1)
     expect(groupByWeek(upcoming).map((w) => [w.start, w.games.length])).toEqual([['2026-12-06', 2], ['2026-12-13', 1]])
+  })
+  it('groups a week into days', () => {
+    const days = groupByDay([g('2026-12-08'), g('2026-12-08', 'Girls Basketball'), g('2026-12-10')])
+    expect(days.map((d) => [d.date, d.games.length])).toEqual([['2026-12-08', 2], ['2026-12-10', 1]])
   })
   it('writes the matchup', () => {
     expect(matchup(g('2026-12-08'))).toBe('vs BMC')

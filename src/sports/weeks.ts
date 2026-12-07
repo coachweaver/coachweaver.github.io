@@ -40,3 +40,14 @@ export function matchup(g: SportsGame): string {
   if (!g.opponent) return g.kind
   return `${g.homeAway === 'Away' ? 'at' : 'vs'} ${g.opponent}`
 }
+
+// Games already in date order, split into one group per day.
+export function groupByDay(games: SportsGame[]): { date: string; games: SportsGame[] }[] {
+  const days: { date: string; games: SportsGame[] }[] = []
+  for (const g of games) {
+    const last = days[days.length - 1]
+    if (last && last.date === g.date) last.games.push(g)
+    else days.push({ date: g.date, games: [g] })
+  }
+  return days
+}

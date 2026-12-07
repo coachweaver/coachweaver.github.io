@@ -5,7 +5,7 @@ import { useLiveDoc } from '../lib/useFirestore'
 import { todayInSchool } from '../../shared/milestones'
 import type { SportsGame } from '../../shared/sports'
 import { SportIcon } from '../sports/SportIcon'
-import { filterSports, groupByWeek, matchup, weekLabel, type GameFilters } from '../sports/weeks'
+import { filterSports, groupByDay, groupByWeek, matchup, weekLabel, type GameFilters } from '../sports/weeks'
 
 type ScheduleDoc = { games?: SportsGame[]; generated?: string; lastError?: string | null }
 
@@ -15,7 +15,13 @@ const dayNum = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-
 // Every GMC game, match and meet, from the athletic director's sheet. Read only.
 export function Sports() {
   const live = useLiveDoc<ScheduleDoc>(doc(db, 'sports', 'schedule'), [])
-  const [f, setF] = useState<GameFilters>({ sport: '', homeAway: '', showPast: false })
+  const [f, setFilters] = useState<GameFilters>({ sport: '', homeAway: '', showPast: false })
+  // The list cross-fades when a filter changes, but never on the first load.
+  const [changed, setChanged] = useState(false)
+  const setF = (next: GameFilters) => {
+    setFilters(next)
+    setChanged(true)
+  }
   const today = todayInSchool()
 
   if (live.status === 'loading') return null
@@ -38,11 +44,6 @@ export function Sports() {
 
   return (
     <div className="stack sports">
-      <p className="hint">
-        From the athletic director’s schedule{data?.generated ? `, updated ${dayNum(data.generated)}` : ''}.
-        {data?.lastError ? ' The latest update didn’t come through, so this is the last good copy.' : ''}
-      </p>
-
       <div className="sports-filters">
         <div className="field">
           <label className="field-label" htmlFor="sport-filter">Sport</label>
@@ -70,54 +71,57 @@ export function Sports() {
         </label>
       </div>
 
-      {weeks.length === 0 ? (
-        <div className="empty compact">
-          <p className="empty-text">{filtered ? 'No games match these filters.' : 'No more games on the schedule this year.'}</p>
-          {filtered && (
-            <button className="button secondary" onClick={() => setF({ ...f, sport: '', homeAway: '' })}>
-              Show all games
-            </button>
-          )}
-        </div>
-      ) : (
-        weeks.map((w) => (
-          <section key={w.start} className="segments" aria-label={weekLabel(w.start, today)}>
-            <h2 className="phase-title">{weekLabel(w.start, today)}</h2>
-            <ul className="game-days">
-              {w.games.map((g, i) => {
-                const firstOfDay = i === 0 || w.games[i - 1].date !== g.date
-                return (
-                  <li key={`${g.date}-${g.sport}-${g.opponent}-${i}`} className={`sports-row${g.date === today ? ' today' : ''}${g.date < today ? ' past' : ''}`}>
-                    <span className="sports-date" aria-hidden={!firstOfDay}>
-                      {firstOfDay && (
-                        <>
-                          <span className="sports-dow">{g.date === today ? 'Today' : dayName(g.date)}</span>
-                          <span className="sports-day">{dayNum(g.date)}</span>
-                        </>
-                      )}
-                    </span>
-                    <span className="task-main">
-                      <span className="task-title sports-title">
-                        <SportIcon sport={g.sport} size="sm" />
-                        {g.sport}
-                        {g.kind !== 'Game' && <span className="sports-kind"> · {g.kind}</span>}
-                      </span>
-                      <span className="sports-match">
-                        {matchup(g)}
-                        <span className={`status ${g.homeAway === 'Home' ? 'status-good' : 'status-neutral'}`}>{g.homeAway}</span>
-                      </span>
-                      <span className="task-meta">
-                        <span className="visually-hidden">{dayName(g.date)} {dayNum(g.date)}, </span>
-                        {[g.time || 'Time not set', g.venue].filter(Boolean).join(' · ')}
-                      </span>
-                    </span>
+      <div key={`${f.sport}|${f.homeAway}|${f.showPast}`} className={`sports-results${changed ? ' refreshed' : ''}`}>
+        {weeks.length === 0 ? (
+          <div className="empty compact">
+            <p className="empty-text">{filtered ? 'No games match these filters.' : 'No more games on the schedule this year.'}</p>
+            {filtered && (
+              <button className="button secondary" onClick={() => setF({ ...f, sport: '', homeAway: '' })}>
+                Show all games
+              </button>
+            )}
+          </div>
+        ) : (
+          weeks.map((w) => (
+            <section key={w.start} className="sports-week" aria-labelledby={`week-${w.start}`}>
+              <h2 id={`week-${w.start}`} className="phase-title">{weekLabel(w.start, today)}</h2>
+              <ol className="day-list">
+                {groupByDay(w.games).map((d) => (
+                  <li key={d.date} className={`day-card${d.date === today ? ' today' : ''}${d.date < today ? ' past' : ''}`}>
+                    <p className="day-date">
+                      <span className="day-dow">{d.date === today ? 'Today' : dayName(d.date)}</span>
+                      <span className="day-num">{dayNum(d.date)}</span>
+                    </p>
+                    <ul className="day-games">
+                      {d.games.map((g, i) => (
+                        <li key={`${g.sport}-${g.opponent}-${i}`} className="day-game">
+                          <SportIcon sport={g.sport} size="sm" />
+                          <span className="day-game-text">
+                            <span className="day-game-sport">
+                              {g.sport}
+                              {g.kind !== 'Game' && <span className="sports-kind"> · {g.kind}</span>}
+                            </span>
+                            <span className="sports-match">
+                              {matchup(g)}
+                              <span className={`status ${g.homeAway === 'Home' ? 'status-good' : 'status-neutral'}`}>{g.homeAway}</span>
+                            </span>
+                            <span className="day-game-meta">{[g.time || 'Time not set', g.venue].filter(Boolean).join(' · ')}</span>
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
                   </li>
-                )
-              })}
-            </ul>
-          </section>
-        ))
-      )}
+                ))}
+              </ol>
+            </section>
+          ))
+        )}
+      </div>
+
+      <p className="hint sports-source">
+        From the athletic director’s schedule{data?.generated ? `, updated ${dayNum(data.generated)}` : ''}.
+        {data?.lastError ? ' The latest update didn’t come through, so this is the last good copy.' : ''}
+      </p>
     </div>
   )
 }

@@ -33,7 +33,7 @@ A read-only Sports tab for everyone signed in, outside the 6 phases. The athleti
 - **Library** (`src/screens/Library.tsx`, `src/library/`): Schedule (the Sports screen), Game Bank (search, filters, each game on its own page at `#/library/games/<id>`, browse only), and Guide (layout, roles, countdown, what Ready needs, the clock, energy and coaching principles, with numbers read from Settings).
 - **My stuff** (`src/screens/Mine.tsx`): Assignments, Roster (sponsors) and Settings.
 - **Viewers see only the sports schedule** (owner's call, Dec 7). No bar, and an Account button for light or dark and sign out. The rules now refuse Viewers events, segments, tasks, partners, rehearsals, milestones, debrief totals, people and games. Only `settings/app` and `sports/` stay open to everyone at school. This changes the roles table in CLAUDE.md. 187 rules tests pass.
-- **Sport marks** (`src/sports/SportIcon.tsx`, `sportKinds.ts`): one glyph per sport in the slanted brand tile. Boys teams are cyan, girls teams are sky with the logo's three lanes in the corner, and teams for everyone (cross country, swimming) are Columbia blue. Shown on the schedule and on home game cards.
+- **Sport marks** (`src/sports/SportIcon.tsx`, `sportKinds.ts`): one glyph per sport in the slanted brand tile. Boys teams are cyan, girls teams are navy, and teams for everyone (cross country, swimming) are Columbia blue. Shown on the schedule and on home game cards.
 - **Sign-in:** the stacked PIT CREW wordmark (`public/brand/pit-crew-*.svg`, also in `Brand Kit/v2/logo/`). PIT is navy in light mode and white in dark mode.
 - **Deploy together:** `firebase deploy --only firestore:rules`, then the Pages workflow. Rules alone would break the old site for Viewers. Only when the owner asks.
 
@@ -164,6 +164,7 @@ Done once for Phase 2 on Dec 6. For a fresh project, or to repeat it: only when 
 | Dec 5 | The school seal is the home screen icon (white square background) | The club belongs to the school |
 | Dec 6 | The sign-in screen uses the "scoreboard" look: Big Shoulders Display for the wordmark and numbers, the system font for everything else, the seal top left, and a rally clock | Chosen from a design review. The owner likes the clock and keeps it for now, though it isn't required on the sign-in page |
 | Dec 7 | The AI coach is called the Crew Chief everywhere people see it ("Ask the Chief", "Crew principles"), including its system prompt. Code names stay `askCoach`, `coachNotes`, `coachingPrinciples` | Owner's call. Renaming stored data would need a migration for no gain |
+| Dec 7 | The sports schedule shows one soft card per day (all of that day's games together) instead of rows split by lines. The update note moved to the bottom. Changing a filter cross-fades the list (180ms), with no motion on first load | Owner asked for a clearer page and a subtle grouping per day |
 | Dec 7 | The sign-in screen has no line of text: the seal, the PIT CREW wordmark and the sign-in button | Owner's call |
 | Dec 7 | The rally clock is removed from the sign-in screen, which is now the seal, the PIT CREW wordmark, one line and the sign-in button | Owner's call |
 | Dec 6 | Keep navy `#00205b` and cornflower `#6495ed` for now | A full club rebrand is being developed separately (see below) |
