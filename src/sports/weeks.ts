@@ -74,3 +74,39 @@ export function groupByDay(games: SportsGame[]): { date: string; games: SportsGa
   }
   return days
 }
+
+// One start on a card: "JV" at 5:00 PM, "Varsity" at 7:30 PM, or a time with no level.
+export type Start<T> = { level: 'JV' | 'Varsity' | ''; time: string; game: T }
+export type GameCard<T> = { key: string; game: T; starts: Start<T>[] }
+
+const LEVEL_ORDER = { JV: 0, Varsity: 1, '': 2 }
+
+// A game's starts. A "JV & Varsity" entry is two starts on one night.
+export function startsOf<T extends Pick<SportsGame, 'team' | 'time'>>(g: T): Start<T>[] {
+  if (both(g)) return [{ level: 'JV', time: JV_TIME, game: g }, { level: 'Varsity', time: VARSITY_TIME, game: g }]
+  const level = /^jv\b/i.test(g.team ?? '') ? 'JV' : /^varsity\b/i.test(g.team ?? '') ? 'Varsity' : ''
+  return [{ level, time: g.time, game: g }]
+}
+
+// Games in date order, with the JV and varsity games against the same team on the same night
+// folded into one card. The card's game is the varsity one when there is one.
+export function combineLevels<T extends SportsGame>(games: T[]): GameCard<T>[] {
+  const cards = new Map<string, GameCard<T>>()
+  for (const g of games) {
+    const key = `${g.date}|${g.sport}|${g.opponent}|${g.homeAway}`
+    const card = cards.get(key)
+    if (!card) cards.set(key, { key, game: g, starts: startsOf(g) })
+    else {
+      card.starts.push(...startsOf(g))
+      card.starts.sort((a, b) => LEVEL_ORDER[a.level] - LEVEL_ORDER[b.level])
+      if (/varsity/i.test(g.team ?? '') && !/varsity/i.test(card.game.team ?? '')) card.game = g
+    }
+  }
+  return [...cards.values()]
+}
+
+// "7:30 PM" as the big "7:30" and the small "PM".
+export function splitTime(time: string): { clock: string; half: string } {
+  const m = /^(\d{1,2}:\d{2})\s*([AP]M)$/i.exec(time.trim())
+  return m ? { clock: m[1], half: m[2].toUpperCase() } : { clock: time, half: '' }
+}

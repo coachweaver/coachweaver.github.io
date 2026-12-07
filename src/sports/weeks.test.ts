@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { SportsGame } from '../../shared/sports'
-import { filterSports, groupByDay, groupByWeek, matchup, startTimeOf, timeLine, weekLabel, weekStart } from './weeks'
+import { JV_TIME, VARSITY_TIME, combineLevels, filterSports, groupByDay, groupByWeek, matchup, splitTime, startTimeOf, timeLine, weekLabel, weekStart } from './weeks'
 
 const g = (date: string, sport = 'Boys Basketball', homeAway: SportsGame['homeAway'] = 'Home'): SportsGame => ({
   date, sport, kind: 'Game', opponent: 'BMC', homeAway, venue: 'GMC', time: '6:00 PM', season: 'Winter',
@@ -51,5 +51,29 @@ describe('timeLine and startTimeOf', () => {
   it('falls back to the time alone', () => {
     expect(timeLine({ time: '4:30 PM' })).toBe('4:30 PM')
     expect(timeLine({ time: '' })).toBe('Time not set')
+  })
+})
+
+describe('combineLevels', () => {
+  const base = { date: '2026-12-08', sport: 'Boys Basketball', kind: 'Game', opponent: 'Christ Church', homeAway: 'Home' as const, venue: 'GMC Gym', season: 'Winter' }
+  it('folds JV and varsity on the same night into one card, JV first', () => {
+    const cards = combineLevels([
+      { ...base, team: 'Varsity', time: '7:30 PM' },
+      { ...base, team: 'JV', time: '5:00 PM' },
+      { ...base, sport: 'Girls Basketball', team: 'Varsity', time: '6:00 PM' },
+    ])
+    expect(cards).toHaveLength(2)
+    expect(cards[0].starts.map((s) => `${s.level} ${s.time}`)).toEqual(['JV 5:00 PM', 'Varsity 7:30 PM'])
+    expect(cards[0].game.team).toBe('Varsity')
+  })
+  it('splits a JV and varsity entry into two starts', () => {
+    expect(combineLevels([{ ...base, team: 'JV & Varsity', time: '' }])[0].starts.map((s) => s.time)).toEqual([JV_TIME, VARSITY_TIME])
+  })
+  it('keeps different opponents apart', () => {
+    expect(combineLevels([{ ...base, time: '5:00 PM' }, { ...base, opponent: 'BMC', time: '7:00 PM' }])).toHaveLength(2)
+  })
+  it('splits a time into clock and half', () => {
+    expect(splitTime('7:30 PM')).toEqual({ clock: '7:30', half: 'PM' })
+    expect(splitTime('TBA')).toEqual({ clock: 'TBA', half: '' })
   })
 })

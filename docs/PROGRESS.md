@@ -334,3 +334,11 @@ Not part of any phase yet. Build only when the owner asks.
 - Each game is now a card with a coloured header, from the owner's reference card adapted to the brand: ember for home games, navy for away, the sport's mark as a large faint watermark on the logo's lean, a Home or Away pill and the sport in bold white Archivo. Two cards a row on a phone.
 - When a game has somewhere to go, the whole header is the link: "Plan →" opens the Pit Crew plan, "Maps ↗" opens directions to an away gym. The body holds the matchup, the day, the times (JV and Varsity on their own lines), the venue and Edit.
 - Filters fold into two 44px rows (about 96px, down from about 230): season chips ("✓ Winter now", "+ Spring Feb 16"), then the sport menu beside Both, Home and Away. The labels are hidden from sight but kept for screen readers.
+
+### Pit board cards (Dec 7, 2026, owner's answers)
+
+- JV and Varsity against the same team on the same night share one card (`combineLevels` in `src/sports/weeks.ts`), JV first. Editors get "Edit JV" and "Edit Varsity".
+- One row per day: the day's games sit side by side, and a single game fills the row. A new day starts a new row under a slanted day name.
+- Header colour by team: deep cyan #0073AA for boys (plain cyan is too light for white text), navy for girls, Columbia for teams of everyone. Home is an ember tag, Away an outlined one.
+- The start time is read first: gold italic numbers on a dark pit board plate, sized to the card. Then the opponent, then the gym.
+- The logo's three lanes run under each header. Directions is a filled button (navy in light, sky in dark). Home games with a plan get a gold "Pit Crew plan" button instead.

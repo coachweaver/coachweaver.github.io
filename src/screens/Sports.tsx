@@ -11,10 +11,11 @@ import type { PlanEvent } from '../../shared/types'
 import { todayInSchool } from '../../shared/milestones'
 import type { SportsGame } from '../../shared/sports'
 import { SportGlyph } from '../sports/SportIcon'
+import { sportTeam } from '../sports/sportKinds'
 import { mergeSchedule, STATUS_WORDS, type ShownGame, type SportsEdit } from '../sports/edits'
 import { GameEditSheet } from '../sports/GameEditSheet'
 import { auth } from '../firebase'
-import { filterSports, groupByWeek, matchup, timeLine, weekLabel, type GameFilters } from '../sports/weeks'
+import { combineLevels, filterSports, groupByDay, groupByWeek, matchup, splitTime, weekLabel, type GameCard, type GameFilters } from '../sports/weeks'
 import { seasonNote, seasonOf, seasonShort, upcomingSeasons } from '../sports/seasons'
 
 type ScheduleDoc = { games?: SportsGame[]; generated?: string; syncedAt?: Timestamp; lastError?: string | null }
@@ -23,7 +24,7 @@ type ScheduleDoc = { games?: SportsGame[]; generated?: string; syncedAt?: Timest
 const stamp = (t: Timestamp) =>
   t.toDate().toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' })
 
-const dayName = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-US', { weekday: 'short', timeZone: 'UTC' })
+const dayLong = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-US', { weekday: 'long', timeZone: 'UTC' })
 const dayNum = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })
 
 // Every GMC game, match and meet, from the athletic director's sheet, with the crew's hand
@@ -156,17 +157,26 @@ export function Sports() {
           weeks.map((w) => (
             <section key={w.start} className="sports-week" aria-labelledby={`week-${w.start}`}>
               <h2 id={`week-${w.start}`} className="phase-title">{weekLabel(w.start, today)}</h2>
-              <ol className="game-tiles">
-                {(w.games as ShownGame[]).map((g, i) => (
-                  <GameTile
-                    key={`${g.date}-${g.sport}-${g.opponent}-${i}`}
-                    g={g}
-                    today={today}
-                    place={g.homeAway === 'Home' ? null : placeFor(g.venue, saved)}
-                    plan={g.homeAway === 'Home' ? plannedEventFor(g, planned) : undefined}
-                    onMaps={setPlace}
-                    onEdit={canEdit ? () => setEditing(g) : undefined}
-                  />
+              <ol className="day-rows">
+                {groupByDay(w.games).map((d) => (
+                  <li key={d.date} className={`day-row${d.date === today ? ' today' : ''}`}>
+                    <p className="day-row-date">
+                      <span className="day-row-dow">{d.date === today ? 'Today' : dayLong(d.date)}</span>
+                      <span className="day-row-num">{dayNum(d.date)}</span>
+                    </p>
+                    <ul className="game-tiles">
+                      {combineLevels(d.games as ShownGame[]).map((c) => (
+                        <GameTile
+                          key={c.key}
+                          card={c}
+                          place={c.game.homeAway === 'Home' ? null : placeFor(c.game.venue, saved)}
+                          plan={c.game.homeAway === 'Home' ? c.starts.map((x) => plannedEventFor(x.game, planned)).find(Boolean) : undefined}
+                          onMaps={setPlace}
+                          onEdit={canEdit ? setEditing : undefined}
+                        />
+                      ))}
+                    </ul>
+                  </li>
                 ))}
               </ol>
             </section>
@@ -185,69 +195,88 @@ export function Sports() {
 }
 
 type TileProps = {
-  g: ShownGame
-  today: string
+  card: GameCard<ShownGame>
   place: Place | null
   plan?: { id: string }
   onMaps: (p: Place) => void
-  onEdit?: () => void
+  onEdit?: (g: ShownGame) => void
 }
 
-// One game as a card: a header in the game's colour (ember for home games at the Fire Pit,
-// navy for away), with the sport's mark as a faint watermark, then the matchup and the time.
-// When the game has somewhere to go (its Pit Crew plan, or directions to an away gym) the whole
-// header is the way there, and its corner says where.
-function GameTile({ g, today, place, plan, onMaps, onEdit }: TileProps) {
-  const where = g.homeAway.toLowerCase()
-  const label = `${g.homeAway}${g.kind !== 'Game' ? ` · ${g.kind}` : ''}`
-  const inner = (go?: string) => (
-    <>
-      <SportGlyph sport={g.sport} className="game-tile-mark" />
-      {go && (
-        <span className="game-tile-go" aria-hidden="true">
-          {go}
-        </span>
-      )}
-      <span className="game-tile-pill">{label}</span>
-      <span className="game-tile-title">{g.sport}</span>
-    </>
-  )
-  const what = `${g.sport} ${matchup(g)}, ${dayNum(g.date)}`
-  const header = plan ? (
-    <a className="game-tile-head" href={`#/events/${plan.id}`} aria-label={`${what}. Open the Pit Crew plan`}>
-      {inner('Plan →')}
-    </a>
-  ) : place ? (
-    <button type="button" className="game-tile-head" onClick={() => onMaps(place)} aria-label={`${what}. Open Maps`}>
-      {inner('Maps ↗')}
-    </button>
-  ) : (
-    <div className="game-tile-head">{inner()}</div>
-  )
+// One game night as a pit board: the header is the team's colour (deep cyan for boys, navy
+// for girls, Columbia for teams of everyone) with the start times as the biggest thing on it,
+// JV over varsity. The logo's three lanes run under it. Then the opponent, the gym, and the
+// way there: a filled Directions button for away games, the Pit Crew plan for home games.
+function GameTile({ card, place, plan, onMaps, onEdit }: TileProps) {
+  const g = card.game
+  const team = sportTeam(g.sport)
   const venue = g.venue && !/not listed/i.test(g.venue) ? g.venue : ''
+  const what = `${g.sport} ${matchup(g)}, ${dayNum(g.date)}`
+  // One Edit per game on the card: a JV and varsity entry is one game with two starts.
+  const games = card.starts.filter((x, i, all) => all.findIndex((y) => y.game === x.game) === i)
+  const off = card.starts.every((x) => x.game.status === 'canceled')
   return (
-    <li className={`game-tile ${where}${g.status !== 'scheduled' ? ` status-${g.status}` : ''}${g.date === today ? ' today' : ''}`}>
-      {header}
+    <li className={`game-tile ${team}${off ? ' status-canceled' : ''}${card.starts.every((x) => x.game.status === 'hidden') ? ' status-hidden' : ''}`}>
+      <div className="game-tile-head">
+        <SportGlyph sport={g.sport} className="game-tile-mark" />
+        <p className="game-tile-top">
+          <span className="game-tile-sport">
+            {g.sport}
+            {g.kind !== 'Game' ? ` · ${g.kind}` : ''}
+          </span>
+          <span className={`game-tile-where ${g.homeAway.toLowerCase()}`}>{g.homeAway}</span>
+        </p>
+        <dl className={`pit-times${card.starts.length > 1 ? ' two' : ''}`}>
+          {card.starts.map((x, i) => {
+            const t = splitTime(x.time)
+            return (
+              <div key={`${x.level}-${i}`} className={`pit-time${x.game.status !== 'scheduled' ? ` status-${x.game.status}` : ''}`}>
+                <dt>{x.level || 'Start'}</dt>
+                <dd>
+                  {x.time ? (
+                    <>
+                      <span className="pit-clock">{t.clock}</span>
+                      {t.half && <span className="pit-half">{t.half}</span>}
+                    </>
+                  ) : (
+                    <span className="pit-unset">Time not set</span>
+                  )}
+                  {x.game.status !== 'scheduled' && <span className={`game-status ${x.game.status}`}>{STATUS_WORDS[x.game.status]}</span>}
+                </dd>
+              </div>
+            )
+          })}
+        </dl>
+      </div>
+      <div className="game-tile-lanes" aria-hidden="true" />
       <div className="game-tile-body">
         <p className="game-tile-match">
           <span className="match-text">{matchup(g)}</span>
-          {g.status !== 'scheduled' && <span className={`game-status ${g.status}`}>{STATUS_WORDS[g.status]}</span>}
         </p>
-        <p className="game-tile-when">
-          <span className="game-tile-day">{g.date === today ? 'Today' : `${dayName(g.date)}, ${dayNum(g.date)}`}</span>
-          {timeLine(g)
-            .split(' · ')
-            .map((t) => (
-              <span key={t} className="game-tile-time">
-                {t}
-              </span>
-            ))}
-          {venue && <span className="game-tile-venue">{venue}</span>}
-        </p>
+        {venue && <p className="game-tile-venue">{venue}</p>}
+        {(place || plan) && (
+          <div className="game-tile-go">
+            {place ? (
+              <button type="button" className="go-button" onClick={() => onMaps(place)} aria-label={`Directions to ${venue || g.opponent}`}>
+                Directions <span aria-hidden="true">↗</span>
+              </button>
+            ) : (
+              plan && (
+                <a className="go-button plan" href={`#/events/${plan.id}`} aria-label={`Pit Crew plan for ${what}`}>
+                  Pit Crew plan <span aria-hidden="true">→</span>
+                </a>
+              )
+            )}
+          </div>
+        )}
         {onEdit && (
-          <button className="text-button small game-tile-edit" onClick={onEdit} aria-label={`Edit ${what}`}>
-            Edit{g.source !== 'synced' ? <span className="edited-note"> · {g.source === 'added' ? 'Added' : 'Edited'} by the crew</span> : null}
-          </button>
+          <div className="game-tile-edits">
+            {games.map((x) => (
+              <button key={x.game.baseKey} className="text-button small" onClick={() => onEdit(x.game)} aria-label={`Edit ${x.level ? `${x.level} ` : ''}${what}`}>
+                Edit{games.length > 1 && x.level ? ` ${x.level}` : ''}
+                {x.game.source !== 'synced' ? <span className="edited-note"> · {x.game.source === 'added' ? 'Added' : 'Edited'}</span> : null}
+              </button>
+            ))}
+          </div>
         )}
       </div>
     </li>
