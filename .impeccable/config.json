@@ -1,0 +1,14 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "helvetica",
+        "createdAt": "2026-12-07T23:06:38.463Z",
+        "reason": "Claude decided: HTML email for Gmail, which ignores web fonts, so the brand face Archivo can't load and a system stack is the reliable choice. The owner approved the rendered design on Dec 7."
+      }
+    ]
+  }
+}
