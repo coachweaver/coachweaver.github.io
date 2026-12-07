@@ -1,7 +1,7 @@
 // Who gets which email, and what it says. Pure functions, so they are easy to test.
 // The 7 a.m. jobs in functions/src/email.ts read Firestore and pass the data in here.
 // Dates are 'YYYY-MM-DD' strings in school time (see milestones.ts).
-import { daysBetween } from './milestones.js'
+import { addDays, daysBetween } from './milestones.js'
 import type { MilestoneKey, MilestoneStatus, Team } from './types.js'
 
 export const APP_URL = 'https://pitcrew.club'
@@ -120,30 +120,46 @@ export function shortDate(date: string): string {
   return `${DAYS[day].slice(0, 3)}, ${MONTHS[m - 1]} ${d}`
 }
 
-// "Overdue since Mon, Jan 11", "Due today", "Due tomorrow", "Due Fri, Jan 15"
+export const DUE_TIME = '8:00pm' // what "due" means in the emails: by 8:00pm that day
+
+// "Was due Sun, Jan 10", "Due today by 8:00pm", "Due tomorrow by 8:00pm", "Due Fri, Jan 15 by 8:00pm"
 export function dueWords(dueDate: string, today: string): string {
   const days = daysBetween(today, dueDate)
-  if (days < 0) return `Overdue since ${shortDate(dueDate)}`
-  if (days === 0) return 'Due today'
-  if (days === 1) return 'Due tomorrow'
-  return `Due ${shortDate(dueDate)}`
+  if (days < 0) return `Was due ${shortDate(dueDate)}`
+  if (days === 0) return `Due today by ${DUE_TIME}`
+  if (days === 1) return `Due tomorrow by ${DUE_TIME}`
+  return `Due ${shortDate(dueDate)} by ${DUE_TIME}`
+}
+
+// "Wednesday"
+export function weekday(date: string): string {
+  const [y, m, d] = date.split('-').map(Number)
+  return DAYS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]
 }
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 const firstName = (name: string) => name.trim().split(/\s+/)[0] || 'there'
+const things = (n: number) => `${n} ${n === 1 ? 'thing' : 'things'}`
 
-function render(to: string, subject: string, greeting: string, paragraphs: string[], lists: { heading: string; lines: string[] }[]): Email {
+// Every email is from the team, so each one ends the same way.
+function render(to: string, subject: string, greeting: string, paragraphs: string[], lists: { heading: string; lines: string[] }[], after: string[] = []): Email {
   const text = [
     greeting,
     '',
     ...paragraphs.flatMap((p) => [p, '']),
     ...lists.flatMap((l) => [l.heading, ...l.lines.map((x) => `- ${x}`), '']),
+    ...after.flatMap((p) => [p, '']),
+    'Thanks,',
+    'Pit Crew',
+    '',
     `Open the planner: ${APP_URL}`,
   ].join('\n')
   const html = [
     `<p>${esc(greeting)}</p>`,
     ...paragraphs.map((p) => `<p>${esc(p)}</p>`),
-    ...lists.map((l) => `<p><strong>${esc(l.heading)}</strong></p><ul>${l.lines.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`),
+    ...lists.map((l) => `<p><strong>${esc(l.heading)}</strong></p>${l.lines.length ? `<ul>${l.lines.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}`),
+    ...after.map((p) => `<p>${esc(p)}</p>`),
+    '<p>Thanks,<br>Pit Crew</p>',
     `<p><a href="${APP_URL}">Open the planner</a></p>`,
   ].join('\n')
   return { to, subject, text, html }
@@ -151,16 +167,19 @@ function render(to: string, subject: string, greeting: string, paragraphs: strin
 
 export function digestEmail(d: Digest, today: string): Email {
   const overdue = d.items.filter((i) => i.overdue).length
-  const soon = d.items.length - overdue
-  const subject = `Pit Crew: ${[overdue && `${overdue} overdue`, soon && `${soon} due soon`].filter(Boolean).join(', ')}`
+  const subject = `Pit Crew: ${things(d.items.length)} we need from you${overdue ? ` (${overdue} late)` : ''}`
   const events = [...new Set(d.items.map((i) => i.eventTitle))]
   const lists = events.map((title) => ({
     heading: title,
     lines: d.items
       .filter((i) => i.eventTitle === title)
-      .map((i) => `${i.kind === 'milestone' ? `Milestone: ${i.title}` : i.title}. ${dueWords(i.dueDate, today)}`),
+      .map((i) => `${i.kind === 'milestone' ? `${i.title} milestone` : i.title}. ${dueWords(i.dueDate, today)}`),
   }))
-  return render(d.person.email, subject, `Hi ${firstName(d.person.displayName)},`, ['Here is what needs you in the next 2 days.'], lists)
+  const intro = [`Here's what we need from you in the next 2 days, by ${weekday(addDays(today, DUE_SOON_DAYS))} at ${DUE_TIME}.`]
+  if (overdue) intro.push(overdue === 1 ? "One of these is already late, so start there if you can." : `${overdue} of these are already late, so start there if you can.`)
+  return render(d.person.email, subject, `Hi ${firstName(d.person.displayName)},`, intro, lists, [
+    "If something is stuck or you need a hand, tell an officer or a sponsor. We'd rather know early.",
+  ])
 }
 
 // ---------- The Monday sponsor email ----------
@@ -190,12 +209,15 @@ export function sponsorEmail(sponsor: Person, reports: EventStatusReport[]): Ema
     : behindCount > 0 ? `Pit Crew: ${behindCount} of ${n} events behind`
     : `Pit Crew: all ${n} events on track`
   const greeting = `Hi ${firstName(sponsor.displayName)},`
-  if (reports.length === 0) return render(sponsor.email, subject, greeting, ['There are no upcoming events on the planner this week.'], [])
+  if (n === 0) return render(sponsor.email, subject, greeting, ["There are no upcoming events on the planner right now, so nothing needs you this week."], [])
   const lists = reports.map((r) => ({
     heading: `${r.event.title}, ${shortDate(r.event.date)}: ${r.behind.length ? 'Behind' : 'On track'}`,
     lines: r.behind,
   }))
-  return render(sponsor.email, subject, greeting, ['Here is where each upcoming event stands this Monday.'], lists)
+  const after = behindCount
+    ? ['The officers get a reminder every morning about anything late. A quick check-in from you this week would help too.']
+    : ['Nothing is behind, so nothing needs you this week.']
+  return render(sponsor.email, subject, greeting, ["Here's where each upcoming event stands this week."], lists, after)
 }
 
 // ---------- The debrief reminder ----------
@@ -208,10 +230,10 @@ export function debriefNonSubmitters(people: Person[], submitted: Set<string>, n
 export function debriefEmail(p: Person, event: ReminderEvent): Email {
   return render(
     p.email,
-    `Pit Crew: debrief for ${event.title} closes today`,
+    `Pit Crew: how did ${event.title} go? (closes tonight)`,
     `Hi ${firstName(p.displayName)},`,
     [
-      `The debrief for ${event.title} closes at the end of today. It takes about 2 minutes, and your answers are anonymous.`,
+      `The debrief for ${event.title} closes tonight. It takes about 2 minutes, and it's anonymous. Your answers shape what we keep and what we change next time.`,
       'Open the event in the planner and answer from the card at the top of the Plan tab.',
     ],
     [],

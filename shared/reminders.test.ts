@@ -106,9 +106,10 @@ describe('ownerDigests', () => {
 describe('email text', () => {
   it('formats dates in plain words', () => {
     expect(shortDate('2027-01-15')).toBe('Fri, Jan 15')
-    expect(dueWords('2027-01-09', today)).toBe('Overdue since Sat, Jan 9')
-    expect(dueWords(today, today)).toBe('Due today')
-    expect(dueWords('2027-01-12', today)).toBe('Due tomorrow')
+    expect(dueWords('2027-01-09', today)).toBe('Was due Sat, Jan 9')
+    expect(dueWords(today, today)).toBe('Due today by 8:00pm')
+    expect(dueWords('2027-01-12', today)).toBe('Due tomorrow by 8:00pm')
+    expect(dueWords('2027-01-13', today)).toBe('Due Wed, Jan 13 by 8:00pm')
   })
 
   it('writes the digest with no em dashes or semicolons and escapes HTML', () => {
@@ -123,10 +124,13 @@ describe('email text', () => {
       today,
     )
     expect(e.to).toBe('m3@school.test')
-    expect(e.subject).toBe('Pit Crew: 1 overdue, 1 due soon')
-    expect(digestEmail({ person: person('m3'), items: [{ kind: 'task', eventTitle: 'R', title: 'X', dueDate: '2027-01-09', overdue: true }] }, today).subject).toBe('Pit Crew: 1 overdue')
+    expect(e.subject).toBe('Pit Crew: 2 things we need from you (1 late)')
+    expect(e.text).toContain("Here's what we need from you in the next 2 days, by Wednesday at 8:00pm.")
+    expect(e.text).toContain('One of these is already late')
+    expect(e.text).toContain('Thanks,\nPit Crew')
+    expect(digestEmail({ person: person('m3'), items: [{ kind: 'task', eventTitle: 'R', title: 'X', dueDate: '2027-01-09', overdue: true }] }, today).subject).toBe('Pit Crew: 1 thing we need from you (1 late)')
     expect(e.text).toContain('Hi Ana,')
-    expect(e.text).toContain('- Milestone: Rehearsal. Due tomorrow')
+    expect(e.text).toContain('- Rehearsal milestone. Due tomorrow by 8:00pm')
     expect(e.html).toContain('Winter &lt;rally&gt;')
     expect(e.html).toContain('Posters &amp; signs')
     for (const s of [e.subject, e.text]) expect(s).not.toMatch(/[—;]/)
@@ -170,7 +174,7 @@ describe('debrief reminder', () => {
 
   it('says the debrief closes today', () => {
     const e = debriefEmail(person('m1'), events[0])
-    expect(e.subject).toBe('Pit Crew: debrief for Winter rally closes today')
+    expect(e.subject).toBe('Pit Crew: how did Winter rally go? (closes tonight)')
     expect(e.text).not.toMatch(/[—;]/)
   })
 })

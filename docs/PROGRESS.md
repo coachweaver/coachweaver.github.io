@@ -180,6 +180,7 @@ Done once for Phase 2 on Dec 6. For a fresh project, or to repeat it: only when 
 | Dec 6 | No deploy freeze before events. The 48-hour rule is removed | The owner decided deploys happen whenever the owner asks |
 | Dec 6 | Milestone reminders go to every active officer, inside the daily email. Sponsors see milestones in the Monday email | Milestones have no owner in the data model. Owner approved |
 | Dec 6 | The calendar ID is stored in Secret Manager as `CALENDAR_ID` | The repo is public. Owner approved |
+| Dec 6 | Emails speak as the team ("Here's what we need from you in the next 2 days, by Thursday at 8:00pm"), warm but plain, and end "Thanks, Pit Crew". In emails, due means by 8:00pm that day | Owner's request. Tasks store only a date, so 8:00pm is a wording choice, not a stored time |
 | Dec 6 | Our own `sendMail` function sends email with OAuth, not the Trigger Email extension. This changes the spec's email row | Firebase Extensions shut down March 31, 2027, before the school year ends, and the school blocks 2-Step Verification and app passwords on the club account. Owner approved |
 | Dec 6 | `calendarSync` runs as the `pit-crew-calendar` service account. No key file | Google signs the function in as that account |
 | Dec 6 | The countdown check lives in `functions/scripts/` beside the voice test, not `scripts/` | It runs the built function code exactly as deployed |
