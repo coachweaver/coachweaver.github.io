@@ -146,6 +146,14 @@ describe('users (roster): writing', () => {
     await assertSucceeds(updateDoc(doc(as('sponsor'), 'users/member'), { team: null }))
   })
 
+  it('sponsor can set first and last name and the display name, but not the email', async () => {
+    await assertSucceeds(updateDoc(doc(as('sponsor'), 'users/member'), { firstName: 'Ada', lastName: 'Lee', displayName: 'Ada Lee' }))
+    await assertFails(updateDoc(doc(as('sponsor'), 'users/member'), { displayName: '  ' }))
+    await assertFails(updateDoc(doc(as('sponsor'), 'users/member'), { firstName: 'x'.repeat(41) }))
+    await assertFails(updateDoc(doc(as('sponsor'), 'users/member'), { email: 'someone@else.test' }))
+    await assertFails(updateDoc(doc(as('officer'), 'users/member'), { displayName: 'Changed' }))
+  })
+
   it('sponsor cannot set a team that does not exist', async () => {
     await assertFails(updateDoc(doc(as('sponsor'), 'users/member'), { team: 'Hype Squad' }))
   })

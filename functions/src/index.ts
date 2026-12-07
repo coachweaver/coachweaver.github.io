@@ -7,7 +7,7 @@ import { defineSecret } from 'firebase-functions/params'
 import * as v1 from 'firebase-functions/v1'
 import { onDocumentWritten } from 'firebase-functions/v2/firestore'
 import { onSchedule } from 'firebase-functions/v2/scheduler'
-import { isSchoolEmail, planRoleChange, type Role } from './roles.js'
+import { isSchoolEmail, officerUntilMs, planRoleChange, type Role } from './roles.js'
 import { syncSports } from './sports.js'
 import { submitDebrief as runDebrief } from './debrief.js'
 import { askCoach as runCoach, claudeCall, milestoneCheckIns, postEventCheckIns } from './coach.js'
@@ -92,18 +92,30 @@ export const onUserCreated = v1.auth.user().onCreate(async (user) => {
   const userRef = db.doc(`users/${user.uid}`)
   // An invite only counts for a brand new record. The claim goes on first, so when the app
   // sees roleUpdatedAt and refreshes the sign-in, the Member role is already there.
-  const invited = (await inviteRef.get()).exists && !(await userRef.get()).exists
-  if (invited) await getAuth().setCustomUserClaims(user.uid, { role: 'member' })
+  const inviteSnap = await inviteRef.get()
+  const invited = inviteSnap.exists && !(await userRef.get()).exists
+  const inv = invited ? inviteSnap.data()! : {}
+  // An invite can make someone an Officer (through the end of the school year) or a Member.
+  const officer = inv.role === 'officer' && !!settings.schoolYearEnd
+  const until = officer ? officerUntilMs(settings.schoolYearEnd!) : null
+  const role = invited ? (officer ? 'officer' : 'member') : 'viewer'
+  if (invited) await getAuth().setCustomUserClaims(user.uid, officer ? { role: 'officer', officerUntil: until } : { role: 'member' })
+  // A name the sponsor typed wins over the Google account's.
+  const first = String(inv.firstName ?? '').trim()
+  const last = String(inv.lastName ?? '').trim()
+  const sponsorName = [first, last].filter(Boolean).join(' ') || String(inv.name ?? '').trim()
   // create() never overwrites. If a record already exists (the first-sponsor script, or a
   // sponsor got there first), it wins and this does nothing.
   try {
     await userRef.create({
-      displayName: user.displayName ?? email.split('@')[0] ?? 'New student',
+      displayName: sponsorName || user.displayName || email.split('@')[0] || 'New student',
+      ...(first ? { firstName: first } : {}),
+      ...(last ? { lastName: last } : {}),
       email: user.email,
-      role: invited ? 'member' : 'viewer',
+      role,
       team: null,
       onRoster: invited,
-      officerUntil: null,
+      officerUntil: until === null ? null : Timestamp.fromMillis(until),
       active: true,
       createdAt: FieldValue.serverTimestamp(),
       // The app refreshes the sign-in when this changes, so the Member role applies at once.

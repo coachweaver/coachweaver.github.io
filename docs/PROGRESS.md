@@ -49,6 +49,7 @@ A read-only Sports tab for everyone signed in, outside the 6 phases. The athleti
 - **Already signed in:** the Roster skips emails that already have a record and says to change their role in the list. `scripts/inviteMembers.ts` (reads the list from standard input, never a file) makes signed-in Viewers into Members at once and never lowers an officer or sponsor.
 - **Privacy:** invites are sponsor-only in the rules (`tests/rules/invites.test.ts`). Emails live only in Firestore, never in the repo.
 - **Meeting reminders** also go to invited members who haven't signed in yet.
+- **Roster editing (Dec 7):** a sponsor sets each person's first and last name on their roster card (stored as `firstName`, `lastName` and `displayName`). The email shows read only, since it is their school Google sign-in. Invites can be edited before sign-in: first name, last name, email and whether they start as a Member or an Officer. An Officer invite sets `officerUntil` to `settings/app.schoolYearEnd`. The 18 invites loaded on Dec 7 only have a single `name`, which the app splits for display.
 - **Owner's list (Dec 7):** 18 club members loaded with the script.
 
 ## Team meetings and sign-in text (Dec 7, live)

@@ -9,6 +9,7 @@ import { formatDay, lastDayOf } from '../lib/dates'
 import { ROLE_LABELS, type Role } from '../lib/permissions'
 import { useSettings } from '../settings/useSettings'
 import { Invites } from '../roster/Invites'
+import { NameEditor } from '../roster/NameEditor'
 
 type Team = 'Production' | 'Game Masters' | 'Promo' | null
 const TEAMS: Team[] = [null, 'Production', 'Game Masters', 'Promo']
@@ -17,6 +18,8 @@ const ROLES: Role[] = ['member', 'officer', 'sponsor', 'viewer']
 type Person = {
   uid: string
   displayName: string
+  firstName?: string
+  lastName?: string
   email: string
   role: Role
   team: Team
@@ -165,7 +168,7 @@ export function Roster({ me }: { me: User }) {
 
         {isOpen && (
           <div className="person-edit" id={`person-${p.uid}`}>
-            <p className="person-email">{p.email}</p>
+            <NameEditor key={`${p.uid}-${p.displayName}`} uid={p.uid} firstName={p.firstName} lastName={p.lastName} displayName={p.displayName} email={p.email} />
 
             <fieldset className="choices" disabled={isMe}>
               <legend>Role</legend>

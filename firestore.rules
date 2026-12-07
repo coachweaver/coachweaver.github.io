@@ -79,13 +79,17 @@ service cloud.firestore {
       // written only by the setRole function, so the record always matches the claim.
       allow create, delete: if false;
 
-      // Sponsors manage team, roster membership and active status.
+      // Sponsors manage names, team, roster membership and active status. The email is the
+      // person's Google sign-in, so it can't change here.
       allow update: if isSponsor()
-        && onlyChanges(['team', 'onRoster', 'active'])
+        && onlyChanges(['team', 'onRoster', 'active', 'displayName', 'firstName', 'lastName'])
         && (request.resource.data.team == null
             || request.resource.data.team in ['Production', 'Game Masters', 'Promo'])
         && request.resource.data.onRoster is bool
-        && request.resource.data.active is bool;
+        && request.resource.data.active is bool
+        && filled(request.resource.data, 'displayName') && request.resource.data.displayName.size() <= 80
+        && request.resource.data.get('firstName', '') is string && request.resource.data.get('firstName', '').size() <= 40
+        && request.resource.data.get('lastName', '') is string && request.resource.data.get('lastName', '').size() <= 40;
     }
 
     // ---------- Display names (option a): names only, no emails ----------
@@ -399,15 +403,17 @@ service cloud.firestore {
 
     // ---------- Invites ----------
     // A sponsor's list of club members who haven't signed in yet, keyed by lowercase email.
-    // onUserCreated turns an invite into the Member role on first sign-in, then deletes it.
+    // onUserCreated turns an invite into its role (Member or Officer) on first sign-in, then deletes it.
     match /invites/{email} {
       allow read, delete: if isSponsor();
       allow create, update: if isSponsor()
         && email == email.lower()
-        && request.resource.data.keys().hasOnly(['email', 'name', 'role', 'invitedBy', 'invitedAt'])
+        && request.resource.data.keys().hasOnly(['email', 'name', 'firstName', 'lastName', 'role', 'invitedBy', 'invitedAt'])
         && request.resource.data.email == email
-        && request.resource.data.role == 'member'
+        && request.resource.data.role in ['member', 'officer']
         && request.resource.data.get('name', '') is string && request.resource.data.get('name', '').size() <= 80
+        && request.resource.data.get('firstName', '') is string && request.resource.data.get('firstName', '').size() <= 40
+        && request.resource.data.get('lastName', '') is string && request.resource.data.get('lastName', '').size() <= 40
         && request.resource.data.invitedBy == request.auth.uid;
     }
 

@@ -1293,3 +1293,8 @@ a.step-button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2
 .edit-actions > .button:nth-child(3):last-child { grid-column: 1 / -1; }
 /* A card scrolled to sits below the pinned clock and tabs. */
 .seg-card { scroll-margin-top: 168px; }
+.invite-list li { display: block; }
+.invite-row { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding: 6px 0; border: 0; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.invite-row:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.invite-edit { color: var(--link, var(--accent)); font-weight: 600; }
+.name-editor { display: grid; gap: 12px; }

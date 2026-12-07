@@ -42,11 +42,13 @@ describe('invites', () => {
     }
     await assertSucceeds(deleteDoc(doc(as('sponsor'), `invites/old@${DOMAIN}`)))
   })
-  it('are written by sponsors only, as members, keyed by the lowercase email', async () => {
+  it('are written by sponsors only, as members or officers, keyed by the lowercase email', async () => {
     const e = `ada@${DOMAIN}`
     await assertSucceeds(setDoc(doc(as('sponsor'), `invites/${e}`), invite(e, 'sponsor')))
     await assertFails(setDoc(doc(as('officer'), `invites/${e}`), invite(e, 'officer')))
     await assertFails(setDoc(doc(as('sponsor'), `invites/b@${DOMAIN}`), invite(`b@${DOMAIN}`, 'sponsor', { role: 'sponsor' })))
+    await assertSucceeds(setDoc(doc(as('sponsor'), `invites/o@${DOMAIN}`), invite(`o@${DOMAIN}`, 'sponsor', { role: 'officer', firstName: 'Ada', lastName: 'Lee' })))
+    await assertFails(setDoc(doc(as('sponsor'), `invites/l@${DOMAIN}`), invite(`l@${DOMAIN}`, 'sponsor', { firstName: 'x'.repeat(41) })))
     await assertFails(setDoc(doc(as('sponsor'), `invites/Cap@${DOMAIN}`), invite(`Cap@${DOMAIN}`, 'sponsor')))
     await assertFails(setDoc(doc(as('sponsor'), `invites/c@${DOMAIN}`), invite(`d@${DOMAIN}`, 'sponsor')))
     await assertFails(setDoc(doc(as('sponsor'), `invites/e@${DOMAIN}`), invite(`e@${DOMAIN}`, 'someone-else')))
