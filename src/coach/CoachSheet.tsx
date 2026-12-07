@@ -98,7 +98,7 @@ export function CoachSheet({ open, onClose, eventId, event, segments, focus, not
             placeholder={focus ? 'Leave blank and Kevin looks at this segment' : 'Leave blank and Kevin looks at the whole plan'}
           />
         </label>
-        <p className="hint">Kevin the Crew Chief is an artificial intelligence. He’s a nudger and encourager. He asks questions but won’t write the plan for us. He sees all of our plans, but doesn’t read our names.</p>
+        <p className="hint">Kevin the Crew Chief is an artificial intelligence. He’s a nudger and encourager. He asks questions but won’t write the plan for us. He sees all of our plans, but doesn’t read our names. #security</p>
 
         {shown.length === 0 ? (
           <p className="hint">Nothing from Kevin yet{focus ? ' on this segment' : ''}.</p>
