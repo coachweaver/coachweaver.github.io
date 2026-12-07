@@ -56,7 +56,6 @@ A read-only Sports tab for everyone signed in, outside the 6 phases. The athleti
 - **Code:** a Vite + React + TypeScript app that can be installed to a phone's home screen.
   - `src/auth/useAuth.ts`: Google popup sign-in. It signs out any account outside the school domain.
   - `src/auth/schoolDomain.ts` and its tests: the exact-domain check.
-  - `src/components/RallyClock.tsx`: the 30-minute clock (27 show minutes).
   - `src/components/GoogleMark.tsx`: Google's "G" for the sign-in button.
   - `src/index.css`: the styles and design tokens.
 
@@ -164,6 +163,7 @@ Done once for Phase 2 on Dec 6. For a fresh project, or to repeat it: only when 
 | Dec 5 | Popup sign-in, not redirect | Redirect sign-in breaks in iPhone Safari when the site isn't on Firebase Hosting |
 | Dec 5 | The school seal is the home screen icon (white square background) | The club belongs to the school |
 | Dec 6 | The sign-in screen uses the "scoreboard" look: Big Shoulders Display for the wordmark and numbers, the system font for everything else, the seal top left, and a rally clock | Chosen from a design review. The owner likes the clock and keeps it for now, though it isn't required on the sign-in page |
+| Dec 7 | The rally clock is removed from the sign-in screen, which is now the seal, the PIT CREW wordmark, one line and the sign-in button | Owner's call |
 | Dec 6 | Keep navy `#00205b` and cornflower `#6495ed` for now | A full club rebrand is being developed separately (see below) |
 | Dec 6 | Up to 5 features per session (CLAUDE.md said 1) | The owner's call for Phase 2 |
 | Dec 6 | The first Sponsor is set by a one-time script run on the owner's Mac with their own gcloud sign-in. No key file | Only a Sponsor can hand out roles, so the first one has to come from outside the app |

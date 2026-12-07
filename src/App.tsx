@@ -1,6 +1,5 @@
 import { useAuth } from './auth/useAuth'
 import { GoogleMark } from './components/GoogleMark'
-import { RallyClock } from './components/RallyClock'
 import { useRole } from './auth/useRole'
 import { AppShell } from './shell/AppShell'
 import { ModeProvider } from './shell/ModeContext'
@@ -21,7 +20,6 @@ export default function App() {
   if (state.status === 'signedIn') return <SignedIn user={state.user} onSignOut={signOut} />
   const signingIn = state.status === 'signingIn'
   // While Firebase checks for a saved sign-in (usually a blink), only the seal and wordmark show.
-  const ready = state.status !== 'loading'
 
   return (
     <main className="page">
@@ -58,7 +56,6 @@ export default function App() {
         )}
       </div>
 
-      {ready && <RallyClock />}
     </main>
   )
 }

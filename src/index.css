@@ -61,9 +61,6 @@
   --neutral-bg: #e3ebf5; --neutral-fg: #2a4373;
   --warn-text: #8a5a00;
   --bad-text: #b3261e;
-  --tick-locked: #fdb03b;
-  --tick-open: rgb(0 140 205 / 0.16);
-  --tick-open-edge: #008ccd;
   --logo-light: block; --logo-dark: none;
   color-scheme: light;
   --nav-h: 88px;           /* the bottom bar plus the raised Library button */
@@ -106,9 +103,6 @@
   --neutral-bg: rgb(255 255 255 / 0.12); --neutral-fg: #ffffff;
   --warn-text: #fdb03b;
   --bad-text: #ff9c9c;
-  --tick-locked: #fdb03b;
-  --tick-open: rgb(108 172 228 / 0.22);
-  --tick-open-edge: #6cace4;
   --logo-light: none; --logo-dark: block;
   color-scheme: dark;
 }
@@ -144,9 +138,6 @@
   --neutral-bg: rgb(255 255 255 / 0.12); --neutral-fg: #ffffff;
   --warn-text: #fdb03b;
   --bad-text: #ff9c9c;
-  --tick-locked: #fdb03b;
-  --tick-open: rgb(108 172 228 / 0.22);
-  --tick-open-edge: #6cace4;
   --logo-light: none; --logo-dark: block;
   color-scheme: dark;
   }
@@ -204,48 +195,6 @@ body {
   font-weight: 600;
 }
 
-/* The moment: every pep rally's 30 minutes, drawn one tick per minute. */
-.clock { display: grid; gap: 12px; }
-
-.clock-time {
-  margin: 0;
-  display: grid;
-  gap: 4px;
-}
-.clock-time .num {
-  font-family: var(--display); font-stretch: 125%; font-style: italic;
-  font-weight: 600;
-  font-size: 4.5rem;
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
-}
-.clock-time .of {
-  font-size: 1rem;
-  line-height: 24px;
-  color: var(--text-2);
-}
-
-.ticks {
-  display: grid;
-  grid-template-columns: repeat(30, 1fr);
-  gap: 3px;
-  height: 40px;
-}
-.tick { border-radius: 2px; }
-.tick.locked { background: var(--tick-locked); }
-.tick.open { background: var(--tick-open); box-shadow: inset 0 0 0 1px var(--tick-open-edge); }
-
-.tick-labels {
-  display: grid;
-  grid-template-columns: repeat(30, 1fr);
-  gap: 3px;
-  font-size: 0.8125rem;
-  line-height: 20px;
-  color: var(--text-3);
-}
-.tick-labels .start { grid-column: 1 / 11; }
-.tick-labels .end { grid-column: 21 / 31; text-align: right; }
-
 /* The button. Court lines are straight and painted, so corners stay small. */
 .actions { display: grid; }
 .button {
@@ -288,23 +237,12 @@ body {
 }
 .button:disabled { opacity: 0.6; cursor: progress; }
 
-/* Wide screens: words and the button on the left, the clock gets the room on the right. */
+/* Wide screens: the same single column, with more air above it. */
 @media (min-width: 900px) {
-  .page {
-    padding-top: 48px;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-    grid-template-areas: 'seal seal' 'lead clock';
-    column-gap: 64px;
-    row-gap: 32px;
-    align-items: start;
-  }
-  .seal { grid-area: seal; width: 52px; height: 52px; }
-  .lead { grid-area: lead; padding-top: 48px; }
+  .page { padding-top: 48px; max-width: 640px; }
+  .seal { width: 52px; height: 52px; }
+  .lead { padding-top: 48px; }
   .actions { max-width: 360px; }
-  .clock { grid-area: clock; padding-top: 48px; gap: 16px; }
-  .clock-time .num { font-size: 10rem; }
-  .ticks { height: 160px; gap: 4px; }
-  .tick-labels { gap: 4px; }
 }
 
 /* ---------- Signed-in app shell ---------- */
