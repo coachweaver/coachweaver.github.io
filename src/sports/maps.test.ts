@@ -10,8 +10,13 @@ describe('maps', () => {
     expect(placeFor('Landrum', { landrum: '18 Redland Rd, Landrum, SC' })).toEqual({ label: 'Landrum', query: '18 Redland Rd, Landrum, SC', exact: true })
   })
   it('falls back to a search when no address is saved', () => {
-    expect(placeFor('Woodruff', {})).toEqual({ label: 'Woodruff', query: 'Woodruff, SC', exact: false })
-    expect(placeFor('Woodruff', { Woodruff: '   ' })?.exact).toBe(false)
+    expect(placeFor('Newberry', {})).toEqual({ label: 'Newberry', query: 'Newberry, SC', exact: false })
+    expect(placeFor('Newberry', { Newberry: '   ' })?.exact).toBe(false)
+  })
+  it('knows the away gyms on the schedule, and a saved address replaces a built-in one', () => {
+    expect(placeFor('Woodruff', undefined)?.query).toBe('Woodruff High School, 710 Cross Anchor Rd, Woodruff, SC 29388')
+    expect(placeFor('SSC', {})?.query).toContain('2211 Woodruff Rd')
+    expect(placeFor('Landrum', { Landrum: 'Somewhere else' })?.query).toBe('Somewhere else')
   })
   it('has no place for a missing venue', () => {
     expect(placeFor('', {})).toBeNull()

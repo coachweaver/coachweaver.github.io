@@ -24,7 +24,7 @@ import {
   checkVenueAddresses,
   showMinutes,
 } from '../lib/settingsValidation'
-import { HOME_ADDRESSES } from '../sports/maps'
+import { KNOWN_ADDRESSES } from '../sports/maps'
 import { NumberField, TextField } from '../settings/fields'
 import { SettingsSection } from '../settings/SettingsSection'
 import { useSettings } from '../settings/useSettings'
@@ -358,21 +358,28 @@ function GymAddresses({ s, canEdit }: { s: AppSettings; canEdit: boolean }) {
       onSave={(list) => save({ venueAddresses: list.map((v) => ({ venue: v.venue.trim(), address: v.address.trim() })) })}
       view={(list) => (
         <>
-          <p className="hint">Open Maps on the sports schedule goes to these. A gym without an address opens a search for its name.</p>
-          <dl className="facts">
-            {Object.entries(HOME_ADDRESSES).map(([venue, address]) => (
-              <div key={venue}>
-                <dt>{venue} (built in)</dt>
-                <dd>{address}</dd>
-              </div>
-            ))}
-            {list.map((v) => (
-              <div key={v.venue}>
-                <dt>{v.venue}</dt>
-                <dd>{v.address}</dd>
-              </div>
-            ))}
-          </dl>
+          <p className="hint">Open Maps on away games goes to these. Addresses saved here replace the built-in ones. A gym with no address opens a search for its name.</p>
+          {list.length > 0 && (
+            <dl className="facts">
+              {list.map((v) => (
+                <div key={v.venue}>
+                  <dt>{v.venue}</dt>
+                  <dd>{v.address}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
+          <details className="more">
+            <summary>Built in ({Object.keys(KNOWN_ADDRESSES).length} gyms)</summary>
+            <dl className="facts">
+              {Object.entries(KNOWN_ADDRESSES).map(([venue, address]) => (
+                <div key={venue}>
+                  <dt>{venue}</dt>
+                  <dd>{address}</dd>
+                </div>
+              ))}
+            </dl>
+          </details>
         </>
       )}
       edit={(list, set) => (
