@@ -1,7 +1,8 @@
 // Keeps the shared "Pit Crew" Google Calendar in step with each event: the event, and one
-// all-day entry per milestone. Runs as the pit-crew-calendar service account, which has
-// "Make changes to events" on that calendar. No key file: Google signs the function in.
-import { GoogleAuth } from 'google-auth-library'
+// all-day entry per milestone. It signs in as the club account with OAuth, the same client
+// and refresh token sendMail uses (the token covers Gmail and Calendar). The school blocks
+// sharing the calendar with a service account, because its address is outside the school.
+import { OAuth2Client } from 'google-auth-library'
 import { getFirestore, type DocumentReference } from 'firebase-admin/firestore'
 import { CALENDAR_KEYS, calendarEntries, calendarFingerprint, type CalendarEntry, type CalendarKey } from '../../shared/calendar.js'
 import type { MilestoneKey, PlanEvent } from '../../shared/types.js'
@@ -13,29 +14,30 @@ export type CalendarApi = {
 }
 
 // The real Calendar API.
-export function googleCalendar(calendarId: string): CalendarApi {
-  const auth = new GoogleAuth({ scopes: ['https://www.googleapis.com/auth/calendar.events'] })
+export function googleCalendar(calendarId: string, creds: { clientId: string; clientSecret: string; refreshToken: string }): CalendarApi {
+  const client = new OAuth2Client(creds.clientId, creds.clientSecret)
+  client.setCredentials({ refresh_token: creds.refreshToken })
   const base = `https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(calendarId)}/events`
-  const call = async (method: string, url: string, data?: unknown) => {
-    const client = await auth.getClient()
-    return client.request({ method: method as 'GET', url, data, validateStatus: () => true })
-  }
+  const call = (method: string, url: string, data?: unknown) =>
+    client.request({ method: method as 'GET', url, data, validateStatus: () => true })
+  // Google's own reason, so the logs say why (for example "insufficient scopes").
+  const why = (res: { status: number; data: unknown }) => `${res.status} ${(res.data as { error?: { message?: string } })?.error?.message ?? ''}`.trim()
   return {
     async insert(entry) {
       const res = await call('POST', base, entry)
-      if (res.status >= 300) throw new Error(`Calendar insert failed (${res.status})`)
+      if (res.status >= 300) throw new Error(`Calendar insert failed (${why(res)})`)
       return (res.data as { id: string }).id
     },
     async update(id, entry) {
       // status: confirmed brings an entry back if someone deleted it by hand on the calendar.
       const res = await call('PUT', `${base}/${encodeURIComponent(id)}`, { ...entry, status: 'confirmed' })
       if (res.status === 404 || res.status === 410) return 'gone'
-      if (res.status >= 300) throw new Error(`Calendar update failed (${res.status})`)
+      if (res.status >= 300) throw new Error(`Calendar update failed (${why(res)})`)
       return 'ok'
     },
     async remove(id) {
       const res = await call('DELETE', `${base}/${encodeURIComponent(id)}`)
-      if (res.status >= 300 && res.status !== 404 && res.status !== 410) throw new Error(`Calendar delete failed (${res.status})`)
+      if (res.status >= 300 && res.status !== 404 && res.status !== 410) throw new Error(`Calendar delete failed (${why(res)})`)
     },
   }
 }

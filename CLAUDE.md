@@ -14,7 +14,7 @@ The owner is a teacher who builds with AI agents. Explain choices in plain langu
 - Hosting: GitHub Pages at pitcrew.club, from the repo `coachweaver/coachweaver.github.io` (decided Dec 5, 2026, replaces Firebase Hosting at plan.pitcrew.club). A GitHub Actions workflow builds and deploys, and it runs only when started by hand (`workflow_dispatch`). Pushing to `main` never deploys. The Firebase web config comes from repo variables at build time.
 - Firebase: Auth (Google, popup sign-in), Firestore, Cloud Functions (Node 22, TypeScript), Secret Manager. Project `pit-crew-planner` in the school's Google Cloud org
 - Email: our own `sendMail` Cloud Function sends each `mail` document from the club Gmail account, signed in with OAuth (secrets `GMAIL_CLIENT_ID`, `GMAIL_CLIENT_SECRET`, `GMAIL_REFRESH_TOKEN`). This replaced the Trigger Email extension on Dec 6, 2026, because Firebase Extensions shut down March 31, 2027 and the school blocks app passwords
-- Google Calendar API through a service account with edit access to a shared "Pit Crew" calendar
+- Google Calendar API signed in as the club account with OAuth (the same client and refresh token as email, with the Calendar scope), on the shared "Pit Crew" calendar. The school blocks sharing calendars with a service account
 - Anthropic API (Claude) called only from Cloud Functions
 - Testing: Vitest for logic, @firebase/rules-unit-testing against the emulator for security rules
 - Always develop against the Firebase Local Emulator Suite. Never test against production data.

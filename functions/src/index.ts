@@ -29,7 +29,8 @@ const anthropicKey = defineSecret('ANTHROPIC_API_KEY')
 // The shared calendar's id stays out of this public repo. Only calendarSync reads it.
 const calendarId = defineSecret('CALENDAR_ID')
 const onEmulator = process.env.FUNCTIONS_EMULATOR === 'true'
-// Gmail sign-in for the club account (OAuth). Only sendMail reads these.
+// Google sign-in for the club account (OAuth). The refresh token covers Gmail and Calendar.
+// sendMail and calendarSync read these.
 const gmailClientId = defineSecret('GMAIL_CLIENT_ID')
 const gmailClientSecret = defineSecret('GMAIL_CLIENT_SECRET')
 const gmailRefreshToken = defineSecret('GMAIL_REFRESH_TOKEN')
@@ -166,11 +167,10 @@ export const askCoach = onCall({ secrets: [anthropicKey], timeoutSeconds: 120 },
 
 // ---------- Integrations (Phase 6) ----------
 
-// Adds, moves or removes the event and its milestones on the shared calendar. Runs as the
-// pit-crew-calendar service account. On the emulators it only logs, so tests never touch
-// the real calendar.
+// Adds, moves or removes the event and its milestones on the shared calendar, signed in as
+// the club account. On the emulators it only logs, so tests never touch the real calendar.
 export const calendarSync = onDocumentWritten(
-  { document: 'events/{eventId}', serviceAccount: 'pit-crew-calendar@pit-crew-planner.iam.gserviceaccount.com', secrets: [calendarId] },
+  { document: 'events/{eventId}', secrets: [calendarId, gmailClientId, gmailClientSecret, gmailRefreshToken] },
   async (e) => {
     const before = e.data?.before
     const after = e.data?.after
@@ -178,7 +178,13 @@ export const calendarSync = onDocumentWritten(
       db.doc(`events/${e.params.eventId}`),
       before?.exists ? (before.data() as PlanEvent) : undefined,
       after?.exists ? (after.data() as PlanEvent) : undefined,
-      onEmulator ? loggingCalendar() : googleCalendar(calendarId.value()),
+      onEmulator
+        ? loggingCalendar()
+        : googleCalendar(calendarId.value(), {
+            clientId: gmailClientId.value(),
+            clientSecret: gmailClientSecret.value(),
+            refreshToken: gmailRefreshToken.value(),
+          }),
     )
   },
 )

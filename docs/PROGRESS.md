@@ -8,7 +8,7 @@ This repo is public, so private details (calendar IDs, emails, billing) are not 
 - Phases 1 to 5 are live at pitcrew.club (Phase 5, the AI coach, deployed Dec 6 after 4 voice test runs, the last with all hard rules holding).
 - Phase 6 (calendar sync and emails) was deployed Dec 6. Setup steps 1 to 4 and 6 are done.
 - Email works: `sendMail` was deployed Dec 6 and a live test email to the owner was marked sent.
-- Calendar works: editing the Jan 29 rally on Dec 6 put its 7 entries on the Pit Crew calendar. Phase 6 is done, so all 6 phases are live.
+- Calendar: the first live test failed (403). The school blocks sharing the calendar with the service account, so `calendarSync` now signs in as the club account. Needs a new refresh token with both scopes, then a deploy and a check that all 3 rallies (Jan 29, Feb 19, Feb 26) get their 7 entries.
 - **Club setup:** give members their roles in Roster after they first sign in. New accounts start as Viewers.
 - **Planned later, only when asked:** a Game Bank curation page and student game submissions (see the end of this file).
 - **Dev setup:** `npm run emulators`, then `node scripts/seedSettings.ts`, `node scripts/devUsers.ts` and `node scripts/importGames.ts` (with the spreadsheet in the folder), then `npm run dev`. In the emulator, Ask the coach uses the real key from Secret Manager and the real model on emulator data, so it costs a cent or two per ask.
@@ -34,7 +34,7 @@ A read-only Sports tab for everyone signed in, outside the 6 phases. The athleti
 | 3. Planning core | Done (Dec 6, 2026) | All 8 features tested on the emulators, then deployed. 159 games imported |
 | 4. Rehearsal and after | Built (Dec 6, 2026), not deployed | Rehearsal timer, printable run sheet with lock, debrief. Tested on the emulators |
 | 5. AI coach | Done (Dec 6, 2026) | Key in Secret Manager as `ANTHROPIC_API_KEY`. Voice test passed on the hard rules. The owner can keep tuning the voice in `functions/src/prompt.ts` |
-| 6. Integrations | Done (Dec 6, 2026) | Countdown check passes on the emulators. Email and calendar tested live |
+| 6. Integrations | Deployed (Dec 6, 2026) | Email tested live. Calendar moving to club-account sign-in after a 403 |
 
 ## What exists now
 
@@ -85,7 +85,7 @@ A read-only Sports tab for everyone signed in, outside the 6 phases. The athleti
 
 ## Phase 6, integrations (deployed Dec 6)
 
-- **Calendar sync** (`shared/calendar.ts`, `functions/src/calendar.ts`, `calendarSync`): when an event is created or its title, date, start time or phase boxes change, the shared "Pit Crew" calendar gets 7 entries. The event (timed if it has a start time: 30 minutes for a rally, the phase boxes or 2 hours for a home game) and one all-day entry per milestone. The Rehearsal milestone is the rehearsal entry. Entries are updated in place when the date moves and removed when the event is deleted. The ids are saved on the event in `calendarEventIds`, which the rules already keep the app from writing. On the emulators it only logs, so tests never touch the real calendar.
+- **Calendar sync** (`shared/calendar.ts`, `functions/src/calendar.ts`, `calendarSync`, signed in as the club account): when an event is created or its title, date, start time or phase boxes change, the shared "Pit Crew" calendar gets 7 entries. The event (timed if it has a start time: 30 minutes for a rally, the phase boxes or 2 hours for a home game) and one all-day entry per milestone. The Rehearsal milestone is the rehearsal entry. Entries are updated in place when the date moves and removed when the event is deleted. The ids are saved on the event in `calendarEventIds`, which the rules already keep the app from writing. On the emulators it only logs, so tests never touch the real calendar.
 - **Emails** (`shared/reminders.ts`, `functions/src/email.ts`): the jobs only write to `mail`. `sendMail` (`functions/src/sendMail.ts`) sends each one from the club account through Gmail and records `delivery` (sending, sent, or error with the reason) on the document. It sends only to one address at the school domain. Each mail document has a fixed id, and `sendMail` claims a document before sending, so nothing goes out twice. On the emulators it only logs.
   - `dailyEmails`, 7 a.m. every day: one email per person listing tasks due today, in the next 2 days, or overdue. Team tasks go to every member and officer on that team. Milestones go to every active officer. Then the debrief reminder.
   - Debrief reminder: on the "Debrief closes" day, members (and officers whose year has ended) who haven't answered get one email.
@@ -98,15 +98,10 @@ A read-only Sports tab for everyone signed in, outside the 6 phases. The athleti
 Only when the owner asks. Steps 1 to 5 are one-time setup.
 
 1. Turn on the Calendar API: `gcloud services enable calendar-json.googleapis.com --project pit-crew-planner`
-2. In Google Calendar, open the "Pit Crew" calendar's settings. Under "Share with specific people", add `pit-crew-calendar@pit-crew-planner.iam.gserviceaccount.com` with "Make changes to events".
+2. (Replaced) Sharing the calendar with the service account is blocked by the school. See step 5.
 3. Copy the Calendar ID from "Integrate calendar" on the same page, then `firebase functions:secrets:set CALENDAR_ID --project pit-crew-planner` and paste it.
-4. Let the service account read and write Firestore and receive event triggers:
-   ```
-   for r in roles/datastore.user roles/eventarc.eventReceiver roles/run.invoker; do
-     gcloud projects add-iam-policy-binding pit-crew-planner --member=serviceAccount:pit-crew-calendar@pit-crew-planner.iam.gserviceaccount.com --role=$r
-   done
-   ```
-5. Gmail sign-in for the club account (done Dec 6). In the Cloud console, Google Auth Platform: an Internal app and a Web application client named `Trigger Email` with the redirect URI `https://developers.google.com/oauthplayground`. In the OAuth Playground, with that client, the scope `https://mail.google.com/` authorized as the club account gives the refresh token. Then, in Terminal, run `firebase functions:secrets:set` for `GMAIL_CLIENT_ID`, `GMAIL_CLIENT_SECRET` and `GMAIL_REFRESH_TOKEN` (`--project pit-crew-planner`). If the token ever stops working (for example, the club account's password changes), get a new one in the Playground and set `GMAIL_REFRESH_TOKEN` again.
+4. (No longer needed) The service account roles granted Dec 6 can be removed later.
+5. Gmail sign-in for the club account (done Dec 6). In the Cloud console, Google Auth Platform: an Internal app and a Web application client named `Trigger Email` with the redirect URI `https://developers.google.com/oauthplayground`. In the OAuth Playground, with that client, the scope `https://mail.google.com/` authorized as the club account gives the refresh token. Authorize both scopes together: `https://mail.google.com/ https://www.googleapis.com/auth/calendar.events`, because calendarSync uses the same token. The club account needs "Make changes to events" on the calendar. Then, in Terminal, run `firebase functions:secrets:set` for `GMAIL_CLIENT_ID`, `GMAIL_CLIENT_SECRET` and `GMAIL_REFRESH_TOKEN` (`--project pit-crew-planner`). If the token ever stops working (for example, the club account's password changes), get a new one in the Playground and set `GMAIL_REFRESH_TOKEN` again.
 6. `git push`, then `firebase deploy --only functions` (adds `calendarSync`, `dailyEmails`, `mondayStatus` and `sendMail`). No rules or site changes. The deploy fails if the 3 Gmail secrets don't exist yet.
 7. Existing events go on the calendar the next time each one is edited.
 
@@ -182,7 +177,7 @@ Done once for Phase 2 on Dec 6. For a fresh project, or to repeat it: only when 
 | Dec 6 | The calendar ID is stored in Secret Manager as `CALENDAR_ID` | The repo is public. Owner approved |
 | Dec 6 | Emails speak as the team ("Here's what we need from you in the next 2 days, by Thursday at 8:00pm"), warm but plain, and end "Thanks, Pit Crew". In emails, due means by 8:00pm that day | Owner's request. Tasks store only a date, so 8:00pm is a wording choice, not a stored time |
 | Dec 6 | Our own `sendMail` function sends email with OAuth, not the Trigger Email extension. This changes the spec's email row | Firebase Extensions shut down March 31, 2027, before the school year ends, and the school blocks 2-Step Verification and app passwords on the club account. Owner approved |
-| Dec 6 | `calendarSync` runs as the `pit-crew-calendar` service account. No key file | Google signs the function in as that account |
+| Dec 6 | `calendarSync` signs in as the club account with OAuth, using the Gmail client and one refresh token with both the Gmail and Calendar scopes. The `pit-crew-calendar` service account is no longer used | The school blocks sharing calendars outside the school, and a service account's address is outside it. Owner's call |
 | Dec 6 | The countdown check lives in `functions/scripts/` beside the voice test, not `scripts/` | It runs the built function code exactly as deployed |
 
 ## Design notes
