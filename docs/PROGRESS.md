@@ -260,7 +260,7 @@ Done once for Phase 2 on Dec 6. For a fresh project, or to repeat it: only when 
 
 ## Demo pep rally (Dec 7)
 
-- `scripts/demoRally.ts` builds a finished "Demo pep rally" (Jan 15, 2027, six Ready segments filling 27 minutes, owned by the first sponsor) for showing the app at club meetings. Run it with `--live` for the real app and `--remove --live` to delete it.
+- `scripts/demoRally.ts` builds a finished "Demo pep rally" (Jan 15, 2027, six Ready segments filling 26 minutes, the live show length, owned by the first sponsor) for showing the app at club meetings. Run it with `--live` for the real app and `--remove --live` to delete it.
 - Events with `demo: true` stay off the shared calendar and out of every email, and show a Demo label. Only scripts can set or clear the flag (rules test in `foundation.test.ts`).
 
 ## Open questions for the owner

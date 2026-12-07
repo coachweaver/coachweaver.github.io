@@ -1,6 +1,6 @@
 // A finished demo pep rally for showing the app at a club meeting. It's marked demo, so it
 // stays off the shared calendar and out of every email. Every segment is owned by the first
-// sponsor and filled in, so the whole 27-minute show is Ready.
+// sponsor and filled in, so the whole show is Ready and fits 26 minutes, the real club setting.
 //
 // Emulators:     node scripts/demoRally.ts
 // Real project:  node scripts/demoRally.ts --live
@@ -52,7 +52,7 @@ const segments: Segment[] = [
     supplies: [{ item: 'Basketballs', qty: 2, bringerUid: me }, { item: 'Cones', qty: 4, bringerUid: me }], songNone: true, setupResetOwnerUid: me,
   },
   {
-    type: 'hype', order: 5, status: 'ready', title: 'Dance team', minutes: 4, energy: 4,
+    type: 'hype', order: 5, status: 'ready', title: 'Dance team', minutes: 3, energy: 4,
     crowdRole: 'watch', crowdAction: 'Clap along', transitionOut: 'Band starts the fight song',
     performers: 'Dance team', mediaNone: true, startCue: 'Emcee introduces the dance team',
   },
