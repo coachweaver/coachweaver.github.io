@@ -20,6 +20,14 @@ This repo is public, so private details (calendar IDs, emails, billing) are not 
 - **Planned later, only when asked:** a Game Bank curation page and student game submissions (see the end of this file).
 - **Dev setup:** `npm run emulators`, then `node scripts/seedSettings.ts`, `node scripts/devUsers.ts` and `node scripts/importGames.ts` (with the spreadsheet in the folder), then `npm run dev`. In the emulator, Ask the coach uses the real key from Secret Manager and the real model on emulator data, so it costs a cent or two per ask.
 
+## Sports filters by season (Dec 7)
+
+- **Seasons:** the Sports tab shows a toggle for each season still to come, with "Now, through Feb 11" or "Starts Feb 16" under its name. The season under way is on by default. Later seasons are off until someone taps them, and one always stays on. Past seasons (Fall) aren't offered. Between seasons, the next one counts as current. Logic in `src/sports/seasons.ts` (tested).
+- **Past games:** no longer available. The "Show past games" switch is gone (owner, Dec 7).
+- **Where:** Both, Home or Away, with Both by default. The sport list only lists sports in the seasons that are on.
+- **Empty list:** when the season's games run out it says so and offers "Show Spring".
+- Hand-added games with no season are placed by their date.
+
 ## Email the crew (Dec 7)
 
 - **What:** on a meeting, sponsors tap Email the crew. They type an optional note and see the exact email as a preview. Then Send me a test, or Send to N people with a confirm step. Sponsors only (owner, Dec 7).

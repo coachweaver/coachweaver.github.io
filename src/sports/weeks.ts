@@ -16,11 +16,16 @@ export function weekLabel(start: string, today: string): string {
   return `Week of ${d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })}`
 }
 
-export type GameFilters = { sport: string; homeAway: '' | 'Home' | 'Away'; showPast: boolean }
+// seasons: the seasons switched on. Past games are never shown.
+export type GameFilters = { sport: string; homeAway: '' | 'Home' | 'Away'; seasons: string[] }
 
-export function filterSports(games: SportsGame[], f: GameFilters, today: string): SportsGame[] {
+export function filterSports(games: SportsGame[], f: GameFilters, today: string, seasonOfGame: (g: SportsGame) => string = (g) => g.season): SportsGame[] {
   return games.filter(
-    (g) => (f.showPast || g.date >= today) && (!f.sport || g.sport === f.sport) && (!f.homeAway || g.homeAway === f.homeAway),
+    (g) =>
+      g.date >= today &&
+      f.seasons.includes(seasonOfGame(g)) &&
+      (!f.sport || g.sport === f.sport) &&
+      (!f.homeAway || g.homeAway === f.homeAway),
   )
 }
 
