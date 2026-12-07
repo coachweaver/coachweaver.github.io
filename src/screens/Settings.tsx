@@ -11,6 +11,7 @@ import {
   type LogisticsBlock,
   type MilestoneKey,
   type Phase,
+  type VenueAddress,
 } from '../lib/settingsDefaults'
 import {
   checkClub,
@@ -20,8 +21,10 @@ import {
   checkPhaseBoxes,
   checkPrinciples,
   checkReadiness,
+  checkVenueAddresses,
   showMinutes,
 } from '../lib/settingsValidation'
+import { HOME_ADDRESSES } from '../sports/maps'
 import { NumberField, TextField } from '../settings/fields'
 import { SettingsSection } from '../settings/SettingsSection'
 import { useSettings } from '../settings/useSettings'
@@ -345,6 +348,54 @@ function EnergyWarnings({ s, canEdit }: { s: AppSettings; canEdit: boolean }) {
   )
 }
 
+function GymAddresses({ s, canEdit }: { s: AppSettings; canEdit: boolean }) {
+  return (
+    <SettingsSection<VenueAddress[]>
+      title="Gym addresses"
+      value={s.venueAddresses ?? []}
+      canEdit={canEdit}
+      check={checkVenueAddresses}
+      onSave={(list) => save({ venueAddresses: list.map((v) => ({ venue: v.venue.trim(), address: v.address.trim() })) })}
+      view={(list) => (
+        <>
+          <p className="hint">Open Maps on the sports schedule goes to these. A gym without an address opens a search for its name.</p>
+          <dl className="facts">
+            {Object.entries(HOME_ADDRESSES).map(([venue, address]) => (
+              <div key={venue}>
+                <dt>{venue} (built in)</dt>
+                <dd>{address}</dd>
+              </div>
+            ))}
+            {list.map((v) => (
+              <div key={v.venue}>
+                <dt>{v.venue}</dt>
+                <dd>{v.address}</dd>
+              </div>
+            ))}
+          </dl>
+        </>
+      )}
+      edit={(list, set) => (
+        <>
+          <p className="hint">Use the gym name exactly as the schedule shows it, like Landrum or Woodruff.</p>
+          {list.map((v, i) => (
+            <div key={i} className="venue-edit">
+              <TextField label={`Gym ${i + 1} name`} value={v.venue} onChange={(t) => set(list.map((x, j) => (j === i ? { ...x, venue: t } : x)))} />
+              <TextField label={`Gym ${i + 1} address`} value={v.address} onChange={(t) => set(list.map((x, j) => (j === i ? { ...x, address: t } : x)))} />
+              <button className="text-button" onClick={() => set(list.filter((_, j) => j !== i))}>
+                Remove gym {i + 1}
+              </button>
+            </div>
+          ))}
+          <button className="text-button add" onClick={() => set([...list, { venue: '', address: '' }])}>
+            Add a gym
+          </button>
+        </>
+      )}
+    />
+  )
+}
+
 function Principles({ s, canEdit }: { s: AppSettings; canEdit: boolean }) {
   return (
     <SettingsSection<string[]>
@@ -471,6 +522,7 @@ export function Settings({ user, onSignOut }: { user: User; onSignOut: () => voi
           <ReadinessGate s={state.settings} canEdit={canEdit} />
           <EnergyWarnings s={state.settings} canEdit={canEdit} />
           <Principles s={state.settings} canEdit={canEdit} />
+          <GymAddresses s={state.settings} canEdit={canEdit} />
           <Club s={state.settings} canEdit={canEdit} />
         </>
       )}

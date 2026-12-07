@@ -9,8 +9,16 @@ import type { EventType } from '../../shared/types'
 import { addSegments, segmentsFromEvent, useTemplates } from '../templates/data'
 import { segmentsFromSnapshot } from '../templates/templateLogic'
 import { useEvents } from './data'
+import { doc } from 'firebase/firestore'
+import { useLiveDoc } from '../lib/useFirestore'
+import { todayInSchool } from '../../shared/milestones'
+import type { SportsGame } from '../../shared/sports'
+import { gameKey, gameLabel, gameTitle, settingsSport, to24h, upcomingGames } from '../sports/gameOptions'
+import { startTimeOf, timeLine } from '../sports/weeks'
 
-const blank: NewEventDraft = { type: 'pepRally', title: '', date: '', startTime: '', theme: '', goals: [''], sport: '' }
+const blank: NewEventDraft = { type: 'pepRally', title: '', date: '', startTime: '', theme: '', goals: [''], sport: '', gameKey: '' }
+// The picker's last option: a home game that isn't on the sports schedule.
+const OFF_SCHEDULE = 'off'
 
 export function NewEventSheet({ open, onClose, uid }: { open: boolean; onClose: () => void; uid: string }) {
   const settings = useSettings()
@@ -23,6 +31,11 @@ export function NewEventSheet({ open, onClose, uid }: { open: boolean; onClose: 
   const templates = useTemplates(open)
   const events = useEvents()
   const [startFrom, setStartFrom] = useState('blank')
+  // Home games are picked from the sports schedule, which fills in the date, time, sport and title.
+  const schedule = useLiveDoc<{ games?: SportsGame[] }>(open ? doc(db, 'sports', 'schedule') : null, [open])
+  const games = upcomingGames(schedule.status === 'ready' ? schedule.data?.games ?? [] : [], todayInSchool())
+  const [gamePick, setGamePick] = useState('')
+  const offSchedule = gamePick === OFF_SCHEDULE || (schedule.status !== 'loading' && games.length === 0)
   // The most recent earlier event of the same type that has segments to copy.
   const last = events.status === 'ready' ? [...events.data].reverse().find((e) => e.type === d.type && (e.summary?.segmentsTotal ?? 0) > 0) : undefined
   const myTemplates = templates.status === 'ready' ? templates.data.filter((t) => t.type === d.type) : []
@@ -30,6 +43,7 @@ export function NewEventSheet({ open, onClose, uid }: { open: boolean; onClose: 
   function close() {
     setD(blank)
     setStartFrom('blank')
+    setGamePick('')
     setTried(false)
     setError(undefined)
     onClose()
@@ -57,6 +71,25 @@ export function NewEventSheet({ open, onClose, uid }: { open: boolean; onClose: 
   }
 
   const set = (patch: Partial<NewEventDraft>) => setD({ ...d, ...patch })
+
+  function pickGame(value: string) {
+    setGamePick(value)
+    const g = games.find((x) => gameKey(x) === value)
+    if (!g) {
+      set({ gameKey: '', date: '', startTime: '', sport: '' })
+      return
+    }
+    // Keep a title someone typed. Replace one the picker wrote.
+    const autoTitle = !d.title.trim() || games.some((x) => gameTitle(x) === d.title)
+    set({
+      gameKey: value,
+      date: g.date,
+      startTime: to24h(startTimeOf(g)),
+      sport: settingsSport(g.sport, sports),
+      ...(autoTitle ? { title: gameTitle(g) } : {}),
+    })
+  }
+  const picked = games.find((x) => gameKey(x) === gamePick)
 
   return (
     <Sheet
@@ -89,7 +122,7 @@ export function NewEventSheet({ open, onClose, uid }: { open: boolean; onClose: 
         <div className="chips two">
           {(['pepRally', 'homeGame'] as EventType[]).map((t) => (
             <label key={t} className="chip">
-              <input type="radio" name="event-type" checked={d.type === t} onChange={() => { set({ type: t }); setStartFrom('blank') }} />
+              <input type="radio" name="event-type" checked={d.type === t} onChange={() => { setD({ ...d, type: t, gameKey: '', date: '', startTime: '', sport: '' }); setGamePick(''); setStartFrom('blank') }} />
               <span>{t === 'pepRally' ? 'Pep rally' : 'Home game'}</span>
             </label>
           ))}
@@ -112,14 +145,38 @@ export function NewEventSheet({ open, onClose, uid }: { open: boolean; onClose: 
         </div>
       )}
 
-      {d.type === 'homeGame' && (
+      {d.type === 'homeGame' && !offSchedule && (
+        <div className="field">
+          <label className="field-label" htmlFor="game-pick">Game</label>
+          <select id="game-pick" className="input" value={gamePick} onChange={(e) => pickGame(e.target.value)}>
+            <option value="">Pick a game from the schedule</option>
+            {games.map((g) => {
+              // One plan per game: a game that already has one can't be picked again.
+              const taken = events.status === 'ready' && events.data.some((e) => e.gameKey === gameKey(g))
+              return (
+                <option key={gameKey(g)} value={gameKey(g)} disabled={taken}>
+                  {gameLabel(g)}{taken ? ' (already planned)' : ''}
+                </option>
+              )
+            })}
+            <option value={OFF_SCHEDULE}>A game that isn’t on the schedule</option>
+          </select>
+          {picked && (
+            <p className="hint">
+              {[!picked.time && !picked.team ? 'No start time on the schedule yet' : /^\d/.test(timeLine(picked)) ? `Starts ${timeLine(picked)}` : timeLine(picked), picked.venue].filter(Boolean).join(' · ')}
+            </p>
+          )}
+        </div>
+      )}
+
+      {d.type === 'homeGame' && (offSchedule || (picked && !d.sport)) && (
         <fieldset className="choices">
-          <legend>Sport</legend>
+          <legend>{picked ? 'Closest game format' : 'Sport'}</legend>
           <div className="chips">
-            {sports.map((s) => (
-              <label key={s} className="chip">
-                <input type="radio" name="event-sport" checked={d.sport === s} onChange={() => set({ sport: s })} />
-                <span>{s}</span>
+            {sports.map((sp) => (
+              <label key={sp} className="chip">
+                <input type="radio" name="event-sport" checked={d.sport === sp} onChange={() => set({ sport: sp })} />
+                <span>{sp}</span>
               </label>
             ))}
           </div>
@@ -138,16 +195,23 @@ export function NewEventSheet({ open, onClose, uid }: { open: boolean; onClose: 
         />
       </label>
 
-      <div className="field-row">
-        <label className="field">
-          <span className="field-label">Date</span>
-          <input className="input" type="date" value={d.date} onChange={(e) => set({ date: e.target.value })} />
-        </label>
-        <label className="field">
-          <span className="field-label">Start time (optional)</span>
-          <input className="input" type="time" value={d.startTime} onChange={(e) => set({ startTime: e.target.value })} />
-        </label>
-      </div>
+      {(d.type === 'pepRally' || offSchedule) && (
+        <div className="field-row">
+          <label className="field">
+            <span className="field-label">Date</span>
+            <input className="input" type="date" value={d.date} onChange={(e) => set({ date: e.target.value })} />
+          </label>
+          <label className="field">
+            <span className="field-label">Start time (optional)</span>
+            <input className="input" type="time" value={d.startTime} onChange={(e) => set({ startTime: e.target.value })} />
+          </label>
+        </div>
+      )}
+      {d.type === 'homeGame' && gamePick === OFF_SCHEDULE && games.length > 0 && (
+        <button className="text-button" onClick={() => pickGame('')}>
+          Pick from the schedule instead
+        </button>
+      )}
 
       <label className="field">
         <span className="field-label">Theme (optional)</span>

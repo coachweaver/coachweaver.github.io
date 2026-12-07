@@ -71,6 +71,7 @@ export type PlanEvent = {
   theme?: string
   goals: string[]
   sport?: string
+  gameKey?: string // the sports schedule game this home game event was made from (date|sport|opponent|time)
   phaseBoxes?: Record<Phase, number>
   status: EventStatus
   signedOffBy?: string | null

@@ -97,7 +97,7 @@ export function CoachSheet({ open, onClose, eventId, event, segments, focus, not
             placeholder={focus ? 'Leave blank and the Chief looks at this segment' : 'Leave blank and the Chief looks at the whole plan'}
           />
         </label>
-        <p className="hint">The Chief answers with questions, not answers. It sees the plan with names swapped for labels like Officer A, and never sees honoree names.</p>
+        <p className="hint">The Crew Chief is AI powered. It answers with questions, not answers. It sees the plan with names swapped for labels like Officer A, and never sees honoree names.</p>
 
         {shown.length === 0 ? (
           <p className="hint">Nothing from the Chief yet{focus ? ' on this segment' : ''}.</p>

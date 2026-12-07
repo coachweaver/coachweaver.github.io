@@ -35,10 +35,28 @@ export function groupByWeek(games: SportsGame[]): { start: string; games: Sports
   return groups
 }
 
-// "vs Palmetto" at home or a neutral site, "at BMC" away.
+// "VS Palmetto" at home or a neutral site, "@ BMC" away.
 export function matchup(g: SportsGame): string {
   if (!g.opponent) return g.kind
-  return `${g.homeAway === 'Away' ? 'at' : 'vs'} ${g.opponent}`
+  return `${g.homeAway === 'Away' ? '@' : 'VS'} ${g.opponent}`
+}
+
+// When JV and varsity play the same night, JV starts at 5:00 PM and varsity at 7:30 PM.
+export const JV_TIME = '5:00 PM'
+export const VARSITY_TIME = '7:30 PM'
+const both = (g: Pick<SportsGame, 'team'>) => /jv/i.test(g.team ?? '') && /varsity/i.test(g.team ?? '')
+
+// "JV 5:00 PM · Varsity 7:30 PM", "Varsity 6:00 PM", or just the time.
+export function timeLine(g: Pick<SportsGame, 'team' | 'time'>): string {
+  if (both(g)) return `JV ${JV_TIME} · Varsity ${VARSITY_TIME}`
+  const level = /^jv\b/i.test(g.team ?? '') ? 'JV' : /^varsity\b/i.test(g.team ?? '') ? 'Varsity' : ''
+  if (!g.time) return level ? `${level} · Time not set` : 'Time not set'
+  return level ? `${level} ${g.time}` : g.time
+}
+
+// The start time a Pit Crew event takes from a game: varsity's on a JV and varsity night.
+export function startTimeOf(g: Pick<SportsGame, 'team' | 'time'>): string {
+  return both(g) ? VARSITY_TIME : g.time
 }
 
 // Games already in date order, split into one group per day.

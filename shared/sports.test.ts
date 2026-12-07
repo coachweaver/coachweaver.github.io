@@ -19,6 +19,7 @@ describe('sports schedule', () => {
   it('keeps only the needed fields and checks them', () => {
     const g = cleanGame({ date: '2026-12-08', sport: 'Boys Basketball', event: 'at BMC', site: 'Away', venue: 'BMC', time: '5:00 PM', note: 'x', emoji: '🏀' })
     expect(g).toEqual({ date: '2026-12-08', sport: 'Boys Basketball', kind: 'Game', opponent: 'BMC', homeAway: 'Away', venue: 'BMC', time: '5:00 PM', season: '' })
+    expect(cleanGame({ date: '2026-12-09', sport: 'Boys Basketball', event: 'vs GTC', site: 'Home', team: 'JV & Varsity' })).toMatchObject({ team: 'JV & Varsity' })
     expect(cleanGame({ date: '12/8', sport: 'X' })).toBeNull()
     expect(cleanGame({ date: '2026-12-08', sport: 'X', site: '?', time: 'TBD' })).toMatchObject({ homeAway: 'Neutral', time: '' })
   })

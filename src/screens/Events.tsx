@@ -23,7 +23,7 @@ function EventCard({ e, today }: { e: PlanEvent & { id: string }; today: string 
         <span className="event-main">
           <span className="event-title">{e.title}</span>
           <span className="event-meta event-kind">
-            {e.type === 'homeGame' && e.sport && <SportIcon sport={e.sport} size="sm" />}
+            {e.type === 'homeGame' && e.sport && <SportIcon sport={e.gameKey?.split('|')[1] || e.sport} size="sm" />}
             {e.type === 'pepRally' ? 'Pep rally' : `Home game${e.sport ? ` · ${e.sport}` : ''}`} · {daysAwayText(days)}
           </span>
           <span className="event-meta">

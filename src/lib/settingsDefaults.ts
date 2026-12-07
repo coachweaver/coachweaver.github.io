@@ -38,7 +38,11 @@ export type AppSettings = {
   infoCapMin: number
   energyRules: { openMin: number; closeMin: number; lowThreshold: number }
   requiredFields: Record<'universal' | 'game' | 'hype' | 'recognition' | 'info', string[]>
+  // Gym addresses for Open Maps on the sports schedule. GMC is built in (src/sports/maps.ts).
+  venueAddresses?: VenueAddress[]
 }
+
+export type VenueAddress = { venue: string; address: string }
 
 export const DEFAULT_SETTINGS: AppSettings = {
   schoolDomain: 'greermiddlecollege.org',

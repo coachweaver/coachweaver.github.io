@@ -88,3 +88,12 @@ export function checkClub(schoolYearEnd: string, coachDailyCap: unknown): string
   if (!between(coachDailyCap, 0, 500)) problems.push('The daily Crew Chief limit must be 0 to 500.')
   return problems
 }
+
+export function checkVenueAddresses(list: { venue: string; address: string }[]): string[] {
+  const problems: string[] = []
+  if (list.some((v) => !v.venue.trim() || !v.address.trim())) problems.push('Give every gym a name and an address, or remove it.')
+  const names = list.map((v) => v.venue.trim().toLowerCase()).filter(Boolean)
+  if (new Set(names).size !== names.length) problems.push('Each gym can be listed once.')
+  if (list.length > 80) problems.push('Keep it to 80 gyms or fewer.')
+  return problems
+}

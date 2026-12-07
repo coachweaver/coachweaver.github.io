@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { SportsGame } from '../../shared/sports'
-import { filterSports, groupByDay, groupByWeek, matchup, weekLabel, weekStart } from './weeks'
+import { filterSports, groupByDay, groupByWeek, matchup, startTimeOf, timeLine, weekLabel, weekStart } from './weeks'
 
 const g = (date: string, sport = 'Boys Basketball', homeAway: SportsGame['homeAway'] = 'Home'): SportsGame => ({
   date, sport, kind: 'Game', opponent: 'BMC', homeAway, venue: 'GMC', time: '6:00 PM', season: 'Winter',
@@ -30,7 +30,24 @@ describe('sports weeks', () => {
     expect(days.map((d) => [d.date, d.games.length])).toEqual([['2026-12-08', 2], ['2026-12-10', 1]])
   })
   it('writes the matchup', () => {
-    expect(matchup(g('2026-12-08'))).toBe('vs BMC')
-    expect(matchup(g('2026-12-08', 'x', 'Away'))).toBe('at BMC')
+    expect(matchup(g('2026-12-08'))).toBe('VS BMC')
+    expect(matchup(g('2026-12-08', 'x', 'Away'))).toBe('@ BMC')
+  })
+})
+
+describe('timeLine and startTimeOf', () => {
+  it('lists JV at 5:00 PM and varsity at 7:30 PM on a JV and varsity night', () => {
+    const g = { team: 'JV & Varsity', time: '5:00 PM' }
+    expect(timeLine(g)).toBe('JV 5:00 PM · Varsity 7:30 PM')
+    expect(startTimeOf(g)).toBe('7:30 PM')
+  })
+  it('names the level when there is one team', () => {
+    expect(timeLine({ team: 'JV', time: '6:00 PM' })).toBe('JV 6:00 PM')
+    expect(timeLine({ team: 'Varsity Boys', time: '' })).toBe('Varsity · Time not set')
+    expect(startTimeOf({ team: 'Varsity', time: '6:00 PM' })).toBe('6:00 PM')
+  })
+  it('falls back to the time alone', () => {
+    expect(timeLine({ time: '4:30 PM' })).toBe('4:30 PM')
+    expect(timeLine({ time: '' })).toBe('Time not set')
   })
 })

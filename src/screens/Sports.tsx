@@ -1,13 +1,23 @@
 import { useState } from 'react'
-import { doc } from 'firebase/firestore'
+import { collection, doc, query, type Timestamp } from 'firebase/firestore'
 import { db } from '../firebase'
-import { useLiveDoc } from '../lib/useFirestore'
+import { useLiveDoc, useLiveQuery } from '../lib/useFirestore'
+import { useMode } from '../shell/ModeContext'
+import { useSettings } from '../settings/useSettings'
+import { MapsSheet } from '../sports/MapsSheet'
+import { placeFor, type Place } from '../sports/maps'
+import { plannedEventFor } from '../sports/gameOptions'
+import type { PlanEvent } from '../../shared/types'
 import { todayInSchool } from '../../shared/milestones'
 import type { SportsGame } from '../../shared/sports'
 import { SportIcon } from '../sports/SportIcon'
-import { filterSports, groupByDay, groupByWeek, matchup, weekLabel, type GameFilters } from '../sports/weeks'
+import { filterSports, groupByDay, groupByWeek, matchup, timeLine, weekLabel, type GameFilters } from '../sports/weeks'
 
-type ScheduleDoc = { games?: SportsGame[]; generated?: string; lastError?: string | null }
+type ScheduleDoc = { games?: SportsGame[]; generated?: string; syncedAt?: Timestamp; lastError?: string | null }
+
+// "Mon, Dec 7, 3:02 PM", in the school's time zone.
+const stamp = (t: Timestamp) =>
+  t.toDate().toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' })
 
 const dayName = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-US', { weekday: 'short', timeZone: 'UTC' })
 const dayNum = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })
@@ -15,6 +25,14 @@ const dayNum = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-
 // Every GMC game, match and meet, from the athletic director's sheet. Read only.
 export function Sports() {
   const live = useLiveDoc<ScheduleDoc>(doc(db, 'sports', 'schedule'), [])
+  const mode = useMode()
+  const club = mode.can('viewEvents')
+  // Club members see which home games already have a Pit Crew plan. Viewers can't read plans.
+  const events = useLiveQuery<PlanEvent>(club ? query(collection(db, 'events')) : null, [club])
+  const planned = club && events.status === 'ready' ? events.data : []
+  const settings = useSettings()
+  const saved = settings.status === 'ready' ? Object.fromEntries((settings.settings.venueAddresses ?? []).map((v) => [v.venue, v.address])) : {}
+  const [place, setPlace] = useState<Place | null>(null)
   const [f, setFilters] = useState<GameFilters>({ sport: '', homeAway: '', showPast: false })
   // The list cross-fades when a filter changes, but never on the first load.
   const [changed, setChanged] = useState(false)
@@ -103,9 +121,32 @@ export function Sports() {
                             </span>
                             <span className="sports-match">
                               {matchup(g)}
-                              <span className={`status ${g.homeAway === 'Home' ? 'status-good' : 'status-neutral'}`}>{g.homeAway}</span>
+                              <span className={`ha ${g.homeAway.toLowerCase()}`}>{g.homeAway}</span>
                             </span>
-                            <span className="day-game-meta">{[g.time || 'Time not set', g.venue].filter(Boolean).join(' · ')}</span>
+                            <span className="day-game-meta">
+                              <strong>{timeLine(g)}</strong>
+                              {g.venue && !/not listed/i.test(g.venue) ? ` · ${g.venue}` : ''}
+                            </span>
+                            {(() => {
+                              // Home games never get directions: everyone knows the way to the Fire Pit.
+                              const p = g.homeAway === 'Home' ? null : placeFor(g.venue, saved)
+                              const plan = g.homeAway === 'Home' ? plannedEventFor(g, planned) : undefined
+                              if (!p && !plan) return null
+                              return (
+                                <span className="day-game-actions">
+                                  {p && (
+                                    <button className="text-button small" onClick={() => setPlace(p)}>
+                                      Open Maps
+                                    </button>
+                                  )}
+                                  {plan && (
+                                    <a className="plan-link" href={`#/events/${plan.id}`}>
+                                      Pit Crew plan
+                                    </a>
+                                  )}
+                                </span>
+                              )
+                            })()}
                           </span>
                         </li>
                       ))}
@@ -119,9 +160,10 @@ export function Sports() {
       </div>
 
       <p className="hint sports-source">
-        From the athletic director’s schedule{data?.generated ? `, updated ${dayNum(data.generated)}` : ''}.
-        {data?.lastError ? ' The latest update didn’t come through, so this is the last good copy.' : ''}
+        Last updated: {data?.syncedAt ? stamp(data.syncedAt) : data?.generated ? dayNum(data.generated) : 'not yet'}
+        {data?.lastError ? '. The latest update didn’t come through, so this is the last good copy.' : ''}
       </p>
+      <MapsSheet place={place} onClose={() => setPlace(null)} />
     </div>
   )
 }

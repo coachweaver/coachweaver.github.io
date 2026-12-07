@@ -26,6 +26,17 @@ A read-only Sports tab for everyone signed in, outside the 6 phases. The athleti
 - **To run a sync by hand:** `gcloud scheduler jobs run firebase-schedule-sportsSync-us-central1 --location us-central1 --project pit-crew-planner`, or `node scripts/syncSports.ts --live`.
 - **If the agent adds more files** (for example spring sports in their own file), `SPORTS_SOURCE` in `shared/sports.ts` needs the new path.
 
+## Schedule, game picker and directions (Dec 7, live)
+
+- **Ember for home games:** home game date tiles and the Home tag use ember `#c2410c` (white text 5.2:1), a brand colour not used anywhere else. Pep rallies stay gold. Added to `Brand Kit/v2/color/palette.json`.
+- **Game picker:** a new home game event picks its game from the sports schedule (`#game-pick`). It fills the date, start time, sport and title ("Girls Basketball VS Landrum"). Games that already have a plan are greyed out. "A game that isn't on the schedule" falls back to a date and time. The event stores `gameKey` (date|sport|opponent|time) so the schedule can link to the plan.
+- **VS and @:** home and neutral games read "VS Team", away games "@ Team".
+- **JV and varsity:** when the schedule lists "JV & Varsity", it shows "JV 5:00 PM · Varsity 7:30 PM" (owner, Dec 7). A plan made from that game starts at the varsity time, 7:30 PM. The schedule's `team` field is now kept by the sync.
+- **Open Maps:** away and neutral games get an Open Maps button with Apple Maps, Google Maps or Waze. Home games never show directions (owner, Dec 7). Sponsors save gym addresses in Settings (`venueAddresses`). Without one, the maps search for "Gym, SC". GMC is built in: 138 West McElhaney Road, Taylors, SC 29687.
+- **Last updated:** the schedule footer shows when the sync last ran, in Eastern time.
+- **Crew Chief** is labelled AI powered on its card, in its sheet and in the Guide.
+- **Data note:** the owner says boys at home means girls away. The athletic director's data often lists both at home (Dec 9 vs GTC). The app shows the data as given. Fix it in the AD's sheet.
+
 ## Three-button bar, Library and Viewer lockdown (Dec 7, not deployed)
 
 - **Bottom bar** (`src/shell/NavBar.tsx`): Plans (left half) and My stuff (right half) make one bar. Library is a round button raised over the seam, ringed in the page colour. The open half turns Columbia blue, Library turns gold when open.

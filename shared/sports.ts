@@ -13,6 +13,7 @@ export type SportsGame = {
   venue: string
   time: string // "6:00 PM", or '' when not set yet
   season: string
+  team?: string // "JV", "Varsity" or "JV & Varsity", when the schedule says
 }
 
 type RawEvent = Record<string, unknown>
@@ -65,6 +66,7 @@ export function cleanGame(e: RawEvent): SportsGame | null {
     venue: str(e.venue),
     time: /^\d{1,2}:\d{2}\s?(AM|PM)$/i.test(time) ? time.toUpperCase().replace(/\s?(AM|PM)$/, ' $1') : '',
     season: str(e.season, 20),
+    ...(str(e.team, 30) ? { team: str(e.team, 30) } : {}),
   }
 }
 

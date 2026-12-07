@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { DEFAULT_SETTINGS } from './settingsDefaults'
 import {
   checkClub,
+  checkVenueAddresses,
   checkEnergyRules,
   checkMilestoneOffsets,
   checkPepRallyClock,
@@ -81,5 +82,13 @@ describe('other sections', () => {
   it('checks the club section', () => {
     expect(checkClub('2027-02-30x', 30)).toHaveLength(1)
     expect(checkClub('2027-05-28', -1)).toHaveLength(1)
+  })
+})
+
+describe('gym addresses', () => {
+  it('needs a name and an address for each gym, listed once', () => {
+    expect(checkVenueAddresses([{ venue: 'Landrum', address: '18 Redland Rd, Landrum, SC' }])).toEqual([])
+    expect(checkVenueAddresses([{ venue: 'Landrum', address: '' }])).toHaveLength(1)
+    expect(checkVenueAddresses([{ venue: 'Landrum', address: 'a' }, { venue: 'landrum ', address: 'b' }])).toHaveLength(1)
   })
 })
