@@ -8,7 +8,9 @@ The kit for Pit Crew at Greer Middle College. Start with `Pit-Crew-Brand-Guide.p
 | `brief.md` | The design brief and what was wrong with the Codex kit. |
 | `logo/` | The CREW wordmark: primary (navy and cyan), reversed (white and sky), navy, black and white versions. SVG plus 2400 px PNGs in `logo/png/`. |
 | `logo/mark-pc*.svg` | The PC small mark: flat, on white, letters only, and the liquid glass tile (`mark-pc-glass.svg` for iPhone, `mark-pc-glass-clear.svg` with real transparency). |
-| `logo/web/` | Favicons, app icons, the glass apple touch icon, `site.webmanifest`, and `head-snippet.html` with the tags to paste into a page. |
+| `logo/profile-pc-navy-gold-ring.svg` | The badge: navy circle, white PC, gold ring. The owner's Google profile picture (Dec 7) and the source of the app icons. PNG in `logo/png/`. |
+| `logo/app-icon-pc-ring*.svg`, `logo/favicon-pc-ring.svg` | The badge cut for each use: the home-screen tile (navy with a soft top light, ring inset for iOS corners), the Android maskable tile (inside the 40% safe circle) and the browser tab (heavier ring, bigger letters for 16 to 48 px). |
+| `logo/web/` | The site's icon set from the badge (Dec 7): favicon.ico (16, 32, 48), favicon.svg, favicon PNGs, apple touch icon, 192 and 512 icons, maskable 512, `site.webmanifest`, and `head-snippet.html`. |
 | `logo/alternates/`, `logo/explorations/` | Every concept round, kept for reference. Not for use. |
 | `color/palette.json` | Colors with hex values, contrast numbers and rules. |
 | `fonts/` | Archivo (upright and italic, variable) with its open font license. |

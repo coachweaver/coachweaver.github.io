@@ -20,6 +20,12 @@ This repo is public, so private details (calendar IDs, emails, billing) are not 
 - **Planned later, only when asked:** a Game Bank curation page and student game submissions (see the end of this file).
 - **Dev setup:** `npm run emulators`, then `node scripts/seedSettings.ts`, `node scripts/devUsers.ts` and `node scripts/importGames.ts` (with the spreadsheet in the folder), then `npm run dev`. In the emulator, Ask the coach uses the real key from Secret Manager and the real model on emulator data, so it costs a cent or two per ask.
 
+## New site icons (Dec 7)
+
+- The owner's favorite badge (navy circle, white PC, gold ring) is now every icon: the browser tab favicon (svg and ico), the iPhone home-screen icon, the PWA icons and the Android maskable icon. It replaces the liquid glass PC tile.
+- Each use has its own cut, all in `Brand Kit/v2/logo/`. Checked in mockups of an iPhone home screen, an Android launcher circle, and light and dark browser tabs at real 16 and 32 px.
+- Phones keep a home-screen icon until it is removed and added again. Browsers cache favicons for a while.
+
 ## Sports filters by season (Dec 7)
 
 - **Seasons:** the Sports tab shows a toggle for each season still to come, with "Now, through Feb 11" or "Starts Feb 16" under its name. The season under way is on by default. Later seasons are off until someone taps them, and one always stays on. Past seasons (Fall) aren't offered. Between seasons, the next one counts as current. Logic in `src/sports/seasons.ts` (tested).
