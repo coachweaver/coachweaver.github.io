@@ -1260,3 +1260,10 @@ button.event-card { width: 100%; text-align: left; font: inherit; cursor: pointe
 .invite-list li { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; }
 .invite-who { display: grid; min-width: 0; overflow-wrap: anywhere; }
 .invite-who .muted { font-size: 0.875rem; line-height: 20px; }
+
+/* Hand edits on the schedule: a status tag, a struck matchup for canceled games, a faded row for hidden ones. */
+.game-status { display: inline-block; margin-left: 8px; padding: 0 8px; border-radius: 4px; font-size: 0.8125rem; line-height: 22px; font-weight: 600; background: var(--bad-bg); color: var(--bad-fg); }
+.game-status.postponed, .game-status.hidden { background: var(--surface-2, rgba(127, 127, 127, 0.14)); color: var(--text-2); }
+.day-game.status-canceled .match-text { text-decoration: line-through; text-decoration-thickness: 1px; }
+.day-game.status-hidden { opacity: 0.6; }
+.edited-note { color: var(--text-3); font-weight: 400; }

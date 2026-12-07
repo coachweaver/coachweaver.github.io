@@ -26,6 +26,15 @@ A read-only Sports tab for everyone signed in, outside the 6 phases. The athleti
 - **To run a sync by hand:** `gcloud scheduler jobs run firebase-schedule-sportsSync-us-central1 --location us-central1 --project pit-crew-planner`, or `node scripts/syncSports.ts --live`.
 - **If the agent adds more files** (for example spring sports in their own file), `SPORTS_SOURCE` in `shared/sports.ts` needs the new path.
 
+## Hand edits to the sports schedule (Dec 7, live)
+
+- **Who:** officers and sponsors (owner, Dec 7). On the schedule each game has Edit, and there is an Add a game button. Viewers and members see the results but no controls.
+- **What:** sport, opponent or meet, date, time, level (JV, Varsity, both), home, away or neutral, the gym, and a status: Scheduled, Canceled, Postponed or Hidden. Canceled games are struck through with a tag. Hidden games show, faded, only to officers and sponsors.
+- **Never overwritten:** edits live in `sportsEdits`, apart from `sports/schedule`, which the sync rewrites at 6:00 AM and 3:00 PM (times kept, owner Dec 7). The app lays edits over the synced games (`mergeSchedule` in `src/sports/edits.ts`). An edit finds its game by date, sport, opponent and level, not time, so it still applies after the athletic director changes the time. "Undo my edit" brings back the athletic director's version. Added games stay until deleted.
+- **Picker:** the home game picker uses the edited schedule and skips canceled, postponed and hidden games.
+- **Rules:** everyone at school reads edits, officers and sponsors write them (`tests/rules/sportsEdits.test.ts`).
+- **Edge case:** if the athletic director changes a game's date, opponent or level, the old edit no longer matches and both versions show. Undo the old edit.
+
 ## Member invites (Dec 7, live)
 
 - **Invites:** a sponsor pastes school emails under Roster, "Invite club members" ("Name <email>" or bare emails). Each goes to `invites/{lowercase email}`. The first time that person signs in, `onUserCreated` sets the Member claim before creating their record, then deletes the invite. The app refreshes the sign-in when the record's role differs from the claim, so the role applies without signing out.

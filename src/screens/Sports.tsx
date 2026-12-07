@@ -11,6 +11,9 @@ import type { PlanEvent } from '../../shared/types'
 import { todayInSchool } from '../../shared/milestones'
 import type { SportsGame } from '../../shared/sports'
 import { SportIcon } from '../sports/SportIcon'
+import { mergeSchedule, STATUS_WORDS, type ShownGame, type SportsEdit } from '../sports/edits'
+import { GameEditSheet } from '../sports/GameEditSheet'
+import { auth } from '../firebase'
 import { filterSports, groupByDay, groupByWeek, matchup, timeLine, weekLabel, type GameFilters } from '../sports/weeks'
 
 type ScheduleDoc = { games?: SportsGame[]; generated?: string; syncedAt?: Timestamp; lastError?: string | null }
@@ -22,7 +25,8 @@ const stamp = (t: Timestamp) =>
 const dayName = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-US', { weekday: 'short', timeZone: 'UTC' })
 const dayNum = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })
 
-// Every GMC game, match and meet, from the athletic director's sheet. Read only.
+// Every GMC game, match and meet, from the athletic director's sheet, with the crew's hand
+// edits laid over it. Officers and sponsors can edit a game or add one.
 export function Sports() {
   const live = useLiveDoc<ScheduleDoc>(doc(db, 'sports', 'schedule'), [])
   const mode = useMode()
@@ -33,6 +37,9 @@ export function Sports() {
   const settings = useSettings()
   const saved = settings.status === 'ready' ? Object.fromEntries((settings.settings.venueAddresses ?? []).map((v) => [v.venue, v.address])) : {}
   const [place, setPlace] = useState<Place | null>(null)
+  const canEdit = mode.can('editPlan')
+  const edits = useLiveQuery<SportsEdit>(collection(db, 'sportsEdits'), [])
+  const [editing, setEditing] = useState<ShownGame | 'new' | null>(null)
   const [f, setFilters] = useState<GameFilters>({ sport: '', homeAway: '', showPast: false })
   // The list cross-fades when a filter changes, but never on the first load.
   const [changed, setChanged] = useState(false)
@@ -44,7 +51,7 @@ export function Sports() {
 
   if (live.status === 'loading') return null
   const data = live.status === 'ready' ? live.data : null
-  const games = data?.games ?? []
+  const games = mergeSchedule(data?.games ?? [], edits.status === 'ready' ? edits.data : [], canEdit)
 
   if (games.length === 0) {
     return (
@@ -56,12 +63,17 @@ export function Sports() {
   }
 
   const sports = [...new Set(games.map((g) => g.sport))].sort()
-  const shown = filterSports(games, f, today)
+  const shown = filterSports(games, f, today) as ShownGame[]
   const weeks = groupByWeek(shown)
   const filtered = f.sport || f.homeAway
 
   return (
     <div className="stack sports">
+      {canEdit && (
+        <button className="button secondary" onClick={() => setEditing('new')}>
+          Add a game
+        </button>
+      )}
       <div className="sports-filters">
         <div className="field">
           <label className="field-label" htmlFor="sport-filter">Sport</label>
@@ -111,8 +123,8 @@ export function Sports() {
                       <span className="day-num">{dayNum(d.date)}</span>
                     </p>
                     <ul className="day-games">
-                      {d.games.map((g, i) => (
-                        <li key={`${g.sport}-${g.opponent}-${i}`} className="day-game">
+                      {(d.games as ShownGame[]).map((g, i) => (
+                        <li key={`${g.sport}-${g.opponent}-${i}`} className={`day-game${g.status !== 'scheduled' ? ` status-${g.status}` : ''}`}>
                           <SportIcon sport={g.sport} size="sm" />
                           <span className="day-game-text">
                             <span className="day-game-sport">
@@ -120,8 +132,9 @@ export function Sports() {
                               {g.kind !== 'Game' && <span className="sports-kind"> · {g.kind}</span>}
                             </span>
                             <span className="sports-match">
-                              {matchup(g)}
+                              <span className="match-text">{matchup(g)}</span>
                               <span className={`ha ${g.homeAway.toLowerCase()}`}>{g.homeAway}</span>
+                              {g.status !== 'scheduled' && <span className={`game-status ${g.status}`}>{STATUS_WORDS[g.status]}</span>}
                             </span>
                             <span className="day-game-meta">
                               <strong>{timeLine(g)}</strong>
@@ -131,7 +144,7 @@ export function Sports() {
                               // Home games never get directions: everyone knows the way to the Fire Pit.
                               const p = g.homeAway === 'Home' ? null : placeFor(g.venue, saved)
                               const plan = g.homeAway === 'Home' ? plannedEventFor(g, planned) : undefined
-                              if (!p && !plan) return null
+                              if (!p && !plan && !canEdit) return null
                               return (
                                 <span className="day-game-actions">
                                   {p && (
@@ -143,6 +156,11 @@ export function Sports() {
                                     <a className="plan-link" href={`#/events/${plan.id}`}>
                                       Pit Crew plan
                                     </a>
+                                  )}
+                                  {canEdit && (
+                                    <button className="text-button small" onClick={() => setEditing(g)} aria-label={`Edit ${g.sport} ${matchup(g)} on ${dayNum(g.date)}`}>
+                                      Edit{g.source !== 'synced' ? <span className="edited-note"> · {g.source === 'added' ? 'Added' : 'Edited'} by the crew</span> : null}
+                                    </button>
                                   )}
                                 </span>
                               )
@@ -164,6 +182,7 @@ export function Sports() {
         {data?.lastError ? '. The latest update didn’t come through, so this is the last good copy.' : ''}
       </p>
       <MapsSheet place={place} onClose={() => setPlace(null)} />
+      {canEdit && <GameEditSheet game={editing} sports={sports} uid={auth.currentUser?.uid ?? ''} onClose={() => setEditing(null)} />}
     </div>
   )
 }

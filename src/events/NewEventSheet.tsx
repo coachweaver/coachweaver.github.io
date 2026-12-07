@@ -10,7 +10,8 @@ import { addSegments, segmentsFromEvent, useTemplates } from '../templates/data'
 import { segmentsFromSnapshot } from '../templates/templateLogic'
 import { useEvents } from './data'
 import { doc } from 'firebase/firestore'
-import { useLiveDoc } from '../lib/useFirestore'
+import { useLiveDoc, useLiveQuery } from '../lib/useFirestore'
+import { mergeSchedule, type SportsEdit } from '../sports/edits'
 import { todayInSchool } from '../../shared/milestones'
 import type { SportsGame } from '../../shared/sports'
 import { gameKey, gameLabel, gameTitle, settingsSport, to24h, upcomingGames } from '../sports/gameOptions'
@@ -45,7 +46,10 @@ export function NewEventSheet({ open, onClose, uid }: { open: boolean; onClose: 
   const [startFrom, setStartFrom] = useState('blank')
   // Home games are picked from the sports schedule, which fills in the date, time, sport and title.
   const schedule = useLiveDoc<{ games?: SportsGame[] }>(open ? doc(db, 'sports', 'schedule') : null, [open])
-  const games = upcomingGames(schedule.status === 'ready' ? schedule.data?.games ?? [] : [], todayInSchool())
+  const edits = useLiveQuery<SportsEdit>(open ? collection(db, 'sportsEdits') : null, [open])
+  // The schedule as people see it, hand edits included. Canceled, postponed and hidden games can't be picked.
+  const merged = mergeSchedule(schedule.status === 'ready' ? schedule.data?.games ?? [] : [], edits.status === 'ready' ? edits.data : [], false)
+  const games = upcomingGames(merged.filter((g) => g.status === 'scheduled'), todayInSchool())
   const [gamePick, setGamePick] = useState('')
   const offSchedule = gamePick === OFF_SCHEDULE || (schedule.status !== 'loading' && games.length === 0)
   // The most recent earlier event of the same type that has segments to copy.
