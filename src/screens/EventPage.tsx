@@ -107,6 +107,11 @@ export function EventPage({ id, sub, user }: { id: string; sub?: string; user: U
             </nav>
           )}
         </div>
+        {e.goals.length > 0 && (
+          <p className="event-goals">
+            <span>Goals</span> {e.goals.join(' · ')}
+          </p>
+        )}
       </header>
 
       {/* The clock and the tabs stay pinned while the page scrolls. */}
@@ -137,10 +142,12 @@ export function EventPage({ id, sub, user }: { id: string; sub?: string; user: U
             people={people.list}
             name={people.name}
             infoCapMin={settings.settings.infoCapMin}
+            showMin={showMin}
             uid={user.uid}
             pickGame={(apply, minutes) => setPicker({ apply, minutes })}
             onDuplicate={(seg) => duplicateSegment(id, seg, Math.max(0, ...segs.map((x) => x.order)) + 1, user.uid)}
             onAskCoach={canCoach ? (seg) => setCoach({ open: true, focusId: seg.id }) : undefined}
+            onAskCoachAll={canCoach ? () => setCoach({ open: true, focusId: null }) : undefined}
           />
           {canCoach && (
             <CoachSheet
@@ -154,10 +161,16 @@ export function EventPage({ id, sub, user }: { id: string; sub?: string; user: U
               name={people.name}
             />
           )}
-          <EnergyArc segments={inShowOrder(segs) as typeof segs} rules={settings.settings.energyRules} />
+          {segs.length >= 2 && <EnergyArc segments={inShowOrder(segs) as typeof segs} rules={settings.settings.energyRules} />}
           <ReadyCheck event={e} signedOffName={people.name(e.signedOffBy)} uid={user.uid} />
-          <EventDetails event={e} />
-          {mode.can('editPlan') && <ReuseCard event={e} segments={segs} uid={user.uid} />}
+          {/* Rarely needed on a visit: the event's own details and saving it as a template. */}
+          <details className="more plan-more">
+            <summary>Event details{mode.can('editPlan') && segs.length > 0 ? ' and template' : ''}</summary>
+            <div className="stack">
+              <EventDetails event={e} />
+              {mode.can('editPlan') && <ReuseCard event={e} segments={segs} uid={user.uid} />}
+            </div>
+          </details>
           {mode.can('editPlan') && (
             <GamePicker open={!!picker} minutes={picker?.minutes} showNotes onPick={(patch) => picker?.apply(patch)} onClose={() => setPicker(null)} />
           )}

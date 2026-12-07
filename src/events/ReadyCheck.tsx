@@ -17,6 +17,9 @@ export function ReadyCheck({ event, signedOffName, uid }: { event: PlanEvent & {
     { ok: event.goals.length > 0, text: event.goals.length > 0 ? 'Goals written' : 'Write at least one goal' },
   ]
   const allOk = checks.every((c) => c.ok)
+  // While planning, the strip already shows the clock and what's ready. This card appears once
+  // there's something to do here: mark the event ready, sign off or move it back.
+  if (event.status === 'Planning' && !allOk) return null
 
   async function run(update: Record<string, unknown>) {
     setBusy(true)

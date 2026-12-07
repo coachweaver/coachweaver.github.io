@@ -253,6 +253,11 @@ Done once for Phase 2 on Dec 6. For a fresh project, or to repeat it: only when 
 - **Phase 2 reviews:** charles-design-laws shaped the shell, roster and settings (text-only tabs ordered Events, Roster, Settings, visible role and team chips, one edit card per settings section, "days before" in place of negative offsets). A charles-polish pass added press states, a sliding confirm sheet and toast with reduced-motion fallbacks, and moved Sign out to the bottom of Settings. Every screen was checked at 390 x 844 with no sideways scroll.
 - **Rebrand (Dec 6, draft for owner review):** Claude rebuilt the Codex brand kit in `Brand Kit/v2/`. The logo is a heavy italic CREW wordmark with an E made of three lanes, in navy and cyan on white or white and sky on navy. The club is still called Pit Crew in writing. A PC monogram is the small mark (favicon, app icons), with a liquid glass apple touch icon. Type is Archivo only. Tokens live in `Brand Kit/v2/brand.css` and `color/palette.json`. Nothing is mapped into `src/index.css` yet. The kit is not committed.
 
+## Plan tab redesign (Dec 7, live)
+
+- The Plan tab is the run of show. Each list ends in a dashed slot for the next segment, with its number and the minutes left. Tapping it shows the four types, and one tap adds the segment and opens it for editing (the Add a segment sheet is gone). An empty plan opens with the types showing. Home games get a slot per part of the game.
+- The goals sit under the event title. "Ask the Chief" is a link beside Run of show. The Crew Chief card shows only with a fresh check-in or post-event questions. The Ready check shows only when there is something to do. Event details and Save as a template fold under one row at the bottom.
+
 ## Open questions for the owner
 
 1. The app now uses the v2 brand colours, font and icons (not deployed, not committed). Review it in light and dark before the next deploy.

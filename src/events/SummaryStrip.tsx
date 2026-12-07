@@ -5,7 +5,7 @@ import type { PlanEvent, Segment } from '../../shared/types'
 // It turns red when the plan runs over, because then the event can't be Ready.
 export function SummaryStrip({ event, segments, showMin }: { event: PlanEvent; segments: Segment[]; showMin: number }) {
   const ready = segments.filter((s) => s.status === 'ready').length
-  const readyText = `${ready} of ${segments.length} ready`
+  const readyText = segments.length ? `${ready} of ${segments.length} ready` : 'No segments yet'
 
   if (event.type === 'pepRally') {
     const c = pepRallyClock(segments, showMin)
@@ -36,7 +36,10 @@ export function SummaryStrip({ event, segments, showMin }: { event: PlanEvent; s
       <ul className="strip-phases">
         {phases.map((p) => (
           <li key={p.phase} className={p.over ? 'over' : ''}>
-            {p.phase} <strong>{p.used}</strong>/{p.box}
+            <span>{p.phase}</span>
+            <span>
+              <strong>{p.used}</strong>/{p.box}
+            </span>
           </li>
         ))}
       </ul>
