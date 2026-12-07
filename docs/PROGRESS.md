@@ -26,6 +26,14 @@ A read-only Sports tab for everyone signed in, outside the 6 phases. The athleti
 - **To run a sync by hand:** `gcloud scheduler jobs run firebase-schedule-sportsSync-us-central1 --location us-central1 --project pit-crew-planner`, or `node scripts/syncSports.ts --live`.
 - **If the agent adds more files** (for example spring sports in their own file), `SPORTS_SOURCE` in `shared/sports.ts` needs the new path.
 
+## Event page flow, borrowed from Planning Center Services (Dec 7, live)
+
+- **Arrows between events:** ‹ › beside the event date step to the previous or next event of the same kind (rallies with rallies, home games with home games), keeping the current tab.
+- **Save and next:** a segment in edit mode has Save and next. It saves, closes the card and opens the next segment in show order in edit mode, scrolled below the pinned bar. The last segment doesn't offer it. This keeps the one-card edit surface from CLAUDE.md instead of copying Planning Center's separate item sheet.
+- **Five tabs, pinned:** Rehearsal moved inside Run sheet as a Run sheet / Rehearse switch (old `/rehearsal` links still work). Plan, Tasks, Partners, Countdown and Run sheet fit in one row at 390px and stay pinned with the clock while the page scrolls.
+- **Sticky fix:** `html, body` used `overflow-x: hidden`, which made body its own scroll box, so the clock strip never actually stuck. It is `overflow-x: clip` now.
+- **Next, with the events workflow revision:** series (a template per sport or event kind that fills new events), a link that always opens the next event, and per-event availability for members.
+
 ## Hand edits to the sports schedule (Dec 7, live)
 
 - **Who:** officers and sponsors (owner, Dec 7). On the schedule each game has Edit, and there is an Add a game button. Viewers and members see the results but no controls.

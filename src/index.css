@@ -148,7 +148,8 @@
 }
 
 * { box-sizing: border-box; }
-html, body { margin: 0; overflow-x: hidden; }
+/* clip, not hidden: hidden makes body a scroll box of its own, and then nothing sticky can stick. */
+html, body { margin: 0; overflow-x: clip; }
 
 body {
   min-height: 100dvh;
@@ -1267,3 +1268,28 @@ button.event-card { width: 100%; text-align: left; font: inherit; cursor: pointe
 .day-game.status-canceled .match-text { text-decoration: line-through; text-decoration-thickness: 1px; }
 .day-game.status-hidden { opacity: 0.6; }
 .edited-note { color: var(--text-3); font-weight: 400; }
+
+/* Event page: arrows to the previous and next event of the same kind, beside the date. */
+.event-meta-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.event-stepper { display: flex; gap: 4px; flex: none; }
+.step-button { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--text); font-size: 1.5rem; line-height: 1; text-decoration: none; }
+span.step-button { border-color: transparent; background: none; }
+a.step-button:active { background: var(--press); }
+a.step-button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) { a.step-button:hover { border-color: var(--line-strong); } }
+/* The pinned block holds the clock and the five tabs, in one row on a phone. */
+.sticky-strip { display: grid; gap: 4px; }
+.event-tabs { border-bottom: 1px solid var(--line); }
+@media (max-width: 639px) {
+  .subtabs.event-tabs { display: flex; gap: 0; }
+  .event-tabs .subtab { flex: 1 1 auto; padding: 0 6px; font-size: 0.9375rem; }
+}
+/* Run sheet and Rehearse: two links that look like the segmented control. */
+.run-modes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.run-modes a.chip { text-decoration: none; }
+.run-modes a.chip[aria-current='page'] span { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.run-modes a.chip:focus-visible span { outline: 2px solid var(--focus); outline-offset: 2px; }
+/* Save, Save and next, then Cancel across the second row. */
+.edit-actions > .button:nth-child(3):last-child { grid-column: 1 / -1; }
+/* A card scrolled to sits below the pinned clock and tabs. */
+.seg-card { scroll-margin-top: 168px; }

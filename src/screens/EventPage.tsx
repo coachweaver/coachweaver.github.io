@@ -3,7 +3,7 @@ import type { User } from 'firebase/auth'
 import { GamePicker } from '../games/GamePicker'
 import type { Segment } from '../../shared/types'
 import { Countdown } from '../events/Countdown'
-import { useCoordination, useEvent, useMilestones, usePeople, useSegments, useTasks } from '../events/data'
+import { useCoordination, useEvent, useEvents, useMilestones, usePeople, useSegments, useTasks } from '../events/data'
 import { PartnerList } from '../tasks/PartnerList'
 import { TaskList } from '../tasks/TaskList'
 import { RehearsalTimer } from '../rehearsal/RehearsalTimer'
@@ -26,14 +26,15 @@ import { daysBetween, todayInSchool } from '../../shared/milestones'
 import { inShowOrder } from '../../shared/clock'
 
 export type EventTab = 'plan' | 'tasks' | 'partners' | 'countdown' | 'rehearsal' | 'runsheet'
+// Five tabs fit in one row on a phone. Rehearsal lives inside Run sheet, as its second mode.
 const TABS: { key: EventTab; label: string }[] = [
   { key: 'plan', label: 'Plan' },
   { key: 'tasks', label: 'Tasks' },
   { key: 'partners', label: 'Partners' },
   { key: 'countdown', label: 'Countdown' },
-  { key: 'rehearsal', label: 'Rehearsal' },
   { key: 'runsheet', label: 'Run sheet' },
 ]
+const SUBS: EventTab[] = [...TABS.map((t) => t.key), 'rehearsal']
 
 export function EventPage({ id, sub, user }: { id: string; sub?: string; user: User }) {
   const event = useEvent(id)
@@ -48,7 +49,9 @@ export function EventPage({ id, sub, user }: { id: string; sub?: string; user: U
   const canCoach = mode.can('useCoach')
   const coachNotes = useCoachNotes(id, canCoach)
   const [coach, setCoach] = useState<{ open: boolean; focusId: string | null }>({ open: false, focusId: null })
-  const tab: EventTab = TABS.some((t) => t.key === sub) ? (sub as EventTab) : 'plan'
+  const tab: EventTab = SUBS.includes(sub as EventTab) ? (sub as EventTab) : 'plan'
+  const tabShown: EventTab = tab === 'rehearsal' ? 'runsheet' : tab
+  const all = useEvents()
 
   if (event.status === 'error' || (event.status === 'ready' && !event.data)) {
     return (
@@ -66,6 +69,12 @@ export function EventPage({ id, sub, user }: { id: string; sub?: string; user: U
   const segs = segments.data
   const showMin = settings.settings.eventTypes.pepRally.showMin
   const days = daysBetween(todayInSchool(), e.date)
+  // Step to the previous or next event of the same kind, staying on the same tab.
+  const kin = all.status === 'ready' ? all.data.filter((x) => x.type === e.type) : []
+  const at = kin.findIndex((x) => x.id === id)
+  const prev = at > 0 ? kin[at - 1] : undefined
+  const next = at >= 0 && at < kin.length - 1 ? kin[at + 1] : undefined
+  const kind = e.type === 'pepRally' ? 'pep rally' : 'home game'
 
   return (
     <div className="stack event-page">
@@ -74,23 +83,43 @@ export function EventPage({ id, sub, user }: { id: string; sub?: string; user: U
           <h2 className="event-name">{e.title}</h2>
           <StatusChip status={e.status} />
         </div>
-        <p className="event-meta">
-          {e.type === 'pepRally' ? 'Pep rally' : `Home game${e.sport ? ` · ${e.sport}` : ''}`} · {formatEventDate(e.date)}
-          {e.startTime ? ` at ${formatTime(e.startTime)}` : ''} · {daysAwayText(days)}
-        </p>
+        <div className="event-meta-row">
+          <p className="event-meta">
+            {e.type === 'pepRally' ? 'Pep rally' : `Home game${e.sport ? ` · ${e.sport}` : ''}`} · {formatEventDate(e.date)}
+            {e.startTime ? ` at ${formatTime(e.startTime)}` : ''} · {daysAwayText(days)}
+          </p>
+          {(prev || next) && (
+            <nav className="event-stepper" aria-label={`Other ${kind}s`}>
+              {prev ? (
+                <a className="step-button" href={`#/events/${prev.id}/${tab}`} aria-label={`Previous ${kind}: ${prev.title}`} title={prev.title}>
+                  <span aria-hidden="true">‹</span>
+                </a>
+              ) : (
+                <span className="step-button" aria-hidden="true" />
+              )}
+              {next ? (
+                <a className="step-button" href={`#/events/${next.id}/${tab}`} aria-label={`Next ${kind}: ${next.title}`} title={next.title}>
+                  <span aria-hidden="true">›</span>
+                </a>
+              ) : (
+                <span className="step-button" aria-hidden="true" />
+              )}
+            </nav>
+          )}
+        </div>
       </header>
 
+      {/* The clock and the tabs stay pinned while the page scrolls. */}
       <div className="sticky-strip">
         <SummaryStrip event={e} segments={segs} showMin={showMin} />
+        <nav className="subtabs event-tabs" aria-label="Event sections">
+          {TABS.map((t) => (
+            <a key={t.key} className="subtab" href={`#/events/${id}/${t.key}`} aria-current={t.key === tabShown ? 'page' : undefined}>
+              {t.label}
+            </a>
+          ))}
+        </nav>
       </div>
-
-      <nav className="subtabs" aria-label="Event sections">
-        {TABS.map((t) => (
-          <a key={t.key} className="subtab" href={`#/events/${id}/${t.key}`} aria-current={t.key === tab ? 'page' : undefined}>
-            {t.label}
-          </a>
-        ))}
-      </nav>
 
       {tab === 'plan' && (
         <>
@@ -140,6 +169,17 @@ export function EventPage({ id, sub, user }: { id: string; sub?: string; user: U
       )}
 
       {tab === 'partners' && <PartnerList event={e} items={coordination.status === 'ready' ? coordination.data : []} />}
+
+      {tabShown === 'runsheet' && (
+        <nav className="segmented run-modes no-print" aria-label="Run sheet or rehearsal">
+          <a className="chip" href={`#/events/${id}/runsheet`} aria-current={tab === 'runsheet' ? 'page' : undefined}>
+            <span>Run sheet</span>
+          </a>
+          <a className="chip" href={`#/events/${id}/rehearsal`} aria-current={tab === 'rehearsal' ? 'page' : undefined}>
+            <span>Rehearse</span>
+          </a>
+        </nav>
+      )}
 
       {tab === 'rehearsal' && (
         <RehearsalTimer

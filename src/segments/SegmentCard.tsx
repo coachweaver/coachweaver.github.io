@@ -27,7 +27,8 @@ type Props = {
   onMove: (dir: -1 | 1) => void
   onDuplicate?: () => void
   pickGame?: (apply: (patch: Partial<Segment>) => void, minutes?: number) => void
-  startEditing?: boolean
+  editRequest?: number // changes each time this card is asked to open in edit mode
+  onNext?: () => void // opens the next segment in edit mode
   onAskCoach?: () => void
 }
 
@@ -46,15 +47,17 @@ export function SegmentCard(p: Props) {
   const ref = doc(db, 'events', p.eventId, 'segments', seg.id)
   const fid = useCallback((field: string) => `seg-${seg.id}-${field}`, [seg.id])
 
-  // A new or copied segment opens straight into edit mode. The card can appear before
-  // the add finishes (Firestore shows local writes at once), so this runs on change.
+  // A new or copied segment, or the next one after Save and next, opens straight into edit
+  // mode. The card can appear before the add finishes (Firestore shows local writes at once),
+  // so this runs on change.
   useEffect(() => {
-    if (p.startEditing && p.canEdit) {
+    if (p.editRequest !== undefined && p.canEdit) {
+      setNotice(undefined)
       setOpen(true)
       setDraft(structuredClone(seg))
       requestAnimationFrame(() => document.getElementById(`card-${seg.id}`)?.scrollIntoView({ block: 'start', behavior: 'smooth' }))
     }
-  }, [p.startEditing])
+  }, [p.editRequest])
 
   const missing = missingFields(seg, p.infoCapMin)
   const count = requiredCount(seg, p.infoCapMin)
@@ -74,10 +77,18 @@ export function SegmentCard(p: Props) {
     }
   }
 
-  async function save() {
+  async function save(thenNext = false) {
     if (!draft) return
     const { update, droppedToNotReady, newGame } = prepareSave(seg, draft, p.infoCapMin)
     if (await write(update)) {
+      if (thenNext && p.onNext) {
+        setDraft(null)
+        setFocusField(undefined)
+        setNotice(undefined)
+        setOpen(false)
+        p.onNext()
+        return
+      }
       setDraft(null)
       setFocusField(undefined)
       setNotice(
@@ -140,9 +151,14 @@ export function SegmentCard(p: Props) {
               />
               {error && <p className="error" role="alert">{error}</p>}
               <div className="edit-actions">
-                <button className="button" onClick={save} disabled={busy} aria-busy={busy}>
+                <button className="button" onClick={() => save()} disabled={busy} aria-busy={busy}>
                   {busy ? 'Saving…' : 'Save'}
                 </button>
+                {p.onNext && (
+                  <button className="button secondary" onClick={() => save(true)} disabled={busy}>
+                    Save and next
+                  </button>
+                )}
                 <button className="button secondary" onClick={() => { setDraft(null); setFocusField(undefined) }} disabled={busy}>
                   Cancel
                 </button>

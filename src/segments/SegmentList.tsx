@@ -39,7 +39,10 @@ export function SegmentList({
   const [newType, setNewType] = useState<SegmentType>('game')
   const [newPhase, setNewPhase] = useState<Phase>('Pregame')
   const [busy, setBusy] = useState(false)
-  const [justAdded, setJustAdded] = useState<string>()
+  // Which card to open in edit mode: a new or copied segment, or the next one after Save and next.
+  // The count makes asking for the same card twice still open it.
+  const [request, setRequest] = useState<{ id: string; n: number } | null>(null)
+  const openForEdit = (id: string) => setRequest((r) => ({ id, n: (r?.n ?? 0) + 1 }))
   const [error, setError] = useState<string>()
 
   const ordered = inShowOrder(segments) as Seg[]
@@ -57,7 +60,7 @@ export function SegmentList({
         createdBy: uid,
         createdAt: serverTimestamp(),
       })
-      setJustAdded(ref.id)
+      openForEdit(ref.id)
       setAdding(false)
     } catch {
       setError('The segment didn’t save. Try again.')
@@ -120,6 +123,7 @@ export function SegmentList({
             <ol className="seg-list">
               {g.items.map((s, i) => {
                 n += 1
+                const after = ordered[ordered.indexOf(s) + 1]
                 return (
                   <SegmentCard
                     key={s.id}
@@ -136,10 +140,11 @@ export function SegmentList({
                     isFirst={i === 0}
                     isLast={i === g.items.length - 1}
                     onMove={(dir) => move(g.items, i, dir)}
-                    onDuplicate={onDuplicate ? async () => { const id = await onDuplicate(s); if (id) setJustAdded(id) } : undefined}
+                    onDuplicate={onDuplicate ? async () => { const id = await onDuplicate(s); if (id) openForEdit(id) } : undefined}
+                    onNext={after ? () => openForEdit(after.id) : undefined}
                     pickGame={pickGame}
                     onAskCoach={onAskCoach ? () => onAskCoach(s) : undefined}
-                    startEditing={s.id === justAdded}
+                    editRequest={request?.id === s.id ? request.n : undefined}
                   />
                 )
               })}
