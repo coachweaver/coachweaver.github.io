@@ -114,7 +114,29 @@ describe('hints', () => {
   })
 })
 
+describe('the asker name', () => {
+  it('sends only the word Asker, and maps it to the first name in the browser', () => {
+    const { snapshot, labels } = buildSnapshot(input, { hintAllowed: false, trigger: 'onDemand', askerUid: input.people[0].id })
+    expect(JSON.stringify(snapshot)).not.toMatch(NAMES)
+    expect(snapshot).toMatchObject({ asker: 'Asker' })
+    const first = input.people[0].displayName.split(' ')[0]
+    expect(unlabel('Asker, that opener works.', labels)).toBe(`${first}, that opener works.`)
+  })
+  it('leaves the name out when no asker is picked', () => {
+    const { snapshot, labels } = buildSnapshot(input, { hintAllowed: false, trigger: 'onDemand' })
+    expect(snapshot).not.toHaveProperty('asker')
+    expect(labels).not.toHaveProperty('Asker')
+  })
+})
+
 describe('checking the reply', () => {
+  it('keeps a short message, and allows no questions when there is a message', () => {
+    const r = checkReply({ message: '  Solid opener. Now the handoff.  ', questions: [], hint: null, suggestions: [] }, segments, false)
+    expect(r).toMatchObject({ message: 'Solid opener. Now the handoff.', questions: [] })
+    expect(checkReply({ message: 'x'.repeat(900), questions: [], hint: null, suggestions: [] }, segments, false).message).toHaveLength(400)
+    expect(checkReply({ questions: [], hint: null, suggestions: [] }, segments, false).questions).toHaveLength(1)
+  })
+
   it('keeps 1 to 3 questions and drops a hint that is not unlocked', () => {
     const r = checkReply({ questions: ['a?', 'b?', 'c?', 'd?'], hint: 'try this', suggestions: [] }, segments, false)
     expect(r.questions).toEqual(['a?', 'b?', 'c?'])

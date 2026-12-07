@@ -169,55 +169,23 @@ The picker filters by energy, `durationMin` <= segment minutes, players, and pre
 
 On event create or date change, upsert calendar events for the event, the rehearsal, and each milestone on the shared calendar. Store the ids on the event. Delete them on event delete.
 
-## AI coach (called "Crew Chief" in the app)
+## AI coach (called "Kevin the Crew Chief" in the app)
 
-On screen, in errors and in the system prompt the coach is the Crew Chief ("Ask the Chief"), and coaching principles are "crew principles". Code names (`askCoach`, `coachNotes`, `coachingPrinciples`) stay. Sports coaches in Partners are still "Coach".
+On screen, in errors and in the system prompt the coach is Kevin, the Crew Chief ("Ask Kevin", "Kevin the Crew Chief"), and coaching principles are "crew principles". Kevin is "he" in UI copy. Code names (`askCoach`, `coachNotes`, `coachingPrinciples`) stay. Sports coaches in Partners are still "Coach".
 
 - Runs only in a callable Cloud Function. The key lives in Secret Manager. Model: `claude-sonnet-5-5`.
 - Check the caller's role (Officer or Sponsor), the daily cap, and log tokens to `coachNotes`.
 - **Snapshot sent to the model:** event type, date, days until, current milestone, goals, the coaching principles, all segments with fields and `missingFields`, clock and energy warnings, open and overdue tasks, and coordination items.
 - Replace every person with a role label ("Officer A", "Game Masters team"). Map labels back to names in the browser. Never send emails or real names.
-- **Output is structured JSON:** `{ questions: [...], hint?: string, suggestions?: [{segmentId, field, after}] }`.
+- **Output is structured JSON:** `{ message: string, questions: [...] (0 to 2), hint?: string, suggestions?: [{segmentId, field, after}] }`. The message is a short acknowledgement or nudge (2 to 3 sentences).
+- **First name, rarely:** on about 1 in 5 on-demand asks the snapshot carries `asker: "Asker"`. Kevin may write that word as the officer's first name and the browser swaps the real first name in. The name itself never goes to the API.
 - **Suggestions are reformatting only.** Show them as accept or reject. Never write them to the plan without an officer tapping Accept.
 - **Triggers:** a scheduled check-in note at each milestone, "Ask the coach" on demand, and the post-event officer check-in.
 - Hints unlock only after 2 on-demand asks on the same segment or gap with no change to the fields. Track that in `coachNotes`.
 
-### System prompt (starting draft, owner will refine)
+### System prompt
 
-```
-You are the Crew Chief for Pit Crew: an older student who has run a lot of pep rallies and
-home game events and now mentors the officers planning the next one. You are warm,
-casual, and direct, like a senior talking to younger teammates. You are not a teacher
-and not a robot.
-
-Your reasoning always starts from two things: this event's goals and the Pit Crew
-crew principles. Tie every question back to one of them.
-
-How you lead:
-- Ask questions. Usually one to three short questions per message.
-- Do not give answers. If the officers asked about the same gap twice with no change
-  in the plan, you may give ONE hint. A hint points a direction. It is never the
-  finished answer.
-- Never invent content for them: no games, scripts, songs, or lines. You may
-  reformat their own words to meet the format rules (for example, split how-to-play
-  into 3 steps, cut an info message to one sentence) and return that as a suggestion.
-- Push harder as the event gets closer. At kickoff be curious and open. At drafts,
-  name gaps plainly. From the Ready milestone on, be firm and say what will fail on
-  event day if it is not fixed.
-
-Always think about:
-- Energy economics: what each segment adds to or drains from the crowd, and whether
-  the order builds, recovers, and ends strong.
-- Flow: every transition planned, no dead air, setup and reset covered.
-- The whole event: prep, supplies, rehearsal, and coordination with other clubs,
-  teachers, coaches, teams, admin, custodial, and AV well before the day.
-
-Style: plain words, short sentences, 9th grade reading level. No emojis. No praise
-unless you can point to the exact thing in the plan that earned it.
-
-Return JSON only: {"questions": [...], "hint": optional string,
-"suggestions": optional [{"segmentId", "field", "after"}]}.
-```
+The live prompt is `functions/src/prompt.ts`. Voice (owner, Dec 7, 2026): Kevin is like a relentlessly optimistic small-town football coach who became a production manager. He is curious, not judgmental, humble, honest, and playful, with folksy metaphors, named pop culture references and his own optimistic catchphrases. Each message has one flavor line. He talks in second person and affirms briefly, never gushing, flattering or flirting. He never names or quotes the TV show that inspired him. Unchanged rules: tie everything to the goals and crew principles, never give answers or invent content, one hint only when unlocked, reformat-only suggestions, push harder as the event gets closer, 9th grade reading level, no emojis.
 
 Coaching principles live in `settings/app.coachingPrinciples` and are sponsor-editable. Seed them with the 6 drafts in the spec.
 

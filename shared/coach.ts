@@ -8,18 +8,21 @@ import { MILESTONE_ORDER, daysBetween } from './milestones.js'
 import type { MilestoneKey, MilestoneStatus, PlanEvent, Segment, Team } from './types.js'
 
 export const QUESTION_MAX = 300
+export const MESSAGE_MAX = 400
+// Kevin writes this word where the asker's first name goes. Only the browser swaps the name in.
+export const ASKER = 'Asker'
 export const POST_EVENT_QUESTIONS = ['What slowed our planning down?', 'What should next event’s planners do differently?']
 
 // Fields the coach may reformat. Only the officers' own words, never new content.
 export const SUGGESTIBLE = ['title', 'howToPlay', 'winCondition', 'crowdAction', 'transitionOut', 'startCue', 'keyMessage', 'players', 'performers', 'speaker'] as const
 export type SuggestibleField = (typeof SUGGESTIBLE)[number]
 
-export type CoachPerson = { id: string; displayName: string; role: string; team: Team | null }
+export type CoachPerson = { id: string; displayName: string; firstName?: string; role: string; team: Team | null }
 export type CoachTask = { title: string; ownerUid?: string; ownerTeam?: Team; dueAt?: string; size: string; segmentId?: string | null; done: boolean }
 export type CoachPartner = { partner: string; partnerType: string; need: string; askBy?: string; status: string }
 export type CoachMilestone = { key: MilestoneKey; dueDate: string; status: MilestoneStatus }
 
-export type CoachReply = { questions: string[]; hint: string | null; suggestions: { segmentId: string; field: string; after: string }[] }
+export type CoachReply = { message?: string; questions: string[]; hint: string | null; suggestions: { segmentId: string; field: string; after: string }[] }
 export type Suggestion = { segmentId: string; field: SuggestibleField; before: string; after: string; status: 'open' | 'accepted' | 'rejected' }
 
 // ---------- Labels ----------
@@ -69,6 +72,15 @@ export class Labeler {
   partner(type: string, name: string): string {
     const word = type === 'av' ? 'AV contact' : type.charAt(0).toUpperCase() + type.slice(1)
     return this.next(word, `p:${type}:${name.trim().toLowerCase()}`, name.trim())
+  }
+
+  // The word Kevin uses for the officer who asked, mapped to their first name for the browser.
+  asker(uid: string): string {
+    const p = this.people.find((x) => x.id === uid)
+    const first = p?.firstName?.trim() || p?.displayName?.trim().split(/\s+/)[0]
+    if (!first || first === 'Someone') return ''
+    this.labels[ASKER] = first
+    return ASKER
   }
 
   // Replaces any roster name typed into free text with that person's label.
@@ -155,7 +167,7 @@ function segmentView(s: Segment & { id: string }, n: number, L: Labeler, infoCap
   return base
 }
 
-export function buildSnapshot(input: SnapshotInput, extra: { focusSegmentId?: string | null; question?: string; hintAllowed: boolean; trigger: string; milestoneKey?: string }) {
+export function buildSnapshot(input: SnapshotInput, extra: { focusSegmentId?: string | null; question?: string; hintAllowed: boolean; trigger: string; milestoneKey?: string; askerUid?: string | null }) {
   const L = new Labeler(input.people)
   const ordered = inShowOrder(input.segments) as (Segment & { id: string })[]
   const segments = ordered.map((s, i) => segmentView(s, i + 1, L, input.infoCapMin))
@@ -208,6 +220,9 @@ export function buildSnapshot(input: SnapshotInput, extra: { focusSegmentId?: st
     officerQuestion: extra.question ? L.scrub(extra.question.slice(0, QUESTION_MAX)) : null,
     hintAllowed: extra.hintAllowed,
   }
+  // Only sometimes: the caller picks when Kevin may use the asker's first name.
+  const asker = extra.askerUid ? L.asker(extra.askerUid) : ''
+  if (asker) Object.assign(snapshot, { asker })
   return { snapshot, labels: L.labels }
 }
 
@@ -246,7 +261,7 @@ export function hintAllowed(previous: { fingerprint: string; hint?: string | nul
 
 const asText = (v: unknown) => (Array.isArray(v) ? v.join('\n') : typeof v === 'string' ? v : '')
 
-// Keeps what the rules allow: 1 to 3 questions, a hint only when unlocked, and suggestions that
+// Keeps what the rules allow: a short message, up to 3 questions, a hint only when unlocked, and suggestions that
 // reformat words already in the plan. Anything else is dropped, not trusted.
 // earlier: suggestions already offered in this event. One still waiting or rejected for the same
 // segment and field, with the field unchanged since, isn't offered again.
@@ -255,7 +270,8 @@ export function checkReply(
   segments: (Segment & { id: string })[],
   allowHint: boolean,
   opts: { focusSegmentId?: string | null; earlier?: Suggestion[] } = {},
-): { questions: string[]; hint: string | null; suggestions: Suggestion[] } {
+): { message: string; questions: string[]; hint: string | null; suggestions: Suggestion[] } {
+  const message = (reply.message ?? '').trim().slice(0, MESSAGE_MAX)
   const questions = (reply.questions ?? []).map((q) => q.trim()).filter(Boolean).slice(0, 3)
   const hint = allowHint && reply.hint?.trim() ? reply.hint.trim() : null
   const suggestions: Suggestion[] = []
@@ -271,7 +287,8 @@ export function checkReply(
     if ((opts.earlier ?? []).some((x) => x.segmentId === s.segmentId && x.field === s.field && x.status !== 'accepted' && x.before === before)) continue
     suggestions.push({ segmentId: s.segmentId, field: s.field as SuggestibleField, before, after, status: 'open' })
   }
-  return { questions: questions.length ? questions : ['What part of this plan are you least sure about right now?'], hint, suggestions: suggestions.slice(0, 3) }
+  const fallback = !message && !questions.length ? ['What part of this plan are you least sure about right now?'] : questions
+  return { message, questions: fallback, hint, suggestions: suggestions.slice(0, 3) }
 }
 
 // What an accepted suggestion writes to the segment.

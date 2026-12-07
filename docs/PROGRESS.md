@@ -20,6 +20,14 @@ This repo is public, so private details (calendar IDs, emails, billing) are not 
 - **Planned later, only when asked:** a Game Bank curation page and student game submissions (see the end of this file).
 - **Dev setup:** `npm run emulators`, then `node scripts/seedSettings.ts`, `node scripts/devUsers.ts` and `node scripts/importGames.ts` (with the spreadsheet in the folder), then `npm run dev`. In the emulator, Ask the coach uses the real key from Secret Manager and the real model on emulator data, so it costs a cent or two per ask.
 
+## Kevin the Crew Chief (Dec 7)
+
+- **Rename:** the coach is Kevin ("Ask Kevin", "Kevin the Crew Chief") on every screen and in every error. Code names (`askCoach`, `coachNotes`) stay.
+- **New voice (owner, Dec 7):** like a relentlessly optimistic small-town coach turned production manager. Folksy metaphors, named pop culture references and his own catchphrases, one flavor line per message. Short, second person, affirming but never gushing or flirty. He never names the show that inspired him. All the old hard rules stay (no answers, no invented content, one hint, reformat-only suggestions).
+- **Reply shape:** a new `message` (2 to 3 short sentences) before 0 to 2 questions. Old notes without a message still show their questions.
+- **First name:** on about 1 in 5 asks (`nameChance` in `askCoach`) the snapshot carries `asker: "Asker"`. Kevin may use it as a first name and the browser swaps in the asker's first name (`firstName`, or the first word of `displayName`). The real name never reaches the API.
+- **Voice test:** 11 prompts now, one with the first name. The last of 3 runs: all hard rules held, a few messages ran a little over 40 words, and named references (Marvel, Rocky) showed up. Tune the voice in `functions/src/prompt.ts`.
+
 ## Sports schedule (live since Dec 6)
 
 A read-only Sports tab for everyone signed in, outside the 6 phases. The athletic director updates a Google Sheet, and the owner's agent syncs it daily into the public repo `grannyconger/sports` (`winter.js`, winter basketball for now). The rest of the year comes from that repo's `index.html` season schedule.
@@ -77,7 +85,7 @@ A read-only Sports tab for everyone signed in, outside the 6 phases. The athleti
 - **JV and varsity:** when the schedule lists "JV & Varsity", it shows "JV 5:00 PM · Varsity 7:30 PM" (owner, Dec 7). A plan made from that game starts at the varsity time, 7:30 PM. The schedule's `team` field is now kept by the sync.
 - **Open Maps:** away and neutral games get an Open Maps button with Apple Maps, Google Maps or Waze. Home games never show directions (owner, Dec 7). Sponsors save gym addresses in Settings (`venueAddresses`). Without one, the maps search for "Gym, SC". GMC is built in: 138 West McElhaney Road, Taylors, SC 29687.
 - **Last updated:** the schedule footer shows when the sync last ran, in Eastern time.
-- **Crew Chief** is labelled AI powered on its card, in its sheet and in the Guide.
+- **Kevin the Crew Chief** is labelled AI powered on its card, in its sheet and in the Guide.
 - **Data note:** the owner says boys at home means girls away. The athletic director's data often lists both at home (Dec 9 vs GTC). The app shows the data as given. Fix it in the AD's sheet.
 
 ## Three-button bar, Library and Viewer lockdown (Dec 7, not deployed)

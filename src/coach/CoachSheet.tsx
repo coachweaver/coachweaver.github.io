@@ -17,6 +17,7 @@ export type CoachNote = {
   askedBy?: string
   question?: string
   milestoneKey?: MilestoneKey
+  message?: string
   questions: string[]
   hint: string | null
   suggestions: Suggestion[]
@@ -59,7 +60,7 @@ export function CoachSheet({ open, onClose, eventId, event, segments, focus, not
       await askCall({ eventId, ...(focus ? { segmentId: focus.id } : {}), ...(question.trim() ? { question: question.trim() } : {}) })
       setQuestion('')
     } catch (e) {
-      setError(callError(e, 'The Chief didn’t answer. Check your connection and try again in a minute.'))
+      setError(callError(e, 'Kevin didn’t answer. Check your connection and try again in a minute.'))
     } finally {
       setBusy(false)
     }
@@ -68,7 +69,7 @@ export function CoachSheet({ open, onClose, eventId, event, segments, focus, not
   return (
     <Sheet
       open={open}
-      title={focus ? `Crew Chief: ${focus.title || `segment ${number(focus.id)}`}` : 'Crew Chief'}
+      title={focus ? `Kevin: ${focus.title || `segment ${number(focus.id)}`}` : 'Kevin the Crew Chief'}
       onClose={onClose}
       busy={busy}
       footer={
@@ -79,7 +80,7 @@ export function CoachSheet({ open, onClose, eventId, event, segments, focus, not
             </p>
           )}
           <button className="button" onClick={ask} disabled={busy} aria-busy={busy}>
-            {busy ? 'The Chief is thinking…' : 'Ask the Chief'}
+            {busy ? 'Kevin is thinking…' : 'Ask Kevin'}
           </button>
         </>
       }
@@ -94,13 +95,13 @@ export function CoachSheet({ open, onClose, eventId, event, segments, focus, not
             maxLength={QUESTION_MAX}
             value={question}
             onChange={(e) => setQuestion(e.target.value)}
-            placeholder={focus ? 'Leave blank and the Chief looks at this segment' : 'Leave blank and the Chief looks at the whole plan'}
+            placeholder={focus ? 'Leave blank and Kevin looks at this segment' : 'Leave blank and Kevin looks at the whole plan'}
           />
         </label>
-        <p className="hint">The Crew Chief is AI powered. It answers with questions, not answers. It sees the plan with names swapped for labels like Officer A, and never sees honoree names.</p>
+        <p className="hint">Kevin the Crew Chief is AI powered. He nudges and asks questions but won’t write the plan for you. He sees the plan with names swapped for labels like Officer A, and never sees honoree names.</p>
 
         {shown.length === 0 ? (
-          <p className="hint">Nothing from the Chief yet{focus ? ' on this segment' : ''}.</p>
+          <p className="hint">Nothing from Kevin yet{focus ? ' on this segment' : ''}.</p>
         ) : (
           <ol className="coach-notes">
             {shown.map((n) => (
@@ -191,11 +192,16 @@ function NoteView({
           </button>
         </div>
       ) : (
-        <ul className="coach-questions">
-          {n.questions.map((q, i) => (
-            <li key={i}>{text(q)}</li>
-          ))}
-        </ul>
+        <>
+          {n.message && <p className="coach-message">{text(n.message)}</p>}
+          {n.questions.length > 0 && (
+            <ul className="coach-questions">
+              {n.questions.map((q, i) => (
+                <li key={i}>{text(q)}</li>
+              ))}
+            </ul>
+          )}
+        </>
       )}
       {n.hint && (
         <p className="coach-hint">

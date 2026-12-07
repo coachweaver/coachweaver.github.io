@@ -73,7 +73,7 @@ export function checkEnergyRules(r: AppSettings['energyRules']): string[] {
 export function checkPrinciples(list: string[]): string[] {
   const problems: string[] = []
   if (list.length === 0) problems.push('Keep at least one crew principle.')
-  if (list.length > 12) problems.push('Keep it to 12 principles or fewer, so the Chief can use them all.')
+  if (list.length > 12) problems.push('Keep it to 12 principles or fewer, so Kevin can use them all.')
   list.forEach((p, i) => {
     if (!p.trim()) problems.push(`Principle ${i + 1} is empty. Write it or remove it.`)
     if (p.length > 200) problems.push(`Principle ${i + 1} is over 200 characters. Shorten it.`)

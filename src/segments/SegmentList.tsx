@@ -120,7 +120,7 @@ export function SegmentList({
         </h2>
         {onAskCoachAll && (
           <button className="text-button" onClick={onAskCoachAll}>
-            Ask the Chief <span className="ai-tag">AI</span>
+            Ask Kevin <span className="ai-tag">AI</span>
           </button>
         )}
       </div>

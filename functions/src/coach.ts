@@ -28,6 +28,7 @@ export type ModelResult = { reply: CoachReply; inputTokens: number; outputTokens
 export type ModelCall = (snapshot: object) => Promise<ModelResult>
 
 const ReplySchema = z.object({
+  message: z.string(),
   questions: z.array(z.string()),
   hint: z.string().nullable(),
   suggestions: z.array(z.object({ segmentId: z.string(), field: z.enum(SUGGESTIBLE), after: z.string() })),
@@ -48,7 +49,7 @@ export function claudeCall(apiKey: string): ModelCall {
       messages: [{ role: 'user', content: JSON.stringify(snapshot) }],
     })
     if (res.stop_reason === 'refusal' || !res.parsed_output) {
-      throw new HttpsError('unavailable', 'The Chief couldn’t answer that one. Try asking a different way.')
+      throw new HttpsError('unavailable', 'Kevin couldn’t answer that one. Try asking a different way.')
     }
     return { reply: res.parsed_output, inputTokens: res.usage.input_tokens, outputTokens: res.usage.output_tokens }
   }
@@ -82,7 +83,7 @@ export async function loadPlan(eventId: string, today: string): Promise<Snapshot
     tasks: tasks.docs.map((d) => d.data() as SnapshotInput['tasks'][number]),
     partners: partners.docs.map((d) => d.data() as SnapshotInput['partners'][number]),
     milestones: milestones.docs.map((d) => d.data() as SnapshotInput['milestones'][number]),
-    people: people.docs.map((d) => ({ id: d.id, displayName: d.get('displayName'), role: d.get('role'), team: d.get('team') ?? null })),
+    people: people.docs.map((d) => ({ id: d.id, displayName: d.get('displayName'), firstName: d.get('firstName'), role: d.get('role'), team: d.get('team') ?? null })),
     principles: s.coachingPrinciples ?? [],
     infoCapMin: s.infoCapMin ?? 2,
     showMin: s.eventTypes?.pepRally?.showMin ?? 27,
@@ -105,8 +106,9 @@ const giveBackAsk = (today: string) => db().doc(`coachUsage/${today}`).set({ cou
 
 type Caller = { uid: string; token: Record<string, unknown> }
 
-export async function askCoach(caller: Caller, data: unknown, call: ModelCall, schoolDomain: string, now = Date.now()) {
-  if (!canUseCoach(caller.token, schoolDomain, now)) throw new HttpsError('permission-denied', 'Only officers and sponsors can ask the Crew Chief.')
+// nameChance: how often Kevin may use the asker's first name. Rare on purpose.
+export async function askCoach(caller: Caller, data: unknown, call: ModelCall, schoolDomain: string, now = Date.now(), nameChance = 0.2) {
+  if (!canUseCoach(caller.token, schoolDomain, now)) throw new HttpsError('permission-denied', 'Only officers and sponsors can ask Kevin.')
   const d = (data ?? {}) as { eventId?: unknown; segmentId?: unknown; question?: unknown }
   if (typeof d.eventId !== 'string' || !d.eventId || d.eventId.includes('/')) throw new HttpsError('invalid-argument', 'Pick an event.')
   const segmentId = typeof d.segmentId === 'string' && d.segmentId ? d.segmentId : null
@@ -130,10 +132,16 @@ export async function askCoach(caller: Caller, data: unknown, call: ModelCall, s
 
   const settings = (await db().doc('settings/app').get()).data() ?? {}
   if (!(await takeAsk(today, settings.coachDailyCap ?? 30))) {
-    throw new HttpsError('resource-exhausted', 'The Chief is out of asks for today. It resets at midnight.')
+    throw new HttpsError('resource-exhausted', 'Kevin is out of asks for today. He’s back at midnight.')
   }
 
-  const { snapshot, labels } = buildSnapshot(plan, { focusSegmentId: segmentId, question, hintAllowed: allowHint, trigger: 'onDemand' })
+  const { snapshot, labels } = buildSnapshot(plan, {
+    focusSegmentId: segmentId,
+    question,
+    hintAllowed: allowHint,
+    trigger: 'onDemand',
+    askerUid: Math.random() < nameChance ? caller.uid : null,
+  })
   let result: ModelResult
   try {
     result = await call(snapshot)
@@ -142,10 +150,10 @@ export async function askCoach(caller: Caller, data: unknown, call: ModelCall, s
     if (e instanceof HttpsError) throw e
     console.error('coach call failed', e)
     if (e instanceof Anthropic.AuthenticationError || e instanceof Anthropic.PermissionDeniedError) {
-      throw new HttpsError('failed-precondition', 'The Chief isn’t set up right. Ask a sponsor to check the API key.')
+      throw new HttpsError('failed-precondition', 'Kevin isn’t set up right. Ask a sponsor to check the API key.')
     }
-    if (e instanceof Anthropic.RateLimitError) throw new HttpsError('unavailable', 'The Chief is busy right now. Try again in a minute.')
-    throw new HttpsError('unavailable', 'The Chief didn’t answer. Try again in a minute.')
+    if (e instanceof Anthropic.RateLimitError) throw new HttpsError('unavailable', 'Kevin is busy right now. Try again in a minute.')
+    throw new HttpsError('unavailable', 'Kevin didn’t answer. Try again in a minute.')
   }
 
   const checked = checkReply(result.reply, plan.segments, allowHint, { focusSegmentId: segmentId, earlier: earlierSuggestions })
