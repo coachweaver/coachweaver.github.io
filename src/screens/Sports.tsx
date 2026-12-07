@@ -10,12 +10,12 @@ import { plannedEventFor } from '../sports/gameOptions'
 import type { PlanEvent } from '../../shared/types'
 import { todayInSchool } from '../../shared/milestones'
 import type { SportsGame } from '../../shared/sports'
-import { SportIcon } from '../sports/SportIcon'
+import { SportGlyph } from '../sports/SportIcon'
 import { mergeSchedule, STATUS_WORDS, type ShownGame, type SportsEdit } from '../sports/edits'
 import { GameEditSheet } from '../sports/GameEditSheet'
 import { auth } from '../firebase'
-import { filterSports, groupByDay, groupByWeek, matchup, timeLine, weekLabel, type GameFilters } from '../sports/weeks'
-import { seasonNote, seasonOf, upcomingSeasons } from '../sports/seasons'
+import { filterSports, groupByWeek, matchup, timeLine, weekLabel, type GameFilters } from '../sports/weeks'
+import { seasonNote, seasonOf, seasonShort, upcomingSeasons } from '../sports/seasons'
 
 type ScheduleDoc = { games?: SportsGame[]; generated?: string; syncedAt?: Timestamp; lastError?: string | null }
 
@@ -90,51 +90,48 @@ export function Sports() {
       )}
       <div className="sports-filters">
         {seasons.length > 0 && (
-          <fieldset className="choices">
-            <legend>Seasons</legend>
-            <div className="season-toggles">
-              {seasons.map((x) => {
-                const isOn = on.includes(x.name)
-                return (
-                  <button
-                    key={x.name}
-                    type="button"
-                    className={`season-toggle${isOn ? ' on' : ''}`}
-                    aria-pressed={isOn}
-                    disabled={isOn && on.length === 1}
-                    onClick={() => toggleSeason(x.name)}
-                  >
-                    <span className="season-name">
-                      <span className="season-mark" aria-hidden="true">{isOn ? '✓' : '+'}</span>
-                      {x.name}
-                    </span>
-                    <span className="season-note">{seasonNote(x, today)}</span>
-                  </button>
-                )
-              })}
-            </div>
+          <fieldset className="season-row">
+            <legend className="visually-hidden">Seasons</legend>
+            {seasons.map((x) => {
+              const isOn = on.includes(x.name)
+              return (
+                <button
+                  key={x.name}
+                  type="button"
+                  className={`season-toggle${isOn ? ' on' : ''}`}
+                  aria-pressed={isOn}
+                  aria-label={`${x.name}, ${seasonNote(x, today)}`}
+                  disabled={isOn && on.length === 1}
+                  onClick={() => toggleSeason(x.name)}
+                >
+                  <span className="season-mark" aria-hidden="true">{isOn ? '✓' : '+'}</span>
+                  <span className="season-name">{x.name}</span>
+                  <span className="season-note">{seasonShort(x, today)}</span>
+                </button>
+              )
+            })}
           </fieldset>
         )}
-        <div className="field">
-          <label className="field-label" htmlFor="sport-filter">Sport</label>
+        <div className="filter-row">
+          <label className="visually-hidden" htmlFor="sport-filter">Sport</label>
           <select id="sport-filter" className="input" value={f.sport} onChange={(e) => setF({ ...f, sport: e.target.value })}>
             <option value="">{sports.length === 2 ? 'Both sports' : 'All sports'}</option>
             {sports.map((x) => (
               <option key={x} value={x}>{x}</option>
             ))}
           </select>
+          <fieldset className="choices">
+            <legend className="visually-hidden">Where</legend>
+            <div className="segmented">
+              {(['', 'Home', 'Away'] as const).map((h) => (
+                <label key={h || 'both'} className="chip">
+                  <input type="radio" name="home-away" checked={f.homeAway === h} onChange={() => setF({ ...f, homeAway: h })} />
+                  <span>{h || 'Both'}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
         </div>
-        <fieldset className="choices">
-          <legend>Where</legend>
-          <div className="segmented">
-            {(['', 'Home', 'Away'] as const).map((h) => (
-              <label key={h || 'both'} className="chip">
-                <input type="radio" name="home-away" checked={f.homeAway === h} onChange={() => setF({ ...f, homeAway: h })} />
-                <span>{h || 'Both'}</span>
-              </label>
-            ))}
-          </div>
-        </fieldset>
       </div>
 
       <div key={`${f.sport}|${f.homeAway}|${on.join(',')}`} className={`sports-results${changed ? ' refreshed' : ''}`}>
@@ -159,61 +156,17 @@ export function Sports() {
           weeks.map((w) => (
             <section key={w.start} className="sports-week" aria-labelledby={`week-${w.start}`}>
               <h2 id={`week-${w.start}`} className="phase-title">{weekLabel(w.start, today)}</h2>
-              <ol className="day-list">
-                {groupByDay(w.games).map((d) => (
-                  <li key={d.date} className={`day-card${d.date === today ? ' today' : ''}${d.date < today ? ' past' : ''}`}>
-                    <p className="day-date">
-                      <span className="day-dow">{d.date === today ? 'Today' : dayName(d.date)}</span>
-                      <span className="day-num">{dayNum(d.date)}</span>
-                    </p>
-                    <ul className="day-games">
-                      {(d.games as ShownGame[]).map((g, i) => (
-                        <li key={`${g.sport}-${g.opponent}-${i}`} className={`day-game${g.status !== 'scheduled' ? ` status-${g.status}` : ''}`}>
-                          <SportIcon sport={g.sport} size="sm" />
-                          <span className="day-game-text">
-                            <span className="day-game-sport">
-                              {g.sport}
-                              {g.kind !== 'Game' && <span className="sports-kind"> · {g.kind}</span>}
-                            </span>
-                            <span className="sports-match">
-                              <span className="match-text">{matchup(g)}</span>
-                              <span className={`ha ${g.homeAway.toLowerCase()}`}>{g.homeAway}</span>
-                              {g.status !== 'scheduled' && <span className={`game-status ${g.status}`}>{STATUS_WORDS[g.status]}</span>}
-                            </span>
-                            <span className="day-game-meta">
-                              <strong>{timeLine(g)}</strong>
-                              {g.venue && !/not listed/i.test(g.venue) ? ` · ${g.venue}` : ''}
-                            </span>
-                            {(() => {
-                              // Home games never get directions: everyone knows the way to the Fire Pit.
-                              const p = g.homeAway === 'Home' ? null : placeFor(g.venue, saved)
-                              const plan = g.homeAway === 'Home' ? plannedEventFor(g, planned) : undefined
-                              if (!p && !plan && !canEdit) return null
-                              return (
-                                <span className="day-game-actions">
-                                  {p && (
-                                    <button className="text-button small maps-button" onClick={() => setPlace(p)}>
-                                      Open Maps
-                                    </button>
-                                  )}
-                                  {plan && (
-                                    <a className="plan-link" href={`#/events/${plan.id}`}>
-                                      Pit Crew plan
-                                    </a>
-                                  )}
-                                  {canEdit && (
-                                    <button className="text-button small" onClick={() => setEditing(g)} aria-label={`Edit ${g.sport} ${matchup(g)} on ${dayNum(g.date)}`}>
-                                      Edit{g.source !== 'synced' ? <span className="edited-note"> · {g.source === 'added' ? 'Added' : 'Edited'} by the crew</span> : null}
-                                    </button>
-                                  )}
-                                </span>
-                              )
-                            })()}
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
-                  </li>
+              <ol className="game-tiles">
+                {(w.games as ShownGame[]).map((g, i) => (
+                  <GameTile
+                    key={`${g.date}-${g.sport}-${g.opponent}-${i}`}
+                    g={g}
+                    today={today}
+                    place={g.homeAway === 'Home' ? null : placeFor(g.venue, saved)}
+                    plan={g.homeAway === 'Home' ? plannedEventFor(g, planned) : undefined}
+                    onMaps={setPlace}
+                    onEdit={canEdit ? () => setEditing(g) : undefined}
+                  />
                 ))}
               </ol>
             </section>
@@ -228,5 +181,75 @@ export function Sports() {
       <MapsSheet place={place} onClose={() => setPlace(null)} />
       {canEdit && <GameEditSheet game={editing} sports={sports} uid={auth.currentUser?.uid ?? ''} onClose={() => setEditing(null)} />}
     </div>
+  )
+}
+
+type TileProps = {
+  g: ShownGame
+  today: string
+  place: Place | null
+  plan?: { id: string }
+  onMaps: (p: Place) => void
+  onEdit?: () => void
+}
+
+// One game as a card: a header in the game's colour (ember for home games at the Fire Pit,
+// navy for away), with the sport's mark as a faint watermark, then the matchup and the time.
+// When the game has somewhere to go (its Pit Crew plan, or directions to an away gym) the whole
+// header is the way there, and its corner says where.
+function GameTile({ g, today, place, plan, onMaps, onEdit }: TileProps) {
+  const where = g.homeAway.toLowerCase()
+  const label = `${g.homeAway}${g.kind !== 'Game' ? ` · ${g.kind}` : ''}`
+  const inner = (go?: string) => (
+    <>
+      <SportGlyph sport={g.sport} className="game-tile-mark" />
+      {go && (
+        <span className="game-tile-go" aria-hidden="true">
+          {go}
+        </span>
+      )}
+      <span className="game-tile-pill">{label}</span>
+      <span className="game-tile-title">{g.sport}</span>
+    </>
+  )
+  const what = `${g.sport} ${matchup(g)}, ${dayNum(g.date)}`
+  const header = plan ? (
+    <a className="game-tile-head" href={`#/events/${plan.id}`} aria-label={`${what}. Open the Pit Crew plan`}>
+      {inner('Plan →')}
+    </a>
+  ) : place ? (
+    <button type="button" className="game-tile-head" onClick={() => onMaps(place)} aria-label={`${what}. Open Maps`}>
+      {inner('Maps ↗')}
+    </button>
+  ) : (
+    <div className="game-tile-head">{inner()}</div>
+  )
+  const venue = g.venue && !/not listed/i.test(g.venue) ? g.venue : ''
+  return (
+    <li className={`game-tile ${where}${g.status !== 'scheduled' ? ` status-${g.status}` : ''}${g.date === today ? ' today' : ''}`}>
+      {header}
+      <div className="game-tile-body">
+        <p className="game-tile-match">
+          <span className="match-text">{matchup(g)}</span>
+          {g.status !== 'scheduled' && <span className={`game-status ${g.status}`}>{STATUS_WORDS[g.status]}</span>}
+        </p>
+        <p className="game-tile-when">
+          <span className="game-tile-day">{g.date === today ? 'Today' : `${dayName(g.date)}, ${dayNum(g.date)}`}</span>
+          {timeLine(g)
+            .split(' · ')
+            .map((t) => (
+              <span key={t} className="game-tile-time">
+                {t}
+              </span>
+            ))}
+          {venue && <span className="game-tile-venue">{venue}</span>}
+        </p>
+        {onEdit && (
+          <button className="text-button small game-tile-edit" onClick={onEdit} aria-label={`Edit ${what}`}>
+            Edit{g.source !== 'synced' ? <span className="edited-note"> · {g.source === 'added' ? 'Added' : 'Edited'} by the crew</span> : null}
+          </button>
+        )}
+      </div>
+    </li>
   )
 }

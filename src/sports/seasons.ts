@@ -48,3 +48,11 @@ export function seasonNote(s: Season, today: string): string {
   if (days < 7) return `Starts in ${days} days`
   return `Starts ${day(s.first)}`
 }
+
+// The short note on a season chip: "now", or the day it starts.
+export function seasonShort(s: Season, today: string): string {
+  if (s.first <= today) return 'now'
+  const days = daysBetween(today, s.first)
+  if (days === 1) return 'tomorrow'
+  return new Date(`${s.first}T12:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })
+}

@@ -60,6 +60,15 @@ const GLYPHS: Record<SportKind, ReactElement> = {
   other: <path d="M6 7h12M5 12h12M4 17h12" />,
 }
 
+// The glyph alone, with no tile: the faint watermark on a game card's header.
+export function SportGlyph({ sport, className }: { sport: string; className?: string }) {
+  return (
+    <svg className={className} aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+      {GLYPHS[sportKind(sport)]}
+    </svg>
+  )
+}
+
 export function SportIcon({ sport, size = 'md' }: { sport: string; size?: 'sm' | 'md' }) {
   const team = sportTeam(sport)
   return (

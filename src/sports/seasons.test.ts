@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { SportsGame } from '../../shared/sports'
-import { seasonNote, seasonOf, upcomingSeasons } from './seasons'
+import { seasonNote, seasonOf, seasonShort, upcomingSeasons } from './seasons'
 
 const g = (date: string, season: string, sport: string): SportsGame => ({
   date, sport, season, kind: 'Game', opponent: 'BMC', homeAway: 'Home', venue: 'GMC', time: '6:00 PM',
@@ -37,5 +37,11 @@ describe('sports seasons', () => {
     expect(seasonNote(spring, '2026-12-07')).toBe('Starts Feb 16')
     expect(seasonNote(spring, '2027-02-12')).toBe('Starts in 4 days')
     expect(seasonNote(spring, '2027-02-15')).toBe('Starts tomorrow')
+  })
+  it('gives a short note for the season chips', () => {
+    const [winter, spring] = upcomingSeasons(games, '2026-12-07')
+    expect(seasonShort(winter, '2026-12-07')).toBe('now')
+    expect(seasonShort(spring, '2026-12-07')).toBe('Feb 16')
+    expect(seasonShort(spring, '2027-02-15')).toBe('tomorrow')
   })
 })

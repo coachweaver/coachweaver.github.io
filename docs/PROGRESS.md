@@ -328,3 +328,9 @@ Not part of any phase yet. Build only when the owner asks.
 - **Game Bank curation page** in the club member view: go through the bank at meetings, remove games the club will never use, and tweak the rest (as in the original briefing).
 - **Game submissions:** students and club members submit new games, which get reviewed and added to the permanent bank.
 - **Watch out:** `scripts/importGames.ts` replaces every game from the spreadsheet and removes games not marked done. Once games are edited in the app, the import must stop overwriting them (or be retired) before it runs again.
+
+## Sports: game cards and short filters (Dec 7, 2026)
+
+- Each game is now a card with a coloured header, from the owner's reference card adapted to the brand: ember for home games, navy for away, the sport's mark as a large faint watermark on the logo's lean, a Home or Away pill and the sport in bold white Archivo. Two cards a row on a phone.
+- When a game has somewhere to go, the whole header is the link: "Plan →" opens the Pit Crew plan, "Maps ↗" opens directions to an away gym. The body holds the matchup, the day, the times (JV and Varsity on their own lines), the venue and Edit.
+- Filters fold into two 44px rows (about 96px, down from about 230): season chips ("✓ Winter now", "+ Spring Feb 16"), then the sport menu beside Both, Home and Away. The labels are hidden from sight but kept for screen readers.
