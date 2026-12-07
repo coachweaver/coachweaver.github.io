@@ -3,7 +3,13 @@
 The running log for Pit Crew Planner. Read this after `CLAUDE.md` at the start of a session.
 This repo is public, so private details (calendar IDs, emails, billing) are not kept here.
 
-## Start here next time (as of Dec 6, 2026)
+## Start here next time (as of Dec 7, 2026)
+
+- **Latest work (Dec 7, all live):** roster name and invite editing, the Plan tab redesign around the add slot, and the demo pep rally (see those sections below).
+- **Demo pep rally** is live at `#/events/demo-rally` for a club meeting. Remove it afterwards with `node scripts/demoRally.ts --remove --live`.
+- **Emulator health:** on Dec 7 the Firestore emulator slowed down (its debug log had grown huge) and a slow delete trigger kept removing a re-created doc. Restart the emulators and delete `firestore-debug.log` before the next session.
+- **Owner questions answered Dec 7, ideas waiting for a yes:** see "How tasks and the debrief work" below.
+- **Old notes below from Dec 6:**
 
 - Phases 1 to 5 are live at pitcrew.club (Phase 5, the AI coach, deployed Dec 6 after 4 voice test runs, the last with all hard rules holding).
 - Phase 6 (calendar sync and emails) was deployed Dec 6. Setup steps 1 to 4 and 6 are done.
@@ -262,6 +268,20 @@ Done once for Phase 2 on Dec 6. For a fresh project, or to repeat it: only when 
 
 - `scripts/demoRally.ts` builds a finished "Demo pep rally" (Jan 15, 2027, six Ready segments filling 26 minutes, the live show length, owned by the first sponsor) for showing the app at club meetings. Run it with `--live` for the real app and `--remove --live` to delete it.
 - Events with `demo: true` stay off the shared calendar and out of every email, and show a Demo label. Only scripts can set or clear the flag (rules test in `foundation.test.ts`).
+
+## How tasks and the debrief work (explained to the owner Dec 7)
+
+**Tasks.** Assigning a task never touches anyone's calendar. There's no calendar invite and no Google Task. The task lives in the app (the event's Tasks tab and the owner's My stuff, Assignments). The 7 a.m. `dailyEmails` job sends each person one email listing every task due within 2 days or overdue. A task given to a team reminds every member and officer on that team. Only the shared Pit Crew calendar gets entries: events, rehearsals, milestones and meetings, never tasks. Why: invites or edits to personal calendars are intrusive and hard to keep in sync, the school blocks some calendar sharing, and Google Tasks can't write to another person's list without each student connecting their account. Note: only people who have signed in at least once can be picked as owners. Not checked in code: whether invited members show in the picker before they sign in.
+
+Ideas offered, not built (owner to decide):
+1. Email the owner right away when a task is assigned, as well as the 7 a.m. reminder. Recommended, since it keeps names private.
+2. Put task due dates on the shared calendar (for example "Due: Bring the rope (student name)"). Simple, but it puts student names where more people can see them.
+
+**Debrief.** This is the club's feedback loop after each event. It's open for 2 days after the event ends, and members answer once. It asks three 1 to 5 ratings: crowd energy (the spec's main success measure, meant to rise across the semester), how ready they felt (is the planning system working), and how smooth the transitions were (is the run of show tight). It also asks two written questions: which segment landed best and why, and the first thing to change. Answers are anonymous even to sponsors (submissions are stored apart from answers), results stay hidden until 3 answers are in, and Viewers see averages only. The results are not sent to the Crew Chief, which runs its own post-event check-in with officers.
+
+Ideas offered, not built (owner to decide):
+1. Show crowd energy across events, so the semester trend is visible.
+2. Give the Crew Chief the debrief averages and written answers when officers plan the next event. This needs a privacy check: the written answers must contain no names before they go to the AI.
 
 ## Open questions for the owner
 
