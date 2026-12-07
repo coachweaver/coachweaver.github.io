@@ -6,8 +6,8 @@ This repo is public, so private details (calendar IDs, emails, billing) are not 
 ## Start here next time (as of Dec 6, 2026)
 
 - Phases 1 to 5 are live at pitcrew.club (Phase 5, the AI coach, deployed Dec 6 after 4 voice test runs, the last with all hard rules holding).
-- Phase 6 (calendar sync and emails) is built and passes the countdown check on the emulators. Not deployed. It needs the owner's setup steps first (see "Phase 6 setup and deploy").
-- **Next:** the owner does the Phase 6 setup, then deploys when ready. After that, all 6 phases are done.
+- Phase 6 (calendar sync and emails) was deployed Dec 6. Setup steps 1 to 4 and 6 are done.
+- **Next:** (1) the owner installs the Trigger Email extension (step 5). Until then, emails queue in `mail` and nothing is sent, and the extension won't send emails queued before it was installed. (2) Confirm the calendar works: edit the Jan 29 rally once in the app, then check that it shows `calendarEventIds` and that 7 entries appear on the Pit Crew calendar. If not, read the `calendarSync` logs (a 403 or 404 means the calendar isn't shared with the service account).
 - **Club setup:** give members their roles in Roster after they first sign in. New accounts start as Viewers.
 - **Planned later, only when asked:** a Game Bank curation page and student game submissions (see the end of this file).
 - **Dev setup:** `npm run emulators`, then `node scripts/seedSettings.ts`, `node scripts/devUsers.ts` and `node scripts/importGames.ts` (with the spreadsheet in the folder), then `npm run dev`. In the emulator, Ask the coach uses the real key from Secret Manager and the real model on emulator data, so it costs a cent or two per ask.
@@ -33,7 +33,7 @@ A read-only Sports tab for everyone signed in, outside the 6 phases. The athleti
 | 3. Planning core | Done (Dec 6, 2026) | All 8 features tested on the emulators, then deployed. 159 games imported |
 | 4. Rehearsal and after | Built (Dec 6, 2026), not deployed | Rehearsal timer, printable run sheet with lock, debrief. Tested on the emulators |
 | 5. AI coach | Done (Dec 6, 2026) | Key in Secret Manager as `ANTHROPIC_API_KEY`. Voice test passed on the hard rules. The owner can keep tuning the voice in `functions/src/prompt.ts` |
-| 6. Integrations | Built (Dec 6, 2026), not deployed | Countdown check passes on the emulators. Needs the setup steps below before deploying |
+| 6. Integrations | Deployed (Dec 6, 2026) | Countdown check passes on the emulators. The Trigger Email extension still needs installing, and the calendar needs one real check |
 
 ## What exists now
 
@@ -82,7 +82,7 @@ A read-only Sports tab for everyone signed in, outside the 6 phases. The athleti
   `ANTHROPIC_API_KEY=$(firebase functions:secrets:access ANTHROPIC_API_KEY --project pit-crew-planner) node scripts/voiceTest.mjs`
   10 prompts on a sample event. It checks the rules a computer can check, then prints each reply to read for voice.
 
-## Phase 6, integrations (built Dec 6, not deployed)
+## Phase 6, integrations (deployed Dec 6)
 
 - **Calendar sync** (`shared/calendar.ts`, `functions/src/calendar.ts`, `calendarSync`): when an event is created or its title, date, start time or phase boxes change, the shared "Pit Crew" calendar gets 7 entries. The event (timed if it has a start time: 30 minutes for a rally, the phase boxes or 2 hours for a home game) and one all-day entry per milestone. The Rehearsal milestone is the rehearsal entry. Entries are updated in place when the date moves and removed when the event is deleted. The ids are saved on the event in `calendarEventIds`, which the rules already keep the app from writing. On the emulators it only logs, so tests never touch the real calendar.
 - **Emails** (`shared/reminders.ts`, `functions/src/email.ts`): the functions only write to `mail`. The Trigger Email extension sends them. Each mail document has a fixed id, so a job that runs twice never sends twice.
