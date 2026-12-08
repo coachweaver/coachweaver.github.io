@@ -434,3 +434,5 @@ The owner said the Library home looked AI-made and every part of a game card loo
 ## Energy economics and example rallies (Dec 8, 2026)
 
 For the Dec 8 team meeting the owner removed the old demo rally (`events/demo-rally`). In its place, `scripts/exampleRallies.ts` builds a model rally and three bad ones (announcement sandwich, spectator show, wall of noise) as demo events on Apr 9, 2027, each also saved as a template. Kevin's prompt now carries the crew's version of the owner's energy economics research, for plans and game cards alike. The guide is `docs/energy-economics.md`. Possible next step: warnings the app can't raise yet, like a game whose crowd role is "watch" or a transition with no music, movement or MC line.
+
+Polish pass (Dec 8): three or more quiet or info segments in a row now give one warning naming them all, demo events drop the "In N days" countdown, the run sheet facts start at the time column on phones (about 15% shorter), the run sheet says Hype, and a single supply shows no ×1.
