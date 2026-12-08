@@ -12,6 +12,7 @@ import { NavBar, type Tab } from './NavBar'
 import { useRoute, type Route } from './useRoute'
 import { SpeedPlay } from '../speed/SpeedPlay'
 import { SpeedRoom } from '../speed/SpeedRoom'
+import { FeedbackButton } from '../feedback/FeedbackButton'
 
 const TITLES: Record<Tab, string> = { events: 'Plans', library: 'Library', mine: 'My stuff' }
 
@@ -65,6 +66,10 @@ export function AppShell({ user, onSignOut }: { user: User; onSignOut: () => voi
   if (tab === 'library' && club && librarySection !== 'home') back = { href: '#/library', label: 'Library' }
   if (gameId) back = route.rest === 'edit' ? { href: `#/library/games/${gameId}`, label: 'Game' } : { href: '#/library/games', label: 'Game Bank' }
 
+  // The Feedback pill floats on the three main screens (Plans, Library, My stuff), not on the
+  // pages under them, and not while previewing as a viewer.
+  const feedback = club && !mode.previewing && !back && mode.can('markOwnTaskDone')
+
   return (
     <div className={`shell${club ? '' : ' solo'}`}>
       {mode.previewing && (
@@ -92,13 +97,14 @@ export function AppShell({ user, onSignOut }: { user: User; onSignOut: () => voi
         {!club && !mode.previewing && <AccountButton user={user} onSignOut={onSignOut} />}
       </header>
 
-      <main className="screen">
+      <main className={`screen${feedback ? ' has-feedback' : ''}`}>
         {tab === 'events' && !eventId && <Events user={user} />}
         {eventId && <EventPage key={eventId} id={eventId} sub={route.sub} user={user} />}
         {tab === 'library' && <Library section={librarySection} gameId={gameId} gameEdit={route.rest === 'edit'} club={club} user={user} host={mode.can('manageClub')} />}
         {tab === 'mine' && <Mine section={mineSection} user={user} onSignOut={onSignOut} />}
       </main>
 
+      {feedback && <FeedbackButton uid={user.uid} />}
       {club && <NavBar current={tab} />}
     </div>
   )

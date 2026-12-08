@@ -9,7 +9,6 @@ import { teamsOf, type Segment } from '../../shared/types'
 import { StatusChip } from '../events/StatusChip'
 import { TYPE_LABELS } from '../segments/segmentWrites'
 import { TypeTag } from '../segments/TypeIcon'
-import { FeedbackButton } from '../feedback/FeedbackButton'
 import { FeedbackList } from '../feedback/FeedbackList'
 import { TeamRequests } from '../people/TeamRequests'
 
@@ -166,7 +165,6 @@ export function MyStuff({ user }: { user: User }) {
           <ul className="task-list">{done.map(row)}</ul>
         </details>
       )}
-      {isMember && <FeedbackButton uid={user.uid} />}
     </div>
   )
 }

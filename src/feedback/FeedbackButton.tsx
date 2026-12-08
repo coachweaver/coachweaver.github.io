@@ -4,7 +4,7 @@ import { db } from '../firebase'
 import { Sheet } from '../components/Sheet'
 import { FEEDBACK_KINDS, FEEDBACK_MAX, kindInfo, type FeedbackKind } from './feedbackKinds'
 
-// A small button in the corner of My stuff. It opens a sheet where anyone in the club sends a bug,
+// A small button in the corner of Plans, Library and My stuff. It opens a sheet where anyone in the club sends a bug,
 // an idea or feedback about the app, with their name on it. Sponsors read it on their My stuff.
 export function FeedbackButton({ uid }: { uid: string }) {
   const [open, setOpen] = useState(false)

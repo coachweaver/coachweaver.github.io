@@ -1,6 +1,6 @@
 # CLAUDE.md: Pit Crew Planner
 
-Build context for Claude Code. The full product spec is `Pit Crew Planner Spec.md`. If this file and the spec disagree, ask before building. Phase status, decisions and open questions live in `docs/PROGRESS.md`: read it at the start of each session and update it when a phase, decision or design choice changes. Also at the start of each session, run `node scripts/feedback.ts --live` and tell the owner about any open crew feedback (bugs, ideas, notes sent from the Feedback button on My stuff). It prints roles, never names, and saves nothing. This repo is public, so keep private details (calendar IDs, emails, billing) out of committed files.
+Build context for Claude Code. The full product spec is `Pit Crew Planner Spec.md`. If this file and the spec disagree, ask before building. Phase status, decisions and open questions live in `docs/PROGRESS.md`: read it at the start of each session and update it when a phase, decision or design choice changes. Also at the start of each session, run `node scripts/feedback.ts --live` and tell the owner about any open crew feedback (bugs, ideas, notes sent from the Feedback button on Plans, Library and My stuff). It prints roles, never names, and saves nothing. This repo is public, so keep private details (calendar IDs, emails, billing) out of committed files.
 
 ## What this is
 
@@ -123,7 +123,7 @@ playbook/{id}      kind (idea | theme | chant | note | link), title, details, li
                    of past events and game-day themes is built in the browser, not stored
 games/{gameId}     imported from Game Bank (see below)
 feedback/{id}      kind (bug | idea | feedback), text (≤2000), status (new | done), createdBy, createdAt,
-                   doneBy, doneAt. Sent from the Feedback button on My stuff, read by sponsors
+                   doneBy, doneAt. Sent from the Feedback button on Plans, Library and My stuff, read by sponsors
 mail/{id}          written by functions, sent by sendMail (delivery: {state, error})
 ```
 

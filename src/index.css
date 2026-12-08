@@ -791,6 +791,9 @@ ul.sports > li:last-child { border-bottom: 1px solid var(--line); }
 }
 .date-block > * { transform: skewX(calc(var(--slant) * -1)); }
 .date-block.homeGame { background: var(--ember); color: #ffffff; }
+/* The four teaching examples (scripts/exampleRallies.ts, ids example-…): white with a dotted edge,
+   so they read as practice, not real rallies. */
+.date-block.example { background: #ffffff; color: var(--navy); border: 2px dotted var(--navy); padding: 2px 0 4px; }
 .date-month { font-size: 0.75rem; line-height: 16px; font-weight: 600; }
 .date-day { font-family: var(--display); font-stretch: 125%; font-style: italic; font-weight: 800; font-size: 1.5rem; line-height: 1; font-variant-numeric: tabular-nums; }
 .event-main { display: grid; gap: 2px; min-width: 0; }
@@ -1995,7 +1998,7 @@ a.play-title { color: var(--link, var(--text)); }
 .feedback-fab:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 @media (hover: hover) and (pointer: fine) { .feedback-fab:hover { background: var(--bg); } }
 /* Room at the bottom so the pill never covers the last row. */
-.mystuff { padding-bottom: 64px; }
+.screen.has-feedback { padding-bottom: 96px; }
 .feedback-sent { margin: 0; font-size: 1rem; line-height: 24px; }
 .feedback-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
 .feedback-item { display: grid; gap: 8px; padding: 14px 16px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); box-shadow: inset 4px 0 0 var(--tn); }
