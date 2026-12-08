@@ -667,6 +667,25 @@ service cloud.firestore {
       allow delete: if isMember() && (resource.data.createdBy == request.auth.uid || isEditor());
     }
 
+    // ---------- Crew feedback ----------
+    // Bug reports, ideas and feedback about the app. Anyone in the club sends one with their
+    // name on it. Only sponsors read them and mark them done. Nobody edits the words after.
+    match /feedback/{id} {
+      allow read: if isSponsor();
+      allow create: if isMember()
+        && request.resource.data.keys().hasOnly(['kind', 'text', 'status', 'createdBy', 'createdAt'])
+        && request.resource.data.kind in ['bug', 'idea', 'feedback']
+        && request.resource.data.text is string
+        && request.resource.data.text.trim().size() > 0 && request.resource.data.text.size() <= 2000
+        && request.resource.data.status == 'new'
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.createdAt == request.time;
+      allow update: if isSponsor()
+        && onlyChanges(['status', 'doneBy', 'doneAt'])
+        && request.resource.data.status in ['new', 'done'];
+      allow delete: if isSponsor();
+    }
+
     // Every game card in one document. Speed Dating players (anyone at school) read it too.
     match /meta/gamesIndex {
       allow read: if isSchoolUser();

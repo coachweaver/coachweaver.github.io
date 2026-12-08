@@ -9,6 +9,8 @@ import { teamsOf, type Segment } from '../../shared/types'
 import { StatusChip } from '../events/StatusChip'
 import { TYPE_LABELS } from '../segments/segmentWrites'
 import { TypeTag } from '../segments/TypeIcon'
+import { FeedbackButton } from '../feedback/FeedbackButton'
+import { FeedbackList } from '../feedback/FeedbackList'
 
 // Everything with your name on it, across every upcoming event: your tasks, your team's
 // tasks, and the segments you own. Past events drop off.
@@ -116,6 +118,7 @@ export function MyStuff({ user }: { user: User }) {
   return (
     <div className="stack mystuff">
       {header}
+      {mode.can('manageClub') && <FeedbackList uid={user.uid} />}
       {groups.map(
         (g) =>
           g.items.length > 0 && (
@@ -161,6 +164,7 @@ export function MyStuff({ user }: { user: User }) {
           <ul className="task-list">{done.map(row)}</ul>
         </details>
       )}
+      {isMember && <FeedbackButton uid={user.uid} />}
     </div>
   )
 }

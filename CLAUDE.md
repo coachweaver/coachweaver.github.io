@@ -1,6 +1,6 @@
 # CLAUDE.md: Pit Crew Planner
 
-Build context for Claude Code. The full product spec is `Pit Crew Planner Spec.md`. If this file and the spec disagree, ask before building. Phase status, decisions and open questions live in `docs/PROGRESS.md`: read it at the start of each session and update it when a phase, decision or design choice changes. This repo is public, so keep private details (calendar IDs, emails, billing) out of committed files.
+Build context for Claude Code. The full product spec is `Pit Crew Planner Spec.md`. If this file and the spec disagree, ask before building. Phase status, decisions and open questions live in `docs/PROGRESS.md`: read it at the start of each session and update it when a phase, decision or design choice changes. Also at the start of each session, run `node scripts/feedback.ts --live` and tell the owner about any open crew feedback (bugs, ideas, notes sent from the Feedback button on My stuff). It prints roles, never names, and saves nothing. This repo is public, so keep private details (calendar IDs, emails, billing) out of committed files.
 
 ## What this is
 
@@ -39,6 +39,8 @@ Stored as Firebase custom claims (`role`), set only by a Sponsor-callable functi
 | Add a game (draft), add to the Playbook, upvote games | yes | yes | yes | no |
 | Approve crew games, log past game uses | yes | yes | no | no |
 | Set teams (several per person) | yes | yes | no | no |
+| Send feedback about the app (named) | yes | yes | yes | no |
+| Read crew feedback, mark it done | yes | no | no | no |
 | Assign roles, edit settings, manage roster | yes | no | no | no |
 
 Officer edit access applies to every segment, not only their own. A sponsor can turn on `settings/app.membersCanEdit` ("Members can edit plans", off by default): members then create and edit plans and mark Ready like officers (rules `canPlan()`, app `editPlan`), but never sign off, override, delete events, use Kevin on plans, or touch the roster, sports edits or templates (app `leadCrew`). People can be on up to 3 teams (`users.teams[]`, with `team` kept as the first). Officer roles expire on `settings/app.schoolYearEnd` unless carried over.
@@ -116,6 +118,8 @@ gameUses/{id}      gameId, date, note, addedBy. Past uses logged by hand (newer 
 playbook/{id}      kind (idea | theme | chant | note | link), title, details, link, createdBy. The archive
                    of past events and game-day themes is built in the browser, not stored
 games/{gameId}     imported from Game Bank (see below)
+feedback/{id}      kind (bug | idea | feedback), text (≤2000), status (new | done), createdBy, createdAt,
+                   doneBy, doneAt. Sent from the Feedback button on My stuff, read by sponsors
 mail/{id}          written by functions, sent by sendMail (delivery: {state, error})
 ```
 

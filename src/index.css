@@ -1950,3 +1950,27 @@ a.play-title { color: var(--link, var(--text)); }
 .team-filter-chip[aria-pressed='true'] { background: var(--tm, var(--accent)); border-color: var(--tm, var(--accent)); color: var(--on-accent); }
 .team-filter-chip.team-production[aria-pressed='true'], .team-filter-chip.team-gm[aria-pressed='true'], .team-filter-chip.team-promo[aria-pressed='true'] { color: #fff; }
 .game-actions-main .button { width: auto; flex: none; padding-inline: 24px; }
+
+/* ---------- Crew feedback ---------- */
+/* A small pill in the bottom right of My stuff, sitting just above the dock. */
+.feedback-fab {
+  position: fixed; z-index: 21; right: 16px; bottom: calc(env(safe-area-inset-bottom) + 92px);
+  display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px 0 13px;
+  border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--text);
+  font: inherit; font-size: 0.875rem; font-weight: 600; cursor: pointer;
+  box-shadow: 0 1px 1px rgb(0 0 0 / .05), 0 2px 2px rgb(0 0 0 / .05), 0 4px 4px rgb(0 0 0 / .05), 0 8px 8px rgb(0 0 0 / .05);
+  transition: transform 150ms cubic-bezier(0.32, 0.72, 0, 1), background-color 150ms ease;
+}
+.feedback-fab svg { color: var(--accent); }
+.feedback-fab:active { transform: scale(0.97); }
+.feedback-fab:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) { .feedback-fab:hover { background: var(--bg); } }
+/* Room at the bottom so the pill never covers the last row. */
+.mystuff { padding-bottom: 64px; }
+.feedback-sent { margin: 0; font-size: 1rem; line-height: 24px; }
+.feedback-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.feedback-item { display: grid; gap: 8px; padding: 14px 16px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); box-shadow: inset 4px 0 0 var(--tn); }
+.feedback-kind { justify-self: start; padding: 2px 10px; border-radius: 999px; background: var(--tn-tint); color: var(--tn-ink); font-size: 0.75rem; font-weight: 600; line-height: 18px; }
+.feedback-text { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 22px; text-wrap: pretty; }
+.feedback-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.feedback-foot .button { width: auto; flex: none; padding-inline: 20px; }
