@@ -1,11 +1,10 @@
-import type { ReactNode } from 'react'
 import { collection, doc } from 'firebase/firestore'
 import { db } from '../firebase'
 import { useLiveDoc, useLiveQuery } from '../lib/useFirestore'
 import { useMode } from '../shell/ModeContext'
 import { usePeople } from '../events/data'
 import { useAllGames } from '../games/crewGames'
-import { mergeSchedule, type SportsEdit, type ShownGame } from '../sports/edits'
+import { mergeSchedule, type SportsEdit } from '../sports/edits'
 import { nextGames } from '../sports/nextGame'
 import { SportGlyph } from '../sports/SportIcon'
 import { matchup } from '../sports/weeks'
@@ -19,21 +18,17 @@ function nowMinutes() {
   return Number(h) * 60 + Number(m)
 }
 
-function whenText(g: ShownGame, today: string) {
-  const d = new Date(`${g.date}T12:00:00Z`)
+function dayText(date: string, today: string) {
   const tomorrow = new Date(`${today}T12:00:00Z`)
   tomorrow.setUTCDate(tomorrow.getUTCDate() + 1)
-  const day =
-    g.date === today
-      ? 'Today'
-      : g.date === tomorrow.toISOString().slice(0, 10)
-        ? 'Tomorrow'
-        : d.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric', timeZone: 'UTC' })
-  return g.time ? `${day}, ${g.time}` : day
+  if (date === today) return 'Today'
+  if (date === tomorrow.toISOString().slice(0, 10)) return 'Tomorrow'
+  return new Date(`${date}T12:00:00Z`).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' })
 }
 
-// The Library's front door: the sports schedule up top with the next game, then one large
-// button for each part of the Library.
+// The Library's front door. The next game reads like the gym scoreboard: the opponent big, then
+// when, what time and where in cells. Below it, the two parts the crew opens most lead with their
+// count, and the rest is a short list.
 export function LibraryHome({ host }: { host: boolean }) {
   const mode = useMode()
   const schedule = useLiveDoc<{ games?: SportsGame[] }>(doc(db, 'sports', 'schedule'), [])
@@ -49,79 +44,107 @@ export function LibraryHome({ host }: { host: boolean }) {
   const days = new Map(dayDocs.status === 'ready' ? dayDocs.data.map((d) => [d.id, d]) : [])
   const drafts = bank.crew.filter((c) => c.status === 'draft').length
   const crewCount = people.list.filter((p) => p.onRoster || p.role === 'sponsor').length
+  const theme = next ? days.get(next.date)?.theme : undefined
+  const gamesN = bank.status === 'ready' ? bank.games.length : null
+  const playN = playbook.status === 'ready' ? playbook.data.length : null
 
   return (
     <div className="lib-home">
-      <a className="lib-hero" href="#/library/schedule">
-        <span className="lib-hero-top">
-          <span className="lib-hero-label">Sports schedule</span>
-          <span className="lib-hero-go" aria-hidden="true">
+      <a className="board" href="#/library/schedule" aria-label={next ? undefined : 'Sports schedule'}>
+        <span className="board-top">
+          <span>{next ? 'Next game' : 'Sports schedule'}</span>
+          <span className="board-go">
+            Schedule
             <Chevron />
           </span>
         </span>
         {schedule.status === 'loading' ? (
-          <span className="lib-hero-line">Loading the next game…</span>
+          <span className="board-empty">Loading the next game…</span>
         ) : next ? (
           <>
-            <span className="lib-hero-kicker">Next game</span>
-            <span className="lib-hero-game">
-              <SportGlyph sport={next.sport} className="lib-hero-glyph" />
-              <span className="lib-hero-text">
-                <span className="lib-hero-sport">
-                  {next.team ? `${next.team} ` : ''}
-                  {next.sport}
-                </span>
-                <span className="lib-hero-match">{matchup(next)}</span>
+            <span className="board-match">{matchup(next)}</span>
+            <span className="board-sport">
+              <SportGlyph sport={next.sport} className="board-glyph" />
+              {next.team ? `${next.team} ` : ''}
+              {next.sport}
+            </span>
+            <span className="board-cells">
+              <span className="board-cell">
+                <span className="board-cell-label">Day</span>
+                <span className="board-cell-value">{dayText(next.date, today)}</span>
+              </span>
+              <span className="board-cell">
+                <span className="board-cell-label">Time</span>
+                <span className="board-cell-value">{next.time || 'Not set'}</span>
+              </span>
+              <span className={`board-cell${next.homeAway === 'Home' ? ' home' : ''}`}>
+                <span className="board-cell-label">Where</span>
+                <span className="board-cell-value">{next.homeAway}</span>
               </span>
             </span>
-            <span className="lib-hero-when">
-              <span>{whenText(next, today)}</span>
-              <span className={`lib-hero-where${next.homeAway === 'Home' ? ' home' : ''}`}>{next.homeAway}</span>
-            </span>
-            {days.get(next.date)?.theme && <span className="lib-hero-theme">Theme: {days.get(next.date)!.theme}</span>}
+            {theme && <span className="board-theme">Theme: {theme}</span>}
             {nextHome && (
-              <span className="lib-hero-line">
-                Next home game: {nextHome.sport} {matchup(nextHome)}, {whenText(nextHome, today)}
+              <span className="board-next">
+                Next home game: {nextHome.sport} {matchup(nextHome)}, {dayText(nextHome.date, today)}
+                {nextHome.time ? ` at ${nextHome.time}` : ''}
               </span>
             )}
           </>
         ) : (
-          <span className="lib-hero-line">No games on the schedule right now. Tap to see the season.</span>
+          <span className="board-empty">No games on the schedule right now. Tap to see the season.</span>
         )}
       </a>
 
-      <div className="lib-tiles">
-        <Tile href="#/library/games" tone="green" title="Game Bank" text={bank.status === 'ready' && bank.games.length > 0 ? `${bank.games.length} games to run${drafts ? `, ${drafts} ${drafts === 1 ? 'draft' : 'drafts'} waiting` : ''}. Add your own.` : 'Games to run at rallies and breaks. Add your own.'} icon={<GamesIcon />} />
-        <Tile href="#/library/playbook" tone="gold" title="Playbook" text={playbook.status === 'ready' && playbook.data.length > 0 ? `${playbook.data.length} saved. Ideas, themes, chants and the archive.` : 'Ideas, themes, chants and the archive.'} icon={<BookIcon />} />
-        <Tile href="#/library/who" tone="sky" title="Who’s Who" text={crewCount ? `The ${crewCount} people in Pit Crew, their roles and teams.` : 'Everyone in Pit Crew, their roles and teams.'} icon={<PeopleIcon />} />
-        <Tile href="#/library/guide" tone="teal" title="Guide" text="How Pit Crew plans, from kickoff to debrief." icon={<CompassIcon />} />
-        {host && mode.can('manageClub') && <Tile href="#/library/speed" tone="pink" title="Speed dating" text="Run a session and read the results. Sponsors only." icon={<HeartIcon />} />}
+      <div className="lib-counts">
+        <a className="lib-count" href="#/library/games">
+          <span className="lib-count-n">{gamesN ?? ' '}</span>
+          <span className="lib-count-text">
+            <span className="lib-count-title">Game Bank</span>
+            <span className="lib-count-sub">{drafts ? `${drafts} ${drafts === 1 ? 'draft' : 'drafts'} waiting for approval` : 'Games to run. Add your own.'}</span>
+          </span>
+          <Chevron />
+        </a>
+        <a className="lib-count" href="#/library/playbook">
+          <span className="lib-count-n">{playN ?? ' '}</span>
+          <span className="lib-count-text">
+            <span className="lib-count-title">Playbook</span>
+            <span className="lib-count-sub">Ideas, themes, chants and the archive</span>
+          </span>
+          <Chevron />
+        </a>
       </div>
+
+      <ul className="lib-list">
+        <li>
+          <a href="#/library/who">
+            <span className="lib-list-title">Who’s Who</span>
+            <span className="lib-list-note">{crewCount ? `${crewCount} people` : ''}</span>
+            <Chevron />
+          </a>
+        </li>
+        <li>
+          <a href="#/library/guide">
+            <span className="lib-list-title">Guide</span>
+            <span className="lib-list-note">How we plan</span>
+            <Chevron />
+          </a>
+        </li>
+        {host && mode.can('manageClub') && (
+          <li>
+            <a href="#/library/speed">
+              <span className="lib-list-title">Speed dating</span>
+              <span className="lib-list-note">Sponsors</span>
+              <Chevron />
+            </a>
+          </li>
+        )}
+      </ul>
     </div>
   )
 }
 
-function Tile({ href, tone, title, text, icon }: { href: string; tone: string; title: string; text: string; icon: ReactNode }) {
-  return (
-    <a className={`lib-tile tone-${tone}`} href={href}>
-      <span className="lib-tile-icon" aria-hidden="true">
-        {icon}
-      </span>
-      <span className="lib-tile-title">{title}</span>
-      <span className="lib-tile-text">{text}</span>
-    </a>
-  )
-}
-
-const svg = (children: ReactNode) => (
-  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    {children}
+const Chevron = () => (
+  <svg className="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M9 5l7 7-7 7" />
   </svg>
 )
-const Chevron = () => svg(<path d="M9 5l7 7-7 7" />)
-// A trophy: the games people win.
-const GamesIcon = () => svg(<><path d="M8 4h8v5a4 4 0 0 1-8 0z" /><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8" /></>)
-const BookIcon = () => svg(<><path d="M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z" /><path d="M5 17a3 3 0 0 1 3-3h10M9 8h5" /></>)
-const PeopleIcon = () => svg(<><circle cx="9" cy="8" r="3.2" /><path d="M3 19c.6-3.3 3-5 6-5s5.4 1.7 6 5M16 5.2a3 3 0 0 1 0 5.6M18 14.4c1.6.7 2.6 2.2 3 4.6" /></>)
-const CompassIcon = () => svg(<><circle cx="12" cy="12" r="9" /><path d="M15.5 8.5l-2 5-5 2 2-5z" /></>)
-const HeartIcon = () => svg(<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" />)

@@ -1236,7 +1236,7 @@ ul.sports > li:last-child { border-bottom: 1px solid var(--line); }
 .event-kind .sport-icon svg { width: 18px; height: 18px; }
 
 /* ---------- Library ---------- */
-.game-page { gap: 12px; }
+.game-page { gap: 20px; }
 .game-page .event-name { margin: 0; text-wrap: balance; }
 a.game-card { color: inherit; text-decoration: none; }
 
@@ -1497,15 +1497,28 @@ button.add-slot:focus-visible { outline: 2px solid var(--focus); outline-offset:
 .seg-facts { padding-left: 0; }
 
 /* ---------- Game Bank cards ---------- */
-.game-face { display: grid; gap: 14px; min-width: 0; }
+.game-face { display: grid; gap: 16px; min-width: 0; }
 .game-one-liner { margin: 0; font-size: 1.375rem; line-height: 1.25; font-weight: 700; color: var(--text); text-wrap: balance; }
 .game-face.compact .game-one-liner { font-size: 1.25rem; }
-.game-who { margin: 0; display: flex; align-items: flex-start; gap: 8px; font-size: 0.9375rem; line-height: 22px; font-weight: 600; color: var(--text-2); }
-.game-who .people-icon { flex: none; margin-top: 3px; color: var(--green-ink); }
-.game-block.win p { margin: 0; }
-.game-bullets { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
-.holiday-tag { justify-self: start; display: inline-block; padding: 1px 8px; border-radius: 999px; background: var(--magenta-tint); color: var(--magenta-ink); font-size: 0.75rem; line-height: 18px; font-weight: 600; }
-.game-meta .holiday-tag { margin-left: 8px; }
+/* Who plays reads as a tag: a quiet well with the people icon, so it never passes for a step. */
+.game-who { justify-self: start; margin: 0; display: flex; align-items: flex-start; gap: 8px; padding: 6px 12px; border-radius: 8px; background: var(--well); font-size: 0.9375rem; line-height: 22px; font-weight: 600; color: var(--text-2); }
+.game-who .people-icon { flex: none; margin-top: 3px; color: var(--text-2); }
+.game-face h3 { margin: 0 0 8px; font-size: 0.875rem; line-height: 20px; font-weight: 700; color: var(--text-2); }
+/* How to win is the one coloured panel: what the crowd in the bleachers watches for. */
+.game-win { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; padding: 12px 16px; border-radius: 10px; background: var(--theme-tint); box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--gold) 45%, transparent); }
+.game-win .trophy-icon { margin-top: 1px; color: var(--orange-ink); }
+.game-win h3 { margin-bottom: 2px; color: var(--orange-ink); }
+.game-win p { margin: 0; font-size: 1rem; line-height: 1.4; font-weight: 600; color: var(--text); }
+.game-part { display: grid; min-width: 0; }
+/* Steps are a sequence, so they're numbered, each number on the logo's slant. */
+.game-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.game-steps li { display: grid; grid-template-columns: 32px minmax(0, 1fr); align-items: start; gap: 10px; font-size: 0.9375rem; line-height: 22px; color: var(--text); }
+.step-n { display: grid; place-items: center; margin-left: 4px; width: 24px; height: 22px; border-radius: 4px; background: var(--accent); color: var(--on-accent); transform: skewX(var(--slant)); }
+.step-n span { transform: skewX(calc(var(--slant) * -1)); font-size: 0.8125rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.game-part.rules h3 { color: var(--ember-text); }
+.game-rules { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.game-rules li { position: relative; padding-left: 20px; font-size: 0.9375rem; line-height: 22px; color: var(--text); }
+.game-rules li::before { content: ''; position: absolute; left: 4px; top: 5px; width: 5px; height: 12px; border-radius: 1px; background: var(--ember-text); transform: skewX(var(--slant)); }
 .game-source { display: grid; gap: 4px; padding: 12px; border-radius: 6px; background: var(--well); font-size: 0.875rem; line-height: 20px; color: var(--text-2); }
 .game-source p { margin: 0; }
 .speed-banner { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-radius: 8px; background: var(--pink-tint); color: var(--pink-ink); text-decoration: none; box-shadow: inset 5px 0 0 var(--pink); }
@@ -1523,13 +1536,36 @@ button.add-slot:focus-visible { outline: 2px solid var(--focus); outline-offset:
 .speed-message { align-self: center; display: grid; gap: 12px; padding: 24px 0; }
 .speed-message h2 { margin: 0; font-family: var(--display); font-style: italic; font-weight: 800; font-size: 1.75rem; line-height: 1.15; color: var(--text); text-wrap: balance; }
 .speed-message p { margin: 0; font-size: 1rem; line-height: 24px; color: var(--text-2); }
-.speed-progress { margin: 0; font-weight: 600; color: var(--text) !important; }
+.speed-progress { display: grid; gap: 8px; }
+.speed-progress p { margin: 0; font-size: 0.9375rem; line-height: 1.4; font-weight: 600; color: var(--text) !important; }
+.speed-bar { height: 10px; border-radius: 5px; background: var(--well); overflow: hidden; }
+.speed-bar span { display: block; height: 100%; min-width: 10px; border-radius: 5px; background: var(--accent); transform: skewX(0); transition: width 300ms cubic-bezier(0.77, 0, 0.175, 1); }
+/* The lobby leads with how many are in, scoreboard size, then what a round asks of you. */
+.speed-lobby { align-self: center; display: grid; gap: 12px; padding: 24px 0; }
+.speed-lobby h2 { margin: 8px 0 0; font-size: 1.5rem; line-height: 1.2; font-weight: 700; color: var(--text); text-wrap: balance; }
+.speed-lobby p { margin: 0; font-size: 1rem; line-height: 1.5; color: var(--text-2); }
+.lobby-count { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; font-weight: 600; color: var(--text-2) !important; }
+.lobby-n { font-family: var(--display); font-style: italic; font-stretch: 112%; font-weight: 800; font-size: 5rem; line-height: 1; letter-spacing: -0.022em; font-variant-numeric: tabular-nums; color: var(--text); }
+.lobby-votes { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.lobby-votes .vote-pill { padding: 4px 12px; font-size: 0.9375rem; }
+@media (prefers-reduced-motion: reduce) { .pip, .speed-bar span { transition: none; } }
 .speed-saving { margin: 8px 0 0; font-size: 0.8125rem; color: var(--text-3); text-align: center; }
 
 .speed-card { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 12px; min-height: 0; height: 100%; max-height: 760px; outline: none; }
-.speed-card.reasons { grid-template-rows: auto auto auto auto 1fr; }
-.speed-count { margin: 0; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 0.8125rem; line-height: 20px; font-weight: 600; color: var(--text-3); }
-.speed-card-body { overflow-y: auto; overscroll-behavior: contain; padding: 16px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); box-shadow: inset 0 4px 0 var(--pink); }
+.speed-card.reasons { grid-template-rows: none; align-content: start; gap: 16px; }
+.speed-card.reasons .speed-buttons { align-self: start; margin-top: 8px; }
+.speed-why-head { display: grid; gap: 4px; justify-items: start; }
+.speed-why-head .hint { margin: 0; }
+.speed-count { margin: 0; display: flex; align-items: center; gap: 12px; font-size: 0.8125rem; line-height: 20px; font-weight: 600; color: var(--text-2); }
+/* One slanted mark per date, on the logo's lean. Done ones take their vote colour. */
+.date-pips { list-style: none; margin: 0; padding: 0 4px; display: flex; gap: 6px; }
+.pip { width: 22px; height: 12px; border-radius: 3px; background: var(--well); box-shadow: inset 0 0 0 1px var(--line); transform: skewX(var(--slant)); transition: background-color 200ms ease; }
+.pip.now { background: transparent; box-shadow: inset 0 0 0 2px var(--text); }
+.pip.keep { background: #0a7e3a; box-shadow: none; }
+.pip.revise { background: #fdb03b; box-shadow: none; }
+.pip.scrap { background: #b3262e; box-shadow: none; }
+.date-of { margin-left: auto; font-variant-numeric: tabular-nums; color: var(--text-3); }
+.speed-card-body { overflow-y: auto; overscroll-behavior: contain; padding: 16px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); }
 .speed-card-body .game-face { gap: 12px; }
 .speed-buttons { display: grid; gap: 8px; align-self: end; }
 .vote-buttons { grid-template-columns: 1fr; }
@@ -1546,10 +1582,11 @@ button.add-slot:focus-visible { outline: 2px solid var(--focus); outline-offset:
   .speed-card-body { padding: 12px; }
   .speed-card-body .game-face { gap: 8px; }
   .game-face.compact .game-one-liner { font-size: 1.125rem; }
-  .speed-card .game-block, .speed-card .game-who { font-size: 0.875rem; line-height: 20px; }
+  .speed-card .game-steps li, .speed-card .game-rules li, .speed-card .game-who { font-size: 0.875rem; line-height: 20px; }
+  .speed-card .game-win { padding: 8px 12px; }
   .vote-buttons { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
-.speed-why { margin: 0; font-size: 1.5rem; line-height: 1.2; font-weight: 700; color: var(--text); }
+.speed-why { margin: 4px 0 0; font-size: 1.5rem; line-height: 1.2; font-weight: 700; color: var(--text); }
 .reason-chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .reason-chips .chip span { min-height: 48px; }
 .speed-next { background: var(--accent); color: var(--on-accent); }
@@ -1647,7 +1684,7 @@ button.add-slot:focus-visible { outline: 2px solid var(--focus); outline-offset:
   .vote-button:active, .speed-next:active { transform: none; }
   .room-tile { transition: none; }
 }
-.speed-top .text-button { align-self: center; margin: 0; }
+.speed-top .text-button { display: inline-flex; align-items: center; align-self: center; margin: 0; }
 .speed-brand { white-space: nowrap; font-size: 0.9375rem; }
 .game-source a { color: var(--link); font-weight: 600; }
 
@@ -1770,15 +1807,29 @@ button.add-slot:focus-visible { outline: 2px solid var(--focus); outline-offset:
 .game-page-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .game-page-head .event-name { min-width: 0; overflow-wrap: anywhere; }
 .reel-list, .used-list, .line-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.reel-link { display: grid; gap: 2px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: inherit; text-decoration: none; min-height: 44px; }
-.reel-site { font-weight: 600; }
+.game-byline { margin: -4px 0 0; font-size: 0.875rem; line-height: 1.4; color: var(--text-3); }
+.game-face h3, .game-section h3 { margin: 0 0 8px; font-size: 0.875rem; line-height: 20px; font-weight: 700; color: var(--text-2); }
+.game-section { display: grid; min-width: 0; }
+/* A reel is a row you tap to watch: a play mark, the site, the address, and ↗ because it leaves the app. */
+.reel-link { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: inherit; text-decoration: none; min-height: 44px; transition: background-color 150ms ease; }
+.reel-link:active { background: var(--well); }
+.reel-play { color: var(--text); }
+.reel-text { display: grid; gap: 2px; min-width: 0; }
+.reel-site { font-weight: 600; line-height: 1.4; }
 .reel-url { font-size: 0.8125rem; line-height: 1.4; color: var(--text-3); overflow-wrap: anywhere; }
-.crew-notes { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--text-2); }
-.used-at { gap: 8px; }
+.reel-out { color: var(--text-3); font-size: 1rem; }
+@media (hover: hover) and (pointer: fine) { .reel-link:hover { background: var(--well); } }
+/* Notes are the crew's own words: a quiet well, set apart from the card above. */
+.game-notes-panel { padding: 12px 16px; border-radius: 10px; background: var(--well); }
+.crew-notes { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.9375rem; line-height: 1.5; color: var(--text); }
+.used-at { gap: 0; }
+.used-at .hint { margin: 0; }
 .used-list li { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
 .used-date { font-size: 0.875rem; color: var(--text-3); font-variant-numeric: tabular-nums; min-width: 96px; }
 .used-form { display: grid; gap: 12px; }
-.game-actions { display: grid; gap: 12px; padding-top: 8px; border-top: 1px solid var(--line); }
+/* The actions: the main ones together, Delete on its own row well away from them. */
+.game-actions { display: grid; gap: 24px; padding-top: 16px; border-top: 1px solid var(--line); }
+.game-actions-main { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; }
 .confirm-inline { display: grid; gap: 12px; }
 .confirm-inline p { margin: 0; }
 
@@ -1817,65 +1868,55 @@ a.play-title { color: var(--link, var(--text)); }
 @media print { .archive-pepRally, .archive-homeGame, .archive-gameDay { box-shadow: inset 4px 0 0 #888; } }
 
 /* ---------- Library home ---------- */
-.lib-home { display: grid; gap: 16px; }
-.lib-hero {
-  display: grid; gap: 10px;
-  padding: 18px 20px 20px;
+.lib-home { display: grid; gap: 24px; }
+/* The next game as the gym scoreboard: navy in both looks, the opponent big in the display face,
+   then Day, Time and Where in cells, with Where lit ember for a home game. */
+.board {
+  display: grid; gap: 8px;
+  padding: 16px 20px 20px;
   border-radius: 16px;
-  background: var(--navy);
-  color: #fff; text-decoration: none;
-  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.06), 0 2px 4px rgb(0 0 0 / 0.06), 0 12px 28px -6px rgb(7 51 131 / 0.16);
-  transition: transform 150ms cubic-bezier(0.32, 0.72, 0, 1);
+  background: var(--navy); color: #fff; text-decoration: none;
+  box-shadow: 0 1px 1px rgb(7 51 131 / 0.06), 0 2px 2px rgb(7 51 131 / 0.06), 0 4px 4px rgb(7 51 131 / 0.06), 0 8px 8px rgb(7 51 131 / 0.06);
+  transition: background-color 150ms ease;
 }
-.lib-hero:active { transform: scale(0.99); }
-.lib-hero:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
-.lib-hero-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.lib-hero-label { font-size: 1.25rem; line-height: 1.25; font-weight: 700; }
-.lib-hero-go { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: rgb(255 255 255 / 0.14); }
-.lib-hero-kicker { font-size: 0.8125rem; line-height: 1.4; font-weight: 700; color: var(--gold); margin-top: 4px; }
-.lib-hero-game { display: flex; align-items: center; gap: 14px; }
-.lib-hero-glyph { flex: none; width: 44px; height: 44px; padding: 8px; border-radius: 12px; background: rgb(255 255 255 / 0.12); }
-.lib-hero-text { display: grid; gap: 2px; min-width: 0; }
-.lib-hero-sport { font-size: 0.9375rem; line-height: 1.4; color: var(--columbia); }
-.lib-hero-match { font-size: 1.5rem; line-height: 1.2; font-weight: 800; overflow-wrap: anywhere; }
-.lib-hero-when { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; font-size: 1rem; line-height: 1.4; font-weight: 600; }
-.lib-hero-where { padding: 2px 10px; border-radius: 999px; background: rgb(255 255 255 / 0.16); font-size: 0.8125rem; line-height: 1.4; }
-.lib-hero-where.home { background: var(--ember); }
-.lib-hero-theme { font-size: 0.9375rem; line-height: 1.4; color: var(--gold); font-weight: 600; }
-.lib-hero-line { font-size: 0.875rem; line-height: 1.4; color: var(--columbia); padding-top: 10px; border-top: 1px solid rgb(255 255 255 / 0.16); }
+.board:active { background: #0a3d99; }
+.board:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.board-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 28px; font-size: 0.875rem; line-height: 20px; font-weight: 600; color: var(--columbia); }
+.board-go { display: inline-flex; align-items: center; gap: 2px; color: #fff; }
+.board-match { margin-top: 4px; font-family: var(--display); font-style: italic; font-stretch: 112%; font-weight: 800; font-size: 2.25rem; line-height: 1.05; letter-spacing: -0.01em; overflow-wrap: anywhere; text-wrap: balance; }
+.board-sport { display: flex; align-items: center; gap: 8px; font-size: 0.9375rem; line-height: 1.4; color: var(--columbia); }
+.board-glyph { flex: none; width: 20px; height: 20px; }
+.board-cells { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
+.board-cell { display: grid; gap: 2px; align-content: start; padding: 8px 10px 10px; border-radius: 8px; background: #05225a; }
+.board-cell.home { background: var(--ember); }
+.board-cell-label { font-size: 0.75rem; line-height: 16px; font-weight: 600; color: var(--columbia); }
+.board-cell.home .board-cell-label { color: #ffe3d3; }
+.board-cell-value { font-family: var(--display); font-style: italic; font-weight: 800; font-size: 1rem; line-height: 1.25; font-variant-numeric: tabular-nums; overflow-wrap: normal; }
+.board-theme { font-size: 0.9375rem; line-height: 1.4; font-weight: 600; color: var(--gold); }
+.board-next { margin-top: 4px; padding-top: 12px; border-top: 1px solid rgb(255 255 255 / 0.16); font-size: 0.875rem; line-height: 1.4; color: var(--columbia); }
+.board-empty { font-size: 1rem; line-height: 1.4; color: var(--columbia); }
+@media (hover: hover) and (pointer: fine) { .board:hover { background: #0a3d99; } }
 
-.lib-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.lib-tile {
-  display: grid; align-content: start; gap: 6px;
-  min-height: 156px; padding: 16px;
-  border-radius: 16px; border: 1px solid var(--tn-line);
-  background: var(--tn-tint); color: var(--text); text-decoration: none;
-  transition: transform 150ms cubic-bezier(0.32, 0.72, 0, 1), border-color 150ms ease;
-}
-.lib-tile:active { transform: scale(0.97); }
-.lib-tile:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
-.lib-tile-icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: var(--tn); color: var(--tn-on); margin-bottom: 6px; }
-.lib-tile-title { font-size: 1.0625rem; line-height: 1.3; font-weight: 700; color: var(--tn-ink); }
-.lib-tile-text { font-size: 0.875rem; line-height: 1.4; color: var(--text-2); }
-.lib-tiles > :last-child:nth-child(odd) { grid-column: 1 / -1; min-height: 0; }
-@media (hover: hover) and (pointer: fine) {
-  .lib-tile:hover { border-color: var(--tn); }
-  .lib-hero:hover .lib-hero-go { background: rgb(255 255 255 / 0.24); }
-}
-@media (prefers-reduced-motion: reduce) { .lib-tile, .lib-hero { transition: none; } }
-@media (min-width: 640px) { .lib-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } .lib-tiles > :last-child:nth-child(odd) { grid-column: auto; } }
-
-.tone-green { --tn: var(--green); --tn-on: #fff; --tn-tint: var(--green-tint); --tn-ink: var(--green-ink); --tn-line: color-mix(in oklch, var(--green) 22%, transparent); }
-.tone-teal { --tn: var(--teal); --tn-on: #fff; --tn-tint: var(--teal-tint); --tn-ink: var(--teal-ink); --tn-line: color-mix(in oklch, var(--teal) 22%, transparent); }
-.tone-pink { --tn: var(--pink); --tn-on: #fff; --tn-tint: var(--pink-tint); --tn-ink: var(--pink-ink); --tn-line: color-mix(in oklch, var(--pink) 22%, transparent); }
-.tone-gold { --tn: var(--gold); --tn-on: #4a2c00; --tn-tint: #fff4df; --tn-ink: #7a4a00; --tn-line: color-mix(in oklch, var(--gold) 40%, transparent); }
-.tone-sky { --tn: var(--cyan, #008ccd); --tn-on: #fff; --tn-tint: #e4f2fb; --tn-ink: var(--navy); --tn-line: color-mix(in oklch, #008ccd 22%, transparent); }
-:root[data-theme='dark'] .tone-gold { --tn-tint: #3a2c14; --tn-ink: #ffd08a; }
-:root[data-theme='dark'] .tone-sky { --tn-tint: #15324a; --tn-ink: #bbd9e8; }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) .tone-gold { --tn-tint: #3a2c14; --tn-ink: #ffd08a; }
-  :root:not([data-theme='light']) .tone-sky { --tn-tint: #15324a; --tn-ink: #bbd9e8; }
-}
+/* The two parts the crew opens most lead with their count, like a number on a jersey. */
+.lib-counts { display: grid; gap: 8px; }
+.lib-count { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 16px 16px 16px 20px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); color: var(--text); text-decoration: none; transition: background-color 150ms ease; }
+.lib-count:active { background: var(--well); }
+.lib-count:focus-visible, .lib-list a:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.lib-count-n { font-family: var(--display); font-style: italic; font-stretch: 112%; font-weight: 800; font-size: 2.5rem; line-height: 1; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; color: var(--text); }
+.lib-count-text { display: grid; gap: 2px; min-width: 0; }
+.lib-count-title { font-size: 1.0625rem; line-height: 1.3; font-weight: 700; }
+.lib-count-sub { font-size: 0.875rem; line-height: 1.4; color: var(--text-2); text-wrap: pretty; }
+.chev { flex: none; color: var(--text-3); }
+.board .chev { color: inherit; }
+/* The rest: a short list in one region. */
+.lib-list { list-style: none; margin: 0; padding: 0; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); overflow: hidden; }
+.lib-list li + li { border-top: 1px solid var(--line); }
+.lib-list a { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 16px 0 20px; color: var(--text); text-decoration: none; transition: background-color 150ms ease; }
+.lib-list a:active { background: var(--well); }
+.lib-list-title { font-size: 1rem; line-height: 1.4; font-weight: 600; }
+.lib-list-note { margin-left: auto; font-size: 0.875rem; line-height: 1.4; color: var(--text-3); font-variant-numeric: tabular-nums; }
+@media (hover: hover) and (pointer: fine) { .lib-count:hover, .lib-list a:hover { background: var(--well); } }
+@media (prefers-reduced-motion: reduce) { .board, .lib-count, .lib-list a { transition: none; } }
 
 /* ---------- My stuff header: never a blank page ---------- */
 .my-head { display: grid; gap: 8px; padding: 20px; border-radius: 16px; border: 1px solid var(--line); background: var(--surface); }
@@ -1891,9 +1932,10 @@ a.play-title { color: var(--link, var(--text)); }
 .my-next-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 0.875rem; line-height: 1.4; color: var(--text-2); }
 
 /* Polish pass, Dec 7 */
-.lib-hero-match, .my-head-title, .event-name, .empty-title, .set-heading, .section-title { text-wrap: balance; }
-.lib-tile-text, .my-head-text, .play-details, .empty-text { text-wrap: pretty; }
-.game-actions .text-button { justify-self: start; }
-.lib-hero-when, .my-next-meta, .drafts-count, .used-date { font-variant-numeric: tabular-nums; }
+.my-head-title, .event-name, .empty-title, .set-heading, .section-title { text-wrap: balance; }
+.my-head-text, .play-details, .empty-text { text-wrap: pretty; }
+.game-actions > .text-button { justify-self: start; }
+.my-next-meta, .drafts-count, .used-date { font-variant-numeric: tabular-nums; }
 .team-filter-chip[aria-pressed='true'] { background: var(--tm, var(--accent)); border-color: var(--tm, var(--accent)); color: var(--on-accent); }
 .team-filter-chip.team-production[aria-pressed='true'], .team-filter-chip.team-gm[aria-pressed='true'], .team-filter-chip.team-promo[aria-pressed='true'] { color: #fff; }
+.game-actions-main .button { width: auto; flex: none; padding-inline: 24px; }

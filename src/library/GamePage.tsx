@@ -69,19 +69,28 @@ function GameView({ game, crew, uid }: { game: Game; crew: CrewGame | null; uid:
         <h2 className="event-name">{game.title}</h2>
         <UpvoteButton big count={votes.tally.get(game.id) ?? 0} on={votes.mine.has(game.id)} onToggle={() => votes.toggle(game.id)} title={game.title} />
       </div>
-      {crew && <p className="hint">Added by {people.name(crew.createdBy)}{crew.status === 'approved' && crew.approvedBy ? `. Approved by ${people.name(crew.approvedBy)}.` : '.'}</p>}
+      {crew && (
+        <p className="game-byline">
+          Added by {people.name(crew.createdBy)}
+          {crew.status === 'approved' && crew.approvedBy ? `, approved by ${people.name(crew.approvedBy)}` : ''}
+        </p>
+      )}
 
       <GameFace game={game} />
 
       {crew && crew.links.length > 0 && (
-        <section className="game-block" aria-labelledby="reels">
+        <section className="game-section" aria-labelledby="reels">
           <h3 id="reels">Reels and videos</h3>
           <ul className="reel-list">
             {crew.links.map((l) => (
               <li key={l}>
                 <a className="reel-link" href={l} target="_blank" rel="noreferrer">
-                  <span className="reel-site">{reelSite(l) ?? 'Link'}</span>
-                  <span className="reel-url">{l.replace(/^https:\/\/(www\.)?/, '')}</span>
+                  <PlayIcon />
+                  <span className="reel-text">
+                    <span className="reel-site">{reelSite(l) ?? 'Link'}</span>
+                    <span className="reel-url">{l.replace(/^https:\/\/(www\.)?/, '')}</span>
+                  </span>
+                  <span className="reel-out" aria-hidden="true">↗</span>
                 </a>
               </li>
             ))}
@@ -89,7 +98,7 @@ function GameView({ game, crew, uid }: { game: Game; crew: CrewGame | null; uid:
         </section>
       )}
       {crew && crew.notes && (
-        <section className="game-block" aria-labelledby="notes">
+        <section className="game-section game-notes-panel" aria-labelledby="notes">
           <h3 id="notes">Notes</h3>
           <p className="crew-notes">{crew.notes}</p>
         </section>
@@ -109,21 +118,23 @@ function GameView({ game, crew, uid }: { game: Game; crew: CrewGame | null; uid:
       )}
       {crew && (canEdit || lead) && (
         <div className="game-actions">
-          {lead && draft && (
-            <button className="button" disabled={busy} onClick={() => run(() => approveGame(crew.id, uid), 'That didn’t approve. Check your connection and try again.')}>
-              Approve for the Game Bank
-            </button>
-          )}
-          {canEdit && (
-            <a className="button secondary" href={`#/library/games/${crew.id}/edit`}>
-              Edit game
-            </a>
-          )}
-          {lead && !draft && (
-            <button className="text-button" disabled={busy} onClick={() => run(() => sendBackToDraft(crew.id), 'That didn’t save. Try again.')}>
-              Move back to drafts
-            </button>
-          )}
+          <div className="game-actions-main">
+            {lead && draft && (
+              <button className="button" disabled={busy} onClick={() => run(() => approveGame(crew.id, uid), 'That didn’t approve. Check your connection and try again.')}>
+                Approve for the Game Bank
+              </button>
+            )}
+            {canEdit && (
+              <a className="button secondary" href={`#/library/games/${crew.id}/edit`}>
+                Edit game
+              </a>
+            )}
+            {lead && !draft && (
+              <button className="text-button" disabled={busy} onClick={() => run(() => sendBackToDraft(crew.id), 'That didn’t save. Try again.')}>
+                Move back to drafts
+              </button>
+            )}
+          </div>
           <DeleteGame
             busy={busy}
             show={lead || (draft && crew.createdBy === uid)}
@@ -135,6 +146,15 @@ function GameView({ game, crew, uid }: { game: Game; crew: CrewGame | null; uid:
         </div>
       )}
     </article>
+  )
+}
+
+function PlayIcon() {
+  return (
+    <svg className="reel-play" width="28" height="28" viewBox="0 0 28 28" aria-hidden="true" focusable="false">
+      <circle cx="14" cy="14" r="14" fill="currentColor" />
+      <path d="M11.5 9.5v9l7-4.5z" fill="var(--surface)" />
+    </svg>
   )
 }
 
@@ -188,7 +208,7 @@ function UsedAt({ gameId, uid, lead }: { gameId: string; uid: string; lead: bool
   }
 
   return (
-    <section className="game-block used-at" aria-labelledby="used-heading">
+    <section className="game-section used-at" aria-labelledby="used-heading">
       <h3 id="used-heading">{list.length === 0 ? 'Not played yet' : `Played ${list.length === 1 ? 'once' : `${list.length} times`}`}</h3>
       {list.length === 0 && <p className="hint">Once it runs at a pep rally or game, it shows here on its own.</p>}
       {list.length > 0 && (

@@ -420,3 +420,13 @@ Not part of any phase yet. Build only when the owner asks.
 
 - `#/library` is now a home screen: a large sports schedule card with the next game (and the next home game when that's a different one, plus the day's theme), then large tiles for the Game Bank, Playbook, Who's Who and Guide, and Speed dating for sponsors. The tab row is gone. Each section has its own title and a "‹ Library" back link. The schedule moved to `#/library/schedule`. Viewers still see only the schedule.
 - My stuff always opens on a header: "N to do" with what's overdue, or "You're all caught up" with how many you finished. Below it is an Up next card for the next event, with its countdown.
+
+## Scoreboard redesign: Library home, game cards, Speed Dating (Dec 8, 2026)
+
+The owner said the Library home looked AI-made and every part of a game card looked the same. Direction: every screen reads like the gym scoreboard, one big thing you'd see from the bleachers and the rest in small print. The logo's slant marks numbered steps and progress, nowhere else.
+
+- Library home: the next game is a navy scoreboard (opponent big, then Day, Time and Where cells, Where in ember for home games). Game Bank and Playbook lead with their count. Who's Who, Guide and Speed dating are a short list. The coloured tiles are gone.
+- Game card (Library, picker, Speed Dating): who plays as a tag, How to win as the one gold panel with a trophy, steps numbered on slanted markers, rules under an ember heading. Reels are rows with a play mark and ↗, notes sit in a quiet well, and Delete sits on its own row.
+- Speed Dating on phones: five slanted marks show the round and fill with each vote's colour, the lobby leads with the player count and shows the three votes, the reason screen asks "Why scrap it?" or "What needs work?" with Next right under it, and progress is a bar.
+- Game pages no longer link to the original Google Docs, which students can't open (owner, Dec 8).
+- Sign-in runs through www.pitcrew.club (repo variable switched Dec 8 after the owner added the redirect URI).

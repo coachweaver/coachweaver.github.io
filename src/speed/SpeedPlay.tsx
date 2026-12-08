@@ -101,13 +101,35 @@ function Session({ session, user, games }: { session: Session; user: User; games
   }
 
   const saving = pending ? <p className="speed-saving" role="status">Saving…</p> : null
-  const total = <p className="speed-progress">You’ve reviewed {progress}% of the games</p>
+  const total = (
+    <div className="speed-progress">
+      <div className="speed-bar" role="progressbar" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100} aria-label="Game Bank reviewed">
+        <span style={{ width: `${progress}%` }} />
+      </div>
+      <p>You’ve reviewed {progress}% of the Game Bank</p>
+    </div>
+  )
 
   if (phase === 'lobby') {
+    // You are in the lobby, so it never reads 0, even before your join has been counted.
+    const n = Math.max(1, session.playerCount ?? 1)
     return (
-      <Message title="Waiting for the host to start" text={`${session.playerCount ?? 1} ${(session.playerCount ?? 1) === 1 ? 'player has' : 'players have'} joined.`}>
-        <p className="hint">Each round deals you 5 games with the titles hidden. Mark each one Keep, Revise or Scrap.</p>
-      </Message>
+      <section className="speed-lobby" aria-labelledby="lobby-title">
+        <p className="lobby-count">
+          <span className="lobby-n">{n}</span>
+          <span>{n === 1 ? 'player' : 'players'} in the lobby</span>
+        </p>
+        <h2 id="lobby-title">Waiting for the host to start</h2>
+        <p>Each round deals you 5 games with the titles hidden. Read each card and pick one:</p>
+        <ul className="lobby-votes">
+          {(['keep', 'revise', 'scrap'] as Choice[]).map((c) => (
+            <li key={c} className={`vote-pill ${c}`}>
+              <ChoiceIcon choice={c} />
+              {CHOICE_LABELS[c]}
+            </li>
+          ))}
+        </ul>
+      </section>
     )
   }
 
@@ -128,6 +150,7 @@ function Session({ session, user, games }: { session: Session; user: User; games
           round={deal.round}
           position={openPos}
           size={deal.gameIds.length}
+          marks={deal.gameIds.map((id) => choiceOf(id))}
           onVote={(choice, reasons, note, seconds) => {
             setLocal(new Map(local).set(game.id, choice))
             castVote(session.id, { uid: user.uid, name: user.displayName ?? '', gameId: game.id, dealId: deal.id, choice, reasons, note, round: deal.round, position: openPos, seconds })
@@ -204,7 +227,7 @@ function Session({ session, user, games }: { session: Session; user: User; games
 }
 
 // One blind date: the card, then Keep, Revise or Scrap. Revise and Scrap ask why, optionally.
-function DateCard({ game, round, position, size, onVote }: { game: Game; round: number; position: number; size: number; onVote: (c: Choice, r: Reason[], note: string, seconds: number) => void }) {
+function DateCard({ game, round, position, size, marks, onVote }: { game: Game; round: number; position: number; size: number; marks: (Choice | undefined)[]; onVote: (c: Choice, r: Reason[], note: string, seconds: number) => void }) {
   const shownAt = useRef(Date.now())
   const [asking, setAsking] = useState<Choice | null>(null)
   const [reasons, setReasons] = useState<Reason[]>([])
@@ -245,10 +268,15 @@ function DateCard({ game, round, position, size, onVote }: { game: Game; round: 
   if (asking) {
     return (
       <section className="speed-card reasons" aria-labelledby="why" ref={cardRef} tabIndex={-1}>
-        <p className="speed-count">
-          Date {position + 1} of {size} · <span className={`vote-pill ${asking}`}><ChoiceIcon choice={asking} />{CHOICE_LABELS[asking]}</span>
-        </p>
-        <h2 id="why" className="speed-why">Why? (optional)</h2>
+        <DateCount round={round} position={position} marks={marks} />
+        <div className="speed-why-head">
+          <span className={`vote-pill ${asking}`}>
+            <ChoiceIcon choice={asking} />
+            {CHOICE_LABELS[asking]}
+          </span>
+          <h2 id="why" className="speed-why">{asking === 'scrap' ? 'Why scrap it?' : 'What needs work?'}</h2>
+          <p className="hint">Optional. Pick any that fit.</p>
+        </div>
         <div className="reason-chips" role="group" aria-labelledby="why">
           {REASONS.map((r) => (
             <label key={r} className="chip">
@@ -263,7 +291,7 @@ function DateCard({ game, round, position, size, onVote }: { game: Game; round: 
         </label>
         <div className="speed-buttons">
           <button className="button speed-next" onClick={next}>
-            Next
+            {position === size - 1 ? 'Finish the round' : 'Next date'}
           </button>
         </div>
       </section>
@@ -272,9 +300,7 @@ function DateCard({ game, round, position, size, onVote }: { game: Game; round: 
 
   return (
     <section className="speed-card" aria-label={`Date ${position + 1} of ${size}`} ref={cardRef} tabIndex={-1}>
-      <p className="speed-count">
-        {position === 0 ? `Round ${round}: ${size} blind dates · ` : ''}Date {position + 1} of {size}
-      </p>
+      <DateCount round={round} position={position} marks={marks} />
       <div className="speed-card-body">
         <GameFace game={game} compact />
       </div>
@@ -287,5 +313,23 @@ function DateCard({ game, round, position, size, onVote }: { game: Game; round: 
         ))}
       </div>
     </section>
+  )
+}
+
+// Where you are in the round: Round N, then one slanted mark per date. Done dates fill with their
+// vote colour, and the one you're on is outlined.
+function DateCount({ round, position, marks }: { round: number; position: number; marks: (Choice | undefined)[] }) {
+  return (
+    <div className="speed-count">
+      <span>Round {round}</span>
+      <ol className="date-pips" role="img" aria-label={`Date ${position + 1} of ${marks.length}`}>
+        {marks.map((c, i) => (
+          <li key={i} className={`pip${c ? ` ${c}` : ''}${i === position ? ' now' : ''}`} aria-hidden="true" />
+        ))}
+      </ol>
+      <span className="date-of">
+        {position + 1} of {marks.length}
+      </span>
+    </div>
   )
 }

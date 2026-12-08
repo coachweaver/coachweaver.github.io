@@ -14,7 +14,18 @@ export function PeopleIcon() {
   )
 }
 
+export function TrophyIcon() {
+  return (
+    <svg className="trophy-icon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M8 4h8v5a4 4 0 0 1-8 0z" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
+      <path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+    </svg>
+  )
+}
+
 // The card body, in the order players read it: the goal, who plays, how to win, how to play, rules.
+// Each part has its own look so it reads at a glance: the one-liner big, who plays as a tag, how to
+// win in gold (it's what the crowd watches), the steps numbered on the logo's slant, rules in ember.
 // No title here: Speed Dating deals it blind, and the Library puts the title above it.
 export function GameFace({ game, compact }: { game: Game; compact?: boolean }) {
   return (
@@ -27,25 +38,33 @@ export function GameFace({ game, compact }: { game: Game; compact?: boolean }) {
         </p>
       )}
       {game.howToWin && (
-        <div className="game-block win">
-          <h3>How to win</h3>
-          <p>{game.howToWin}</p>
+        <div className="game-win">
+          <TrophyIcon />
+          <div>
+            <h3>How to win</h3>
+            <p>{game.howToWin}</p>
+          </div>
         </div>
       )}
       {game.howToPlay.length > 0 && (
-        <div className="game-block">
+        <div className="game-part">
           <h3>How to play</h3>
-          <ul className="game-bullets">
+          <ol className="game-steps">
             {game.howToPlay.map((s, i) => (
-              <li key={i}>{s}</li>
+              <li key={i}>
+                <span className="step-n" aria-hidden="true">
+                  <span>{i + 1}</span>
+                </span>
+                <span>{s}</span>
+              </li>
             ))}
-          </ul>
+          </ol>
         </div>
       )}
       {game.rules.length > 0 && (
-        <div className="game-block">
+        <div className="game-part rules">
           <h3>Rules</h3>
-          <ul className="game-bullets">
+          <ul className="game-rules">
             {game.rules.map((s, i) => (
               <li key={i}>{s}</li>
             ))}
