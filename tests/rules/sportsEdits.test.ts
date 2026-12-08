@@ -54,10 +54,7 @@ describe('sports edits', () => {
     await assertFails(setDoc(doc(o, 'sportsEdits/x4'), edit('officer', { game: { ...game, opponent: '' } })))
     await assertFails(setDoc(doc(o, 'sportsEdits/x5'), edit('officer', { game: { ...game, extra: 1 } })))
     await assertFails(setDoc(doc(o, 'sportsEdits/x6'), edit('sponsor')))
-    await assertFails(setDoc(doc(o, 'sportsEdits/x7'), edit('officer', { game: { ...game, fee: 'x'.repeat(21) } })))
-  })
-  it('can carry an entry fee', async () => {
-    await assertSucceeds(setDoc(doc(as('officer'), 'sportsEdits/f1'), edit('officer', { game: { ...game, fee: '$5' } })))
+    await assertFails(setDoc(doc(o, 'sportsEdits/x7'), edit('officer', { game: { ...game, fee: '$5' } })))
   })
 })
 
@@ -76,6 +73,8 @@ describe('game day themes', () => {
     const o = as('officer')
     await assertFails(setDoc(doc(o, 'sportsDays/Dec-9'), day('officer')))
     await assertFails(setDoc(doc(o, 'sportsDays/2026-12-12'), day('officer', { theme: '' })))
+    await assertSucceeds(setDoc(doc(o, 'sportsDays/2026-12-13'), { fee: '$5', editedBy: 'officer', editedAt: serverTimestamp() }))
+    await assertFails(setDoc(doc(o, 'sportsDays/2026-12-12'), day('officer', { fee: 'x'.repeat(21) })))
     await assertFails(setDoc(doc(o, 'sportsDays/2026-12-12'), day('officer', { theme: 'x'.repeat(41) })))
     await assertFails(setDoc(doc(o, 'sportsDays/2026-12-12'), day('officer', { themeNote: 'x'.repeat(301) })))
     await assertFails(setDoc(doc(o, 'sportsDays/2026-12-12'), day('officer', { color: 'red' })))

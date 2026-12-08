@@ -13,8 +13,8 @@ const STATUSES: GameStatus[] = ['scheduled', 'canceled', 'postponed', 'hidden']
 
 // Officers and sponsors fix a game or add one. The twice-daily sync never overwrites this.
 // `game` is the game being edited, or 'new' to add one. The form has four parts, each marked
-// with its own lane colour: the game, where it is (with the entry fee), the game day theme
-// (shared by every game that date, so it sits on its own tinted panel), and its status.
+// with its own lane colour: the game, where it is, the game day (theme, its description and the
+// entry fee, shared by every game that date, so it sits on its own tinted panel), and status.
 export function GameEditSheet({
   game,
   sports,
@@ -34,17 +34,19 @@ export function GameEditSheet({
   const [tried, setTried] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string>()
-  // The theme belongs to the date, so a change is kept with the date it was made for.
-  const [themeEdit, setThemeEdit] = useState<{ date: string; theme: string; note: string } | null>(null)
+  // The game day belongs to the date, so a change is kept with the date it was made for.
+  const [dayEdit, setDayEdit] = useState<{ date: string; theme: string; note: string; fee: string } | null>(null)
   const validDate = /^\d{4}-\d{2}-\d{2}$/.test(d.date) ? d.date : ''
   const day = useLiveDoc<SportsDay>(validDate ? doc(db, 'sportsDays', validDate) : null, [validDate])
   const saved = validDate && day.status === 'ready' ? day.data : null
-  const theme = themeEdit?.date === validDate ? themeEdit.theme : (saved?.theme ?? '')
-  const note = themeEdit?.date === validDate ? themeEdit.note : (saved?.themeNote ?? '')
-  const setTheme = (p: { theme?: string; note?: string }) => setThemeEdit({ date: validDate, theme, note, ...p })
+  const mine = dayEdit?.date === validDate ? dayEdit : null
+  const theme = mine ? mine.theme : (saved?.theme ?? '')
+  const note = mine ? mine.note : (saved?.themeNote ?? '')
+  const fee = mine ? mine.fee : (saved?.fee ?? '')
+  const setDay = (p: { theme?: string; note?: string; fee?: string }) => setDayEdit({ date: validDate, theme, note, fee, ...p })
   useEffect(() => {
     setD(draftFrom(g))
-    setThemeEdit(null)
+    setDayEdit(null)
     setTried(false)
     setError(undefined)
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -69,11 +71,11 @@ export function GameEditSheet({
     setTried(true)
     if (problems.length > 0) return
     const base = { game: gameFrom(d, g), status: d.status, editedBy: uid, editedAt: serverTimestamp() }
-    const gameChanged = isNew || JSON.stringify({ ...d, fee: feeText(d.fee) }) !== JSON.stringify(draftFrom(g))
-    const next = dayToSave(theme, note)
-    const themeChanged = themeEdit?.date === validDate && JSON.stringify(next) !== JSON.stringify(saved ? dayToSave(saved.theme, saved.themeNote ?? '') : null)
+    const gameChanged = isNew || JSON.stringify(d) !== JSON.stringify(draftFrom(g))
+    const next = dayToSave(theme, note, fee)
+    const dayChanged = !!mine && JSON.stringify(next) !== JSON.stringify(saved ? dayToSave(saved.theme ?? '', saved.themeNote ?? '', saved.fee ?? '') : null)
     void run(async () => {
-      if (themeChanged) {
+      if (dayChanged) {
         const ref = doc(db, 'sportsDays', validDate)
         await (next ? setDoc(ref, { ...next, editedBy: uid, editedAt: serverTimestamp() }) : deleteDoc(ref))
       }
@@ -176,24 +178,10 @@ export function GameEditSheet({
           <span className="field-label">Gym or place</span>
           <input className="input" value={d.venue} onChange={(e) => set({ venue: e.target.value })} autoComplete="off" placeholder={d.homeAway === 'Home' ? 'GMC' : 'Landrum'} />
         </label>
-        <label className="field">
-          <span className="field-label">
-            Entry fee <span className="optional">Optional</span>
-          </span>
-          <input
-            className="input"
-            value={d.fee}
-            maxLength={20}
-            onChange={(e) => set({ fee: e.target.value })}
-            onBlur={() => set({ fee: feeText(d.fee) })}
-            autoComplete="off"
-            placeholder="$5 or Free"
-          />
-        </label>
       </section>
 
       <section className="form-section theme" aria-labelledby="ge-theme">
-        <h3 id="ge-theme" className="form-section-title">Game day theme</h3>
+        <h3 id="ge-theme" className="form-section-title">Game day</h3>
         <p className="hint">
           {validDate
             ? (() => {
@@ -201,13 +189,13 @@ export function GameEditSheet({
                 const n = gamesOn(validDate) + (g?.date === validDate ? 0 : 1)
                 return n > 1 ? `Shows on all ${n} games on ${longDay(validDate)}.` : `Shows on every game on ${longDay(validDate)}.`
               })()
-            : 'Pick the date first. The theme goes with the day.'}
+            : 'Pick the date first. The theme and fee go with the day.'}
         </p>
         <label className="field">
           <span className="field-label">
             Theme <span className="optional">Optional</span>
           </span>
-          <input className="input" value={theme} maxLength={THEME_MAX} disabled={!validDate} onChange={(e) => setTheme({ theme: e.target.value })} autoComplete="off" placeholder="Camo out" />
+          <input className="input" value={theme} maxLength={THEME_MAX} disabled={!validDate} onChange={(e) => setDay({ theme: e.target.value })} autoComplete="off" placeholder="Camo out" />
         </label>
         <label className="field">
           <span className="field-label">
@@ -218,10 +206,25 @@ export function GameEditSheet({
             value={note}
             maxLength={THEME_NOTE_MAX}
             disabled={!validDate || !theme.trim()}
-            onChange={(e) => setTheme({ note: e.target.value })}
+            onChange={(e) => setDay({ note: e.target.value })}
             placeholder="Wear camo or hunting orange. Face paint welcome."
           />
           <span className="hint">People tap the theme on the schedule to read this.</span>
+        </label>
+        <label className="field">
+          <span className="field-label">
+            Entry fee <span className="optional">Optional</span>
+          </span>
+          <input
+            className="input"
+            value={fee}
+            maxLength={20}
+            disabled={!validDate}
+            onChange={(e) => setDay({ fee: e.target.value })}
+            onBlur={() => setDay({ fee: feeText(fee) })}
+            autoComplete="off"
+            placeholder="$5 or Free"
+          />
         </label>
       </section>
 

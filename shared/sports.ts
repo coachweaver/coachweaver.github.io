@@ -14,7 +14,6 @@ export type SportsGame = {
   time: string // "6:00 PM", or '' when not set yet
   season: string
   team?: string // "JV", "Varsity" or "JV & Varsity", when the schedule says
-  fee?: string // entry fee, added by hand: "$5", "Free"
 }
 
 type RawEvent = Record<string, unknown>

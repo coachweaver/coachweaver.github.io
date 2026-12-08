@@ -192,7 +192,7 @@ function GameTile({ card, place, plan, day, onMaps, onEdit }: TileProps) {
   // One Edit per game on the card: a JV and varsity entry is one game with two starts.
   const games = card.starts.filter((x, i, all) => all.findIndex((y) => y.game === x.game) === i)
   const off = card.starts.every((x) => x.game.status === 'canceled')
-  const fee = card.game.fee || card.starts.find((x) => x.game.fee)?.game.fee
+  const fee = day?.fee
   return (
     <li className={`game-tile ${team}${off ? ' status-canceled' : ''}${card.starts.every((x) => x.game.status === 'hidden') ? ' status-hidden' : ''}`}>
       <div className="game-tile-head">

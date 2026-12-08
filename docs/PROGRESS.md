@@ -361,7 +361,7 @@ Not part of any phase yet. Build only when the owner asks.
 
 ## Game day themes and entry fees (Dec 7, 2026)
 
-- Officers and sponsors already edit and add games (rules: isEditor). The edit sheet is now four parts, each marked with a slanted lane in its own colour: The game (navy), Where (cyan), Game day theme (gold, on a soft gold panel because it covers the whole day) and Status (grey).
+- Officers and sponsors already edit and add games (rules: isEditor). The edit sheet is now four parts, each marked with a slanted lane in its own colour: The game (navy), Where (cyan), Game day theme (gold, on a soft gold panel because it covers the whole day: theme, description and entry fee) and Status (grey).
 - Theme and its description live in `sportsDays/{YYYY-MM-DD}` (`theme` up to 40, `themeNote` up to 300). One theme per date: saving it from any game updates every game that day, boys and girls alike. Clearing the theme deletes the doc. The sheet says how many games it shows on.
-- Entry fee is per game (`game.fee`, up to 20). It's cleaned on blur: "5" and "$5.00" become "$5", "0" and "free" become "Free". On a JV and Varsity card it shows once.
+- Entry fee is shared by the day too (`sportsDays.fee`, up to 20), so it shows on the boys and girls games alike. Cleaned on blur: "5" and "$5.00" become "$5", "0" and "free" become "Free". A day doc needs a theme or a fee.
 - Cards list place (pin), theme (gold flag) and fee (ticket) under the opponent. Each line shows only when it has a value. A theme with a description has an info mark. Tapping it opens a dark bubble under it, in place, so a narrow card can't cut it off. Tap again, tap anywhere else or press Escape to close it.

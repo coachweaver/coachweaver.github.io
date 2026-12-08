@@ -50,13 +50,12 @@ export type GameDraft = {
   venue: string
   team: '' | 'JV' | 'Varsity' | 'JV & Varsity'
   status: GameStatus
-  fee: string
 }
 
 export function draftFrom(g: ShownGame | null): GameDraft {
-  if (!g) return { date: '', time: '', sport: '', opponent: '', homeAway: 'Home', venue: 'GMC', team: '', status: 'scheduled', fee: '' }
+  if (!g) return { date: '', time: '', sport: '', opponent: '', homeAway: 'Home', venue: 'GMC', team: '', status: 'scheduled' }
   const team = (['JV', 'Varsity', 'JV & Varsity'] as const).find((t) => t.toLowerCase() === (g.team ?? '').toLowerCase()) ?? (/^varsity/i.test(g.team ?? '') ? 'Varsity' : '')
-  return { date: g.date, time: to24(g.time), sport: g.sport, opponent: g.opponent, homeAway: g.homeAway, venue: g.venue, team, status: g.status, fee: g.fee ?? '' }
+  return { date: g.date, time: to24(g.time), sport: g.sport, opponent: g.opponent, homeAway: g.homeAway, venue: g.venue, team, status: g.status }
 }
 
 function to24(time: string): string {
@@ -93,7 +92,6 @@ export function gameFrom(d: GameDraft, base: SportsGame | null): SportsGame {
     homeAway: d.homeAway,
     venue: (d.homeAway === 'Home' ? d.venue.trim() || 'GMC' : d.venue.trim()).slice(0, 80),
     ...(d.team ? { team: d.team } : {}),
-    ...(feeText(d.fee) ? { fee: feeText(d.fee) } : {}),
   }
 }
 

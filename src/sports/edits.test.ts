@@ -57,13 +57,9 @@ describe('entry fees and themes', () => {
     expect(feeText('$3 students')).toBe('$3 students')
     expect(feeText('  ')).toBe('')
   })
-  it('saves a fee only when there is one', () => {
-    const d = { ...draftFrom(null), date: '2026-12-09', sport: 'Boys Basketball', opponent: 'GTC' }
-    expect(gameFrom(d, null).fee).toBeUndefined()
-    expect(gameFrom({ ...d, fee: '5' }, null).fee).toBe('$5')
-  })
-  it('keeps a theme only when it has words', () => {
-    expect(dayToSave('  Camo   out ', ' Wear camo. ')).toEqual({ theme: 'Camo out', themeNote: 'Wear camo.' })
-    expect(dayToSave('', 'A note with no theme')).toBeNull()
+  it('keeps a day only when it has a theme or a fee', () => {
+    expect(dayToSave('  Camo   out ', ' Wear camo. ', '')).toEqual({ theme: 'Camo out', themeNote: 'Wear camo.', fee: '' })
+    expect(dayToSave('', 'A note with no theme', '5')).toEqual({ theme: '', themeNote: '', fee: '$5' })
+    expect(dayToSave('', 'A note with no theme', '')).toBeNull()
   })
 })
