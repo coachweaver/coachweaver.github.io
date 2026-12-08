@@ -40,10 +40,10 @@ export function groupByWeek(games: SportsGame[]): { start: string; games: Sports
   return groups
 }
 
-// "VS Palmetto" at home or a neutral site, "@ BMC" away.
+// "vs Palmetto" at home or a neutral site, "@ BMC" away.
 export function matchup(g: SportsGame): string {
   if (!g.opponent) return g.kind
-  return `${g.homeAway === 'Away' ? '@' : 'VS'} ${g.opponent}`
+  return `${g.homeAway === 'Away' ? '@' : 'vs'} ${g.opponent}`
 }
 
 // When JV and varsity play the same night, JV starts at 5:00 PM and varsity at 7:30 PM.

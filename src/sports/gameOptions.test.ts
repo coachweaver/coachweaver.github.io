@@ -7,10 +7,10 @@ const g = (over: Partial<SportsGame> = {}): SportsGame => ({
 })
 
 describe('home game picker', () => {
-  it('labels home games VS and away games @', () => {
-    expect(gameLabel(g())).toBe('Tue, Dec 15 · Girls Basketball VS Landrum')
+  it('labels home games vs and away games @', () => {
+    expect(gameLabel(g())).toBe('Tue, Dec 15 · Girls Basketball vs Landrum')
     expect(gameLabel(g({ homeAway: 'Away', opponent: 'Palmetto' }))).toBe('Tue, Dec 15 · Girls Basketball @ Palmetto')
-    expect(gameTitle(g())).toBe('Girls Basketball VS Landrum')
+    expect(gameTitle(g())).toBe('Girls Basketball vs Landrum')
   })
   it('reads 12-hour times into 24-hour ones', () => {
     expect(to24h('6:00 PM')).toBe('18:00')

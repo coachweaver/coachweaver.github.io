@@ -32,7 +32,7 @@ describe('sports weeks', () => {
     expect(days.map((d) => [d.date, d.games.length])).toEqual([['2026-12-08', 2], ['2026-12-10', 1]])
   })
   it('writes the matchup', () => {
-    expect(matchup(g('2026-12-08'))).toBe('VS BMC')
+    expect(matchup(g('2026-12-08'))).toBe('vs BMC')
     expect(matchup(g('2026-12-08', 'x', 'Away'))).toBe('@ BMC')
   })
 })
