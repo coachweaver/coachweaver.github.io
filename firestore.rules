@@ -133,6 +133,22 @@ service cloud.firestore {
       return d.get('title', null) == null || (d.title is string && d.title.size() <= 40);
     }
 
+    // The larger copy a profile photo was cut from, and where it was cut, so you can edit the crop
+    // later. Private: only its owner reads or writes it.
+    match /photoOriginals/{uid} {
+      allow read, delete: if isSchoolUser() && request.auth.uid == uid;
+      allow create, update: if isSchoolUser() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['data', 'crop', 'updatedAt'])
+        && request.resource.data.data is string
+        && request.resource.data.data.size() <= 900000
+        && request.resource.data.data.matches('data:image/jpeg;base64,[A-Za-z0-9+/=]+')
+        && request.resource.data.crop.keys().hasOnly(['x', 'y', 'side'])
+        && request.resource.data.crop.x is number
+        && request.resource.data.crop.y is number
+        && request.resource.data.crop.side is number
+        && request.resource.data.updatedAt == request.time;
+    }
+
     // Profile photos: a small JPEG, made on the phone, kept as text in one document per person.
     match /photos/{uid} {
       allow read: if isMember() || (isSchoolUser() && request.auth.uid == uid);

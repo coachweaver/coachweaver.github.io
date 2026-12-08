@@ -177,6 +177,23 @@ describe('users (roster): writing', () => {
     await assertFails(getDoc(doc(as('viewer'), `photos/${people.member.uid}`)))
   })
 
+  it('photo originals are private to their owner: a JPEG up to 900,000 characters and the crop', async () => {
+    const jpeg = 'data:image/jpeg;base64,' + 'A'.repeat(2000)
+    const crop = { x: 10, y: 20, side: 300 }
+    const mine = `photoOriginals/${people.member.uid}`
+    await assertSucceeds(setDoc(doc(as('member'), mine), { data: jpeg, crop, updatedAt: serverTimestamp() }))
+    await assertSucceeds(setDoc(doc(as('member'), mine), { data: 'data:image/jpeg;base64,' + 'A'.repeat(899000), crop, updatedAt: serverTimestamp() }))
+    await assertSucceeds(getDoc(doc(as('member'), mine)))
+    await assertFails(getDoc(doc(as('officer'), mine)))
+    await assertFails(getDoc(doc(as('sponsor'), mine)))
+    await assertFails(setDoc(doc(as('officer'), mine), { data: jpeg, crop, updatedAt: serverTimestamp() }))
+    await assertFails(setDoc(doc(as('member'), mine), { data: 'data:image/svg+xml;base64,AAAA', crop, updatedAt: serverTimestamp() }))
+    await assertFails(setDoc(doc(as('member'), mine), { data: 'data:image/jpeg;base64,' + 'A'.repeat(900001), crop, updatedAt: serverTimestamp() }))
+    await assertFails(setDoc(doc(as('member'), mine), { data: jpeg, crop: { x: 'a', y: 0, side: 1 }, updatedAt: serverTimestamp() }))
+    await assertFails(setDoc(doc(as('member'), mine), { data: jpeg, crop, extra: true, updatedAt: serverTimestamp() }))
+    await assertSucceeds(deleteDoc(doc(as('member'), mine)))
+  })
+
   it('sponsor can set first and last name and the display name, but not the email', async () => {
     await assertSucceeds(updateDoc(doc(as('sponsor'), 'users/member'), { firstName: 'Ada', lastName: 'Lee', displayName: 'Ada Lee' }))
     await assertSucceeds(updateDoc(doc(as('sponsor'), 'users/member'), { shownAs: 'Coach Lee', displayName: 'Coach Lee' }))

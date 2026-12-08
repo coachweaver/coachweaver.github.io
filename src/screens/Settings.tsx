@@ -34,8 +34,8 @@ import { useLiveDoc } from '../lib/useFirestore'
 import { DEFAULT_SIGNATURE } from '../../shared/meetingMail'
 import { LookPicker } from '../shell/LookPicker'
 import { Avatar } from '../people/Avatar'
-import { removePhoto } from '../people/photos'
-import { PhotoCropper } from '../people/PhotoCropper'
+import { loadOriginal, removePhoto } from '../people/photos'
+import { PhotoCropper, type PhotoSource } from '../people/PhotoCropper'
 import { teamsOf, type Team } from '../../shared/types'
 
 const settingsRef = () => doc(db, 'settings/app')
@@ -548,9 +548,20 @@ function Profile({ user }: { user: User }) {
   const name = rec?.displayName || user.displayName || user.email || 'You'
   const hasPhoto = photo.status === 'ready' && !!photo.data
 
-  // A picked photo opens the cropper. It saves from there.
-  const [picked, setPicked] = useState<File | null>(null)
-  const busy = !!picked
+  // A picked photo, or Edit photo, opens the cropper. It saves from there.
+  const [picked, setPicked] = useState<PhotoSource | null>(null)
+  const [opening, setOpening] = useState(false)
+  const busy = !!picked || opening
+
+  async function editPhoto() {
+    if (!hasPhoto) return
+    setOpening(true)
+    try {
+      setPicked(await loadOriginal(user.uid, photo.data!.data))
+    } finally {
+      setOpening(false)
+    }
+  }
 
   async function setGrade(g: number | null) {
     setError(undefined)
@@ -580,18 +591,24 @@ function Profile({ user }: { user: User }) {
               accept="image/*"
               disabled={busy}
               onChange={(e) => {
-                setPicked(e.target.files?.[0] ?? null)
+                const f = e.target.files?.[0]
+                setPicked(f ? { file: f } : null)
                 e.target.value = ''
               }}
             />
             {hasPhoto ? 'Change photo' : 'Add a photo'}
           </label>
+          {hasPhoto && (
+            <button className="button secondary" onClick={editPhoto} disabled={busy} aria-busy={opening}>
+              {opening ? 'Opening…' : 'Edit photo'}
+            </button>
+          )}
           {hasPhoto && !busy && (
             <button className="text-button" onClick={() => removePhoto(user.uid)}>
               Remove photo
             </button>
           )}
-          <PhotoCropper file={picked} uid={user.uid} onClose={() => setPicked(null)} />
+          <PhotoCropper source={picked} uid={user.uid} onClose={() => setPicked(null)} />
         </div>
       )}
       {club && mode.role !== 'sponsor' && (

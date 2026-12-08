@@ -113,6 +113,8 @@ meetings/{id}      title, date, startTime (default 15:00), place (default Coach 
 templates/{id}     name, type, segments[] snapshot, no dates
 photos/{uid}       data (256px JPEG data URL, ≤60k chars), updatedAt. Profile photos, kept in Firestore,
                    cropped and zoomed on the phone before saving
+photoOriginals/{uid} data (JPEG data URL up to 1024px, ≤900k chars), crop {x, y, side}, updatedAt. The
+                   copy a photo was cut from, so Edit photo can reopen it. Private to its owner
 crewGames/{crew-…} title, oneLiner, howToWin, whoPlays, howToPlay[2-3], rules[1-3], links[≤3 reels], notes,
                    status (draft | approved), createdBy, approvedBy. Games the crew adds
 upvotes/{uid}      games[] (game ids). Tallied in the browser

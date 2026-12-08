@@ -1,17 +1,20 @@
 import { useEffect, useRef, useState, type PointerEvent as RPointerEvent } from 'react'
 import { Sheet } from '../components/Sheet'
-import { loadImage, savePhoto, type Crop } from './photos'
+import { loadImage, prepareOriginal, savePhoto, type Crop } from './photos'
 
 const STAGE = 280 // the square on screen, in CSS px
 const MAX_ZOOM = 4
 
 type View = { zoom: number; x: number; y: number } // x, y: the photo's top-left corner in the stage
 
+// What the cropper opens: a newly picked file, or a saved photo (and where it was cut) to edit again.
+export type PhotoSource = { file: File } | { data: string; crop?: Crop }
+
 // Pick the part of a photo to keep: drag to move it, pinch or use the slider to zoom. The round
 // frame shows what the crew will see, and the saved photo is the square around it.
-export function PhotoCropper({ file, uid, onClose }: { file: File | null; uid: string; onClose: () => void }) {
+export function PhotoCropper({ source, uid, onClose }: { source: PhotoSource | null; uid: string; onClose: () => void }) {
   const [img, setImg] = useState<HTMLImageElement | null>(null)
-  const [url, setUrl] = useState<string>()
+  const [url, setUrl] = useState<string>() // the plain JPEG copy the crop is cut from
   const [view, setView] = useState<View>({ zoom: 1, x: 0, y: 0 })
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string>()
@@ -19,23 +22,36 @@ export function PhotoCropper({ file, uid, onClose }: { file: File | null; uid: s
   const pinch = useRef<{ dist: number; zoom: number } | null>(null)
 
   useEffect(() => {
-    if (!file) return
-    const u = URL.createObjectURL(file)
-    setUrl(u)
+    if (!source) return
+    let live = true
+    setUrl(undefined)
     setError(undefined)
     setImg(null)
-    loadImage(u)
-      .then((i) => {
+    const ready = 'file' in source ? prepareOriginal(source.file) : Promise.resolve(source.data)
+    const crop = 'file' in source ? undefined : source.crop
+    ready
+      .then(async (data) => {
+        const i = await loadImage(data)
+        if (!live) return
+        setUrl(data)
         setImg(i)
-        const b = base(i)
-        setView({ zoom: 1, x: (STAGE - i.naturalWidth * b) / 2, y: (STAGE - i.naturalHeight * b) / 2 })
+        setView(crop ? fromCrop(i, crop) : { zoom: 1, x: (STAGE - i.naturalWidth * base(i)) / 2, y: (STAGE - i.naturalHeight * base(i)) / 2 })
       })
-      .catch(() => setError('That file isn’t a photo this phone can open. Try a JPEG or PNG.'))
-    return () => URL.revokeObjectURL(u)
-  }, [file])
+      .catch(() => live && setError('That file isn’t a photo this phone can open. Try a JPEG, PNG or SVG.'))
+    return () => {
+      live = false
+    }
+  }, [source])
 
   // At zoom 1 the photo just covers the square.
   const base = (i: HTMLImageElement) => STAGE / Math.min(i.naturalWidth, i.naturalHeight)
+
+  // Reopen a saved photo where it was cut: the crop square fills the frame again.
+  function fromCrop(i: HTMLImageElement, c: Crop): View {
+    const zoom = Math.min(MAX_ZOOM, Math.max(1, STAGE / (c.side * base(i))))
+    const s = base(i) * zoom
+    return clamp({ zoom, x: -c.x * s, y: -c.y * s }, i)
+  }
 
   // Keep the photo covering the whole square, whatever the zoom and drag.
   function clamp(v: View, i = img): View {
@@ -89,13 +105,13 @@ export function PhotoCropper({ file, uid, onClose }: { file: File | null; uid: s
   }
 
   async function save() {
-    if (!img) return
+    if (!img || !url) return
     const s = base(img) * view.zoom
     const crop: Crop = { x: -view.x / s, y: -view.y / s, side: STAGE / s }
     setBusy(true)
     setError(undefined)
     try {
-      await savePhoto(uid, img, crop)
+      await savePhoto(uid, img, crop, url)
       onClose()
     } catch {
       setError('That photo didn’t save. Try a different one, or check your connection.')
@@ -107,7 +123,7 @@ export function PhotoCropper({ file, uid, onClose }: { file: File | null; uid: s
   const s = img ? base(img) * view.zoom : 1
   return (
     <Sheet
-      open={!!file}
+      open={!!source}
       title="Fit your photo"
       onClose={onClose}
       busy={busy}
