@@ -350,3 +350,11 @@ Not part of any phase yet. Build only when the owner asks.
 ## Sports: current season only, for now (Dec 7, 2026)
 
 - The Winter and Spring chips are gone. The page shows only the season under way, and the filters are one row: the sport menu and Both, Home or Away. When winter ends, spring takes its place by itself, because between seasons the next one counts as current. The chips are in git history (commit before this one) if they come back.
+
+### Colour pass on the game cards (Dec 7, 2026)
+
+- Home tag is white with ember words: ember on the boys cyan header had no lightness step (Lc 0, 158 degrees apart), so its edge shimmered.
+- The pit board is one solid deep navy #05225A on every card. The old see-through board turned a different blue on each header.
+- Gold is only on the times. The Pit Crew plan button is navy like Directions.
+- Teams of everyone get a navy header like the others, so no light card breaks a row of dark ones.
+- JV and Varsity labels are white on the board (Lc 104).
