@@ -91,7 +91,7 @@ export function LibraryHome({ host }: { host: boolean }) {
       </a>
 
       <div className="lib-tiles">
-        <Tile href="#/library/games" tone="green" title="Game Bank" text={`${bank.games.length} games to run${drafts ? `, ${drafts} ${drafts === 1 ? 'draft' : 'drafts'} waiting` : ''}. Add your own.`} icon={<GamesIcon />} />
+        <Tile href="#/library/games" tone="green" title="Game Bank" text={bank.status === 'ready' && bank.games.length > 0 ? `${bank.games.length} games to run${drafts ? `, ${drafts} ${drafts === 1 ? 'draft' : 'drafts'} waiting` : ''}. Add your own.` : 'Games to run at rallies and breaks. Add your own.'} icon={<GamesIcon />} />
         <Tile href="#/library/playbook" tone="gold" title="Playbook" text={playbook.status === 'ready' && playbook.data.length > 0 ? `${playbook.data.length} saved. Ideas, themes, chants and the archive.` : 'Ideas, themes, chants and the archive.'} icon={<BookIcon />} />
         <Tile href="#/library/who" tone="sky" title="Who’s Who" text={crewCount ? `The ${crewCount} people in Pit Crew, their roles and teams.` : 'Everyone in Pit Crew, their roles and teams.'} icon={<PeopleIcon />} />
         <Tile href="#/library/guide" tone="teal" title="Guide" text="How Pit Crew plans, from kickoff to debrief." icon={<CompassIcon />} />

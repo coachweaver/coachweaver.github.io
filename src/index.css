@@ -1771,7 +1771,7 @@ button.add-slot:focus-visible { outline: 2px solid var(--focus); outline-offset:
 .reel-link { display: grid; gap: 2px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: inherit; text-decoration: none; min-height: 44px; }
 .reel-site { font-weight: 600; }
 .reel-url { font-size: 0.8125rem; line-height: 1.4; color: var(--text-3); overflow-wrap: anywhere; }
-.game-notes { margin: 0; white-space: pre-wrap; }
+.crew-notes { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--text-2); }
 .used-at { gap: 8px; }
 .used-list li { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
 .used-date { font-size: 0.875rem; color: var(--text-3); font-variant-numeric: tabular-nums; min-width: 96px; }
@@ -1887,3 +1887,11 @@ a.play-title { color: var(--link, var(--text)); }
 .my-next-label { font-size: 0.8125rem; line-height: 1.4; font-weight: 700; color: var(--text-3); }
 .my-next-title { font-size: 1.0625rem; line-height: 1.3; font-weight: 700; }
 .my-next-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 0.875rem; line-height: 1.4; color: var(--text-2); }
+
+/* Polish pass, Dec 7 */
+.lib-hero-match, .my-head-title, .event-name, .empty-title, .set-heading, .section-title { text-wrap: balance; }
+.lib-tile-text, .my-head-text, .play-details, .empty-text { text-wrap: pretty; }
+.game-actions .text-button { justify-self: start; }
+.lib-hero-when, .my-next-meta, .drafts-count, .used-date { font-variant-numeric: tabular-nums; }
+.team-filter-chip[aria-pressed='true'] { background: var(--tm, var(--accent)); border-color: var(--tm, var(--accent)); color: var(--on-accent); }
+.team-filter-chip.team-production[aria-pressed='true'], .team-filter-chip.team-gm[aria-pressed='true'], .team-filter-chip.team-promo[aria-pressed='true'] { color: #fff; }

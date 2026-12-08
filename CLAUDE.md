@@ -35,9 +35,13 @@ Stored as Firebase custom claims (`role`), set only by a Sponsor-callable functi
 | Submit debrief | no | no | yes | no |
 | See debrief results | yes | yes | yes | no |
 | Use AI coach | yes | yes | no | no |
+| Ask Kevin about a game card | yes | yes | yes | no |
+| Add a game (draft), add to the Playbook, upvote games | yes | yes | yes | no |
+| Approve crew games, log past game uses | yes | yes | no | no |
+| Set teams (several per person) | yes | yes | no | no |
 | Assign roles, edit settings, manage roster | yes | no | no | no |
 
-Officer edit access applies to every segment, not only their own. Officer roles expire on `settings/app.schoolYearEnd` unless carried over.
+Officer edit access applies to every segment, not only their own. A sponsor can turn on `settings/app.membersCanEdit` ("Members can edit plans", off by default): members then create and edit plans and mark Ready like officers (rules `canPlan()`, app `editPlan`), but never sign off, override, delete events, use Kevin on plans, or touch the roster, sports edits or templates (app `leadCrew`). People can be on up to 3 teams (`users.teams[]`, with `team` kept as the first). Officer roles expire on `settings/app.schoolYearEnd` unless carried over.
 
 ## Data model (Firestore)
 
@@ -104,6 +108,13 @@ events/{eventId}/coachNotes/{id}
 meetings/{id}      title, date, startTime (default 15:00), place (default Coach Weaver's room), agenda,
                    createdBy, createdAt. Crew reads, Officers and Sponsors write, Viewers never see them
 templates/{id}     name, type, segments[] snapshot, no dates
+photos/{uid}       data (256px JPEG data URL, ≤60k chars), updatedAt. Profile photos, kept in Firestore
+crewGames/{crew-…} title, oneLiner, howToWin, whoPlays, howToPlay[2-3], rules[1-3], links[≤3 reels], notes,
+                   status (draft | approved), createdBy, approvedBy. Games the crew adds
+upvotes/{uid}      games[] (game ids). Tallied in the browser
+gameUses/{id}      gameId, date, note, addedBy. Past uses logged by hand (newer ones come from past events)
+playbook/{id}      kind (idea | theme | chant | note | link), title, details, link, createdBy. The archive
+                   of past events and game-day themes is built in the browser, not stored
 games/{gameId}     imported from Game Bank (see below)
 mail/{id}          written by functions, sent by sendMail (delivery: {state, error})
 ```
@@ -204,7 +215,7 @@ Coaching principles live in `settings/app.coachingPrinciples` and are sponsor-ed
 
 ## Out of scope for v1
 
-Live show control, file uploads, an archive of past scripts, club values, event types beyond pep rallies, home games and team meetings, Google Classroom, leaderboards or points, and a native app. Don't build these. Don't add stubs for them.
+Live show control, file uploads (except profile photos), an archive of past scripts (the Playbook archive lists past events and themes only), club values, event types beyond pep rallies, home games and team meetings, Google Classroom, leaderboards or points, and a native app. Don't build these. Don't add stubs for them.
 
 ## Build order
 

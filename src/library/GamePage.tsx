@@ -91,7 +91,7 @@ function GameView({ game, crew, uid }: { game: Game; crew: CrewGame | null; uid:
       {crew && crew.notes && (
         <section className="game-block" aria-labelledby="notes">
           <h3 id="notes">Notes</h3>
-          <p className="game-notes">{crew.notes}</p>
+          <p className="crew-notes">{crew.notes}</p>
         </section>
       )}
 
