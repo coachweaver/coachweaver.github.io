@@ -430,3 +430,7 @@ The owner said the Library home looked AI-made and every part of a game card loo
 - Speed Dating on phones: five slanted marks show the round and fill with each vote's colour, the lobby leads with the player count and shows the three votes, the reason screen asks "Why scrap it?" or "What needs work?" with Next right under it, and progress is a bar.
 - Game pages no longer link to the original Google Docs, which students can't open (owner, Dec 8).
 - Sign-in runs through www.pitcrew.club (repo variable switched Dec 8 after the owner added the redirect URI).
+
+## Energy economics and example rallies (Dec 8, 2026)
+
+For the Dec 8 team meeting the owner removed the old demo rally (`events/demo-rally`). In its place, `scripts/exampleRallies.ts` builds a model rally and three bad ones (announcement sandwich, spectator show, wall of noise) as demo events on Apr 9, 2027, each also saved as a template. Kevin's prompt now carries the crew's version of the owner's energy economics research, for plans and game cards alike. The guide is `docs/energy-economics.md`. Possible next step: warnings the app can't raise yet, like a game whose crowd role is "watch" or a transition with no music, movement or MC line.
