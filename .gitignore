@@ -25,3 +25,4 @@ Game Bank Download.xlsx
 # Firebase emulator secrets (never commit)
 .secret.local
 **/.secret.local
+scripts/.examples.mjs
