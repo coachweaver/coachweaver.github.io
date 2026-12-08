@@ -176,7 +176,7 @@ export function GameEditSheet({
         </div>
         <label className="field">
           <span className="field-label">Gym or place</span>
-          <input className="input" value={d.venue} onChange={(e) => set({ venue: e.target.value })} autoComplete="off" placeholder={d.homeAway === 'Home' ? 'GMC' : 'Landrum'} />
+          <input className="input" value={d.venue} onChange={(e) => set({ venue: e.target.value })} autoComplete="off" placeholder={d.homeAway === 'Home' ? 'e.g. GMC' : 'e.g. Landrum'} />
         </label>
       </section>
 
@@ -195,7 +195,7 @@ export function GameEditSheet({
           <span className="field-label">
             Theme <span className="optional">Optional</span>
           </span>
-          <input className="input" value={theme} maxLength={THEME_MAX} disabled={!validDate} onChange={(e) => setDay({ theme: e.target.value })} autoComplete="off" placeholder="Camo out" />
+          <input className="input" value={theme} maxLength={THEME_MAX} disabled={!validDate} onChange={(e) => setDay({ theme: e.target.value })} autoComplete="off" placeholder="e.g. Camo out" />
         </label>
         <label className="field">
           <span className="field-label">
@@ -207,7 +207,7 @@ export function GameEditSheet({
             maxLength={THEME_NOTE_MAX}
             disabled={!validDate || !theme.trim()}
             onChange={(e) => setDay({ note: e.target.value })}
-            placeholder="Wear camo or hunting orange. Face paint welcome."
+            placeholder="e.g. Wear camo or hunting orange. Face paint welcome."
           />
           <span className="hint">People tap the theme on the schedule to read this.</span>
         </label>
@@ -223,7 +223,7 @@ export function GameEditSheet({
             onChange={(e) => setDay({ fee: e.target.value })}
             onBlur={() => setDay({ fee: feeText(fee) })}
             autoComplete="off"
-            placeholder="$5 or Free"
+            placeholder="e.g. $5 or Free"
           />
         </label>
       </section>

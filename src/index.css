@@ -34,7 +34,8 @@
   --bg: #f3f7fc;            /* page: white tinted toward Columbia */
   --surface: #ffffff;       /* cards */
   --ember-text: #c2410c;    /* ember for small text: 5.2:1 on cards */
-  --theme-tint: #fff6e3;    /* game day theme panel: gold at a whisper, C 0.03 */
+  --theme-tint: #fff6e3;
+  --placeholder: #8e9bb6;   /* faded example text, 2.8:1 on white: clearly not a filled-in value */    /* game day theme panel: gold at a whisper, C 0.03 */
   --raised: #ffffff;        /* sheets, menus, toasts */
   --well: #e9f0f8;          /* tiles and tracks inside a card */
   /* The bottom bar: unselected parts are white. The selected one is navy with gold, like the app icon:
@@ -82,6 +83,7 @@
   --surface: #20242c;
   --ember-text: #f0773f;    /* lighter ember for small text: 5.5:1 on slate cards */
   --theme-tint: rgb(253 176 59 / 0.08);
+  --placeholder: #7b8494;
   --raised: #2a2f38;
   --well: rgb(255 255 255 / 0.08);
   --dock-on-bg: #0b3d94;
@@ -119,6 +121,7 @@
   --surface: #20242c;
   --ember-text: #f0773f;    /* lighter ember for small text: 5.5:1 on slate cards */
   --theme-tint: rgb(253 176 59 / 0.08);
+  --placeholder: #7b8494;
   --raised: #2a2f38;
   --well: rgb(255 255 255 / 0.08);
   --dock-on-bg: #0b3d94;
@@ -442,7 +445,7 @@ body {
   font: inherit;
   font-size: 1rem; /* 16px keeps iPhone Safari from zooming in */
 }
-.input::placeholder { color: var(--text-3); }
+.input::placeholder { color: var(--placeholder); font-style: italic; opacity: 1; } /* lighter and italic, so an example never reads as a value already filled in */
 .input:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; border-color: var(--focus); }
 
 .choices { margin: 0; padding: 0; border: 0; display: grid; gap: 8px; min-width: 0; }
