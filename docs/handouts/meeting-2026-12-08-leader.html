@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pit Crew: Dec 8 team meeting, leader's guide</title>
+<style>
+@font-face { font-family: 'Archivo'; src: url('../../public/fonts/Archivo.woff2') format('woff2'); font-weight: 100 900; font-stretch: 62% 125%; }
+@font-face { font-family: 'Archivo'; src: url('../../public/fonts/Archivo-Italic.woff2') format('woff2'); font-weight: 100 900; font-style: italic; font-stretch: 62% 125%; }
+@page { size: letter; margin: 0.4in 0.45in; }
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; font-family: 'Archivo', Arial, sans-serif; font-size: 9.6pt; line-height: 1.32; color: #0b1a33; }
+b { font-weight: 700; }
+p { margin: 0; }
+.page { break-after: page; }
+.page:last-child { break-after: auto; }
+
+.head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; padding-bottom: 8px; border-bottom: 3px solid #073383; }
+.kicker { font-size: 8.5pt; font-weight: 700; color: #44506a; }
+h1 { margin: 2px 0 0; font-style: italic; font-weight: 800; font-stretch: 112%; font-size: 24pt; line-height: 1; color: #073383; }
+.badge { flex: none; display: grid; place-items: center; width: 50px; height: 50px; border-radius: 50%; background: #073383; box-shadow: inset 0 0 0 3px #fdb03b; color: #fff; font-style: italic; font-weight: 900; font-size: 18pt; }
+
+/* The one thing: what everyone leaves with. */
+.win { margin-top: 10px; padding: 8px 12px; border-radius: 10px; background: #073383; color: #fff; font-size: 11pt; font-weight: 600; }
+.win b { color: #fdb03b; font-style: italic; font-weight: 800; }
+
+/* The hour, as one connected strip. Widths match the minutes. */
+.strip { display: flex; gap: 3px; margin-top: 9px; }
+.strip div { padding: 4px 7px; border-radius: 6px; background: #e8edf7; font-size: 8.2pt; line-height: 1.2; }
+.strip div b { display: block; font-size: 8.8pt; color: #073383; }
+
+.before { margin-top: 10px; padding: 7px 11px 8px; border-radius: 10px; border: 1.5px solid #b9c4db; }
+.before h2 { margin-bottom: 4px; }
+.before ul { margin: 0; padding-left: 15px; display: grid; grid-template-columns: 1fr 1fr; gap: 2px 18px; font-size: 9pt; }
+
+h2 { margin: 0 0 5px; font-style: italic; font-weight: 800; font-stretch: 110%; font-size: 12.5pt; line-height: 1.1; color: #073383; }
+h2 small { font-style: normal; font-weight: 600; font-stretch: 100%; font-size: 8.8pt; color: #44506a; }
+
+/* One block per agenda item, every block the same anatomy. */
+.item { display: grid; grid-template-columns: 58px 1fr; gap: 12px; margin-top: 13px; }
+.when { text-align: right; }
+.num { display: inline-grid; place-items: center; width: 30px; height: 26px; border-radius: 5px; background: #073383; color: #fff; font-weight: 800; font-size: 12pt; transform: skewX(-18deg); }
+.time { margin-top: 5px; font-size: 8.6pt; font-weight: 700; color: #44506a; line-height: 1.2; }
+.body h2 { font-size: 13.5pt; margin-bottom: 3px; }
+.why { color: #2c3a55; margin-bottom: 5px; }
+.say { margin: 5px 0; padding: 4px 0 4px 10px; border-left: 3px solid #fdb03b; font-style: italic; color: #0b1a33; }
+.steps { margin: 0; padding-left: 17px; }
+.steps li { margin-bottom: 2px; }
+.out { margin-top: 5px; font-size: 9pt; }
+.out b { color: #073383; }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+table { width: 100%; border-collapse: collapse; font-size: 8.8pt; }
+th { text-align: left; font-size: 8pt; font-weight: 700; color: #44506a; padding: 0 6px 2px 0; border-bottom: 1.5px solid #b9c4db; }
+td { padding: 2.5px 6px 2.5px 0; border-bottom: 1px solid #e1e6f0; vertical-align: top; }
+td.blank { width: 34%; }
+tr.key td { background: #fff4df; }
+
+.teams { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 6px; }
+.team { padding: 7px 9px 8px; border-radius: 9px; font-size: 8.9pt; line-height: 1.28; }
+.team h3 { margin: 0 0 3px; font-size: 10pt; font-weight: 800; }
+.team ul { margin: 3px 0 0; padding-left: 14px; }
+.team li { margin-bottom: 2px; }
+.prod { background: #eaefff; } .prod h3 { color: #3b4391; }
+.gm { background: #ffecdd; } .gm h3 { color: #7d3600; }
+.promo { background: #fbeafc; } .promo h3 { color: #74257a; }
+
+.rallies { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+.rally { padding: 6px 9px 7px; border-radius: 9px; border: 1.5px solid #b9c4db; font-size: 8.6pt; line-height: 1.3; }
+.rally.now { border-color: #073383; border-width: 2px; }
+.rally h3 { margin: 0; font-size: 10pt; font-weight: 800; color: #073383; }
+.rally .d { font-weight: 700; color: #44506a; margin-bottom: 3px; }
+.rally dl { display: grid; grid-template-columns: auto 1fr; gap: 0 8px; margin: 0; }
+.rally dt { font-weight: 700; }
+.rally dd { margin: 0; }
+
+.tour { margin: 3px 0 0; padding: 0; list-style: none; counter-reset: t; display: grid; grid-template-columns: 1fr 1fr; gap: 5px 14px; }
+.tour li { display: grid; grid-template-columns: 20px 1fr; gap: 6px; counter-increment: t; }
+.tour li::before { content: counter(t); display: grid; place-items: center; width: 18px; height: 17px; margin-top: 1px; border-radius: 4px; background: #008ccd; color: #fff; font-weight: 800; font-size: 8.5pt; transform: skewX(-18deg); }
+.tour strong { display: block; }
+
+.foot { margin-top: 12px; padding-top: 6px; border-top: 1px solid #c9d3e6; display: flex; justify-content: space-between; font-size: 8.4pt; color: #44506a; }
+</style>
+</head>
+<body>
+
+<!-- PAGE 1 -->
+<section class="page">
+  <header class="head">
+    <div>
+      <p class="kicker">PIT CREW · TEAM MEETING · TUESDAY, DEC 8 · 3:00 TO 4:00 · COACH WEAVER'S ROOM</p>
+      <h1>Leader's guide</h1>
+    </div>
+    <div class="badge" aria-hidden="true">PC</div>
+  </header>
+
+  <p class="win">By 4:00, everyone is <b>on a team</b> with <b>a job for the Jan 29 rally</b>. Everything before item 5 builds to that.</p>
+
+  <div class="strip">
+    <div style="flex:8"><b>1 · Who's Who</b>3:00</div>
+    <div style="flex:12"><b>2 · Theme outs</b>3:08</div>
+    <div style="flex:10"><b>3 · Speed Dating</b>3:20</div>
+    <div style="flex:10"><b>4 · Tour</b>3:30</div>
+    <div style="flex:20"><b>5 · Team breakouts</b>3:40 to 4:00</div>
+  </div>
+
+  <div class="before">
+    <h2>Before 3:00</h2>
+    <ul>
+      <li>Write <b>pitcrew.club</b> on the board. Everyone signs in with their school Google account as they walk in.</li>
+      <li>Open <b>Library, Speed dating, Open a session</b> (7 minutes). Leave it in the lobby. Don't tap Start yet.</li>
+      <li>Keep <b>My stuff, Roster</b> open on your phone. New sign-ins start as Viewers, who can't see plans. Make each one a <b>Member</b>.</li>
+      <li>Projector on pitcrew.club. Sticky notes and dot stickers out. Print the 3 officer one-pagers for item 5.</li>
+    </ul>
+  </div>
+
+  <div class="item">
+    <div class="when"><span class="num">1</span><p class="time">3:00<br>8 min</p></div>
+    <div class="body">
+      <h2>Who's Who?</h2>
+      <p class="why">There are first-timers in the room. People work harder for a crew they know.</p>
+      <ol class="steps">
+        <li>Circle up. Each person says their name, grade and one thing they'd scream for (a team, a song, a snack).</li>
+        <li>Then: which of the 3 teams sounds most like them. <b>Production</b> runs sound, music and the show order. <b>Game Masters</b> run the games. <b>Promo</b> makes posters and posts.</li>
+      </ol>
+      <p class="say">"You're not signing a contract. Pick the team that sounds fun today. You'll lock it in during the tour."</p>
+    </div>
+  </div>
+
+  <div class="item">
+    <div class="when"><span class="num">2</span><p class="time">3:08<br>12 min</p></div>
+    <div class="body">
+      <h2>Brainstorm: home basketball theme outs</h2>
+      <p class="why">A <b>theme out</b> is a game where the student section all dresses in one theme, like a Blue out or Pajama night. We have no cheer team or band, so our student section is the show.</p>
+      <div class="cols">
+        <ol class="steps">
+          <li><b>4 min, quiet.</b> One idea per sticky note. Aim for 3 each. Weird is welcome.</li>
+          <li><b>4 min, sort.</b> Stick them on the board and group the repeats. Everyone gets 3 dots to vote.</li>
+          <li><b>4 min, match.</b> Put the top ideas on the dates at right. Easy themes go on the soonest games.</li>
+        </ol>
+        <table>
+          <tr><th>Home varsity games</th><th>Theme</th></tr>
+          <tr><td>Wed Dec 9 · GTC</td><td class="blank">tomorrow, keep it easy</td></tr>
+          <tr><td>Tue Dec 15 · Landrum</td><td class="blank">exam week</td></tr>
+          <tr><td>Fri Jan 8 · MVP</td><td class="blank"></td></tr>
+          <tr><td>Fri Jan 15 · Chesnee</td><td class="blank"></td></tr>
+          <tr><td>Tue Jan 26 · Woodruff</td><td class="blank"></td></tr>
+          <tr class="key"><td><b>Fri Jan 29 · SSC</b></td><td class="blank">rally day too</td></tr>
+          <tr><td>Fri Feb 5 · Clinton</td><td class="blank"></td></tr>
+          <tr><td>Thu Feb 11 · HPA</td><td class="blank">last home game</td></tr>
+        </table>
+      </div>
+      <p class="out"><b>Leave with:</b> a theme on at least the January dates. Jan 29 is the winter sports rally and a home game, so one theme can carry the whole day. After the meeting, an officer adds each one on the game (Library, Sports schedule, the game, <b>Edit</b>, Game day theme). Runner-ups go in the <b>Playbook</b> as themes.</p>
+    </div>
+  </div>
+
+  <div class="item">
+    <div class="when"><span class="num">3</span><p class="time">3:20<br>10 min</p></div>
+    <div class="body">
+      <h2>Pep Rally Speed Dating</h2>
+      <p class="why">The Game Bank has 65 games. Speed Dating sorts them fast: each phone gets 5 games at a time, with no names or votes showing, and each person votes on each one.</p>
+      <ol class="steps">
+        <li>Everyone opens <b>pitcrew.club/#/speed</b> and waits in the lobby. When the player count matches the room, tap <b>Start the 7 minutes</b>.</li>
+        <li>Votes: <b>Keep</b> (run it as is), <b>Revise</b> (good idea, needs work), <b>Scrap</b> (drop it). After 5, they can play another round.</li>
+        <li>When time's up, put the results on the projector and sort by <b>Most Keep</b>. A game needs 60% of its votes to count as Keep or Scrap.</li>
+      </ol>
+      <p class="say">"One question for every card: would this work in our gym, with the whole school watching? If only six people play and everyone else sits, that's a Revise."</p>
+      <p class="out"><b>Leave with:</b> the top Keeps on screen. Game Masters start from that list in item 5.</p>
+    </div>
+  </div>
+</section>
+
+<!-- PAGE 2 -->
+<section class="page">
+  <div class="item" style="margin-top:0">
+    <div class="when"><span class="num">4</span><p class="time">3:30<br>10 min</p></div>
+    <div class="body">
+      <h2>Tour: pitcrew.club</h2>
+      <p class="why">Drive it on the projector while they follow on their phones. The app has 3 buttons at the bottom: <b>Plans</b>, <b>Library</b> and <b>My stuff</b>. Everything lives under one of them.</p>
+      <ol class="tour">
+        <li><div><strong>Pick your team</strong>My stuff, Settings, Your team. It saves once. Switching later needs an officer's OK. Add a photo while you're there.</div></li>
+        <li><div><strong>Library</strong>The next game sits on top like a scoreboard. Show the Game Bank, the Playbook and Who's Who, which now shows everyone's team.</div></li>
+        <li><div><strong>A good rally</strong>Plans, <b>Model pep rally</b> (Apr 9, a demo). 25 of 27 minutes, opens loud, takes one breather, ends on a chant.</div></li>
+        <li><div><strong>A sneaky bad one</strong>Plans, <b>The spectator show</b>. The app says no warnings, but 15 people play while everyone else watches. The app can't catch everything. You can.</div></li>
+        <li><div><strong>My stuff</strong>Your tasks and your team's tasks, and the 7 a.m. email when something's due. The <b>Feedback</b> button sends bugs and ideas straight to Coach Weaver.</div></li>
+      </ol>
+      <p class="say">"Here's how we judge a rally. Crowd energy is attention, plus excitement, plus taking part, plus belonging, minus friction. Friction is anything that makes the crowd work harder than the moment is worth: waiting, confusion, not hearing, long talk."</p>
+    </div>
+  </div>
+
+  <div class="item">
+    <div class="when"><span class="num">5</span><p class="time">3:40<br>17 min</p></div>
+    <div class="body">
+      <h2>Team breakouts <small>Jan: 1 rally · Feb: 2 rallies</small></h2>
+      <p class="why">Split by the team people just picked. Each team gets its officer one-pager. Spend most of the time on January, because its kickoff date (Jan 8) is two days after winter break. Feb gets goals and a first idea.</p>
+
+      <div class="rallies">
+        <div class="rally now">
+          <h3>Winter sports rally</h3>
+          <p class="d">Fri Jan 29 · 10:20 · Blazer Block</p>
+          <dl><dt>Kickoff</dt><dd>Jan 8</dd><dt>Drafts</dt><dd>Jan 15</dd><dt>Ready</dt><dd>Jan 22</dd><dt>Rehearsal</dt><dd>Jan 26</dd><dt>Lock</dt><dd>Jan 28</dd></dl>
+        </div>
+        <div class="rally">
+          <h3>Spirit week kickoff</h3>
+          <p class="d">Fri Feb 19 · 10:20</p>
+          <dl><dt>Kickoff</dt><dd>Jan 29</dd><dt>Drafts</dt><dd>Feb 5</dd><dt>Ready</dt><dd>Feb 12</dd><dt>Rehearsal</dt><dd>Feb 16</dd><dt>Lock</dt><dd>Feb 18</dd></dl>
+        </div>
+        <div class="rally">
+          <h3>Spirit week wrap-up</h3>
+          <p class="d">Fri Feb 26 · 10:20</p>
+          <dl><dt>Kickoff</dt><dd>Feb 5</dd><dt>Drafts</dt><dd>Feb 12</dd><dt>Ready</dt><dd>Feb 19</dd><dt>Rehearsal</dt><dd>Feb 23</dd><dt>Lock</dt><dd>Feb 25</dd></dl>
+        </div>
+      </div>
+
+      <div class="teams">
+        <div class="team prod">
+          <h3>Production</h3>
+          Sketch the Jan 29 show order on paper. A good 27 minutes goes:
+          <ul>
+            <li>Action in the first 90 seconds, then a first peak</li>
+            <li>A short recovery, then a second peak</li>
+            <li>One breather for the info item</li>
+            <li>The biggest whole-gym moment, then a closer everyone knows</li>
+          </ul>
+        </div>
+        <div class="team gm">
+          <h3>Game Masters</h3>
+          Pick 2 games for Jan 29 from the Speed Dating Keeps.
+          <ul>
+            <li>Does the whole crowd have a job, like chanting, counting or voting?</li>
+            <li>What supplies, and who brings them?</li>
+            <li>Who sets up and resets?</li>
+          </ul>
+        </div>
+        <div class="team promo">
+          <h3>Promo</h3>
+          Plan the word-out for Jan 29, rally and home game together.
+          <ul>
+            <li>Which theme from item 2 carries the day?</li>
+            <li>3 posts or posters, with due dates before Jan 22</li>
+            <li>A first idea for each Spirit Week theme day</li>
+          </ul>
+        </div>
+      </div>
+
+      <p class="out"><b>Every team also writes:</b> 1 to 3 real goals for Jan 29. The plan still says "¯\_(ツ)_/¯", and both Feb rallies say "No phones". A good goal says what the crowd does, like "Every class gets loud at least twice".</p>
+      <p class="out"><b>Who types it in:</b> members can't edit plans yet. Officers can enter it tonight, or you can turn on <b>Members can edit plans</b> in Settings for the breakout and off after.</p>
+    </div>
+  </div>
+
+  <div class="item">
+    <div class="when"><span class="num" style="background:#fdb03b;color:#031c4e">✓</span><p class="time">3:57<br>3 min</p></div>
+    <div class="body">
+      <h2>Wrap up</h2>
+      <ol class="steps">
+        <li>Each team says its one best idea out loud, in one sentence.</li>
+        <li>Remind them: exams are Dec 14 to 18, then break. Jan 8 is the kickoff for the Jan 29 rally.</li>
+        <li>End the way a good rally ends: one loud "Let's go Blazers" on the way out the door.</li>
+      </ol>
+    </div>
+  </div>
+
+
+  <footer class="foot"><span>pitcrew.club</span><span>Leader's copy · Dec 8, 2026</span></footer>
+</section>
+</body>
+</html>
