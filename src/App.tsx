@@ -32,7 +32,12 @@ export default function App() {
             <img className="logo-dark" src="/brand/pit-crew-reversed.svg" width={548} height={228} alt="" aria-hidden="true" />
           </h1>
 
-          {state.status !== 'loading' && (
+          {state.status !== 'loading' && window.location.hash.startsWith('#/speed') ? (
+            <div className="signin-info">
+              <p className="cheer">Pep Rally Speed Dating</p>
+              <p>Sign in to start dating games.</p>
+            </div>
+          ) : state.status !== 'loading' && (
             <div className="signin-info">
               <p>GMC faculty and students can sign in with their GMC email to see the details for every upcoming athletic event.</p>
               <p>Crew members can sign in to see upcoming plans, events and other club info.</p>

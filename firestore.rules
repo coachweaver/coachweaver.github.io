@@ -519,9 +519,107 @@ service cloud.firestore {
         && request.resource.data.editedBy == request.auth.uid;
       allow delete: if isEditor();
     }
+    // Every game card in one document. Speed Dating players (anyone at school) read it too.
     match /meta/gamesIndex {
-      allow read: if isMember();
+      allow read: if isSchoolUser();
       allow write: if false;
+    }
+    // Where each game came from (year, original Google Doc, edit note). Sponsors only.
+    match /gameSources/{gameId} {
+      allow read: if isSponsor();
+      allow write: if false;
+    }
+    // A sponsor's own verdict on a game after Speed Dating, over the vote's verdict.
+    match /gameVerdicts/{gameId} {
+      allow read: if isSponsor();
+      allow create, update: if isSponsor()
+        && request.resource.data.keys().hasOnly(['verdict', 'by', 'at'])
+        && request.resource.data.verdict in ['keep', 'revise', 'scrap']
+        && request.resource.data.by == request.auth.uid
+        && request.resource.data.at == request.time;
+      allow delete: if isSponsor();
+    }
+
+    // ---------- Pep Rally Speed Dating ----------
+    // Sponsors host. Anyone at school plays: they read the session, write their own player
+    // record and votes, and read only their own deals and votes. Deals come from speedDeal.
+
+    function speedSession(sid) {
+      return get(/databases/$(database)/documents/speedSessions/$(sid)).data;
+    }
+    function speedLengthOk(d) {
+      return d.lengthMin is int && d.lengthMin >= 1 && d.lengthMin <= 30;
+    }
+    function voteOk(sid, voteId) {
+      let d = request.resource.data;
+      let deal = get(/databases/$(database)/documents/speedSessions/$(sid)/deals/$(d.dealId)).data;
+      return d.keys().hasOnly(['uid', 'name', 'gameId', 'dealId', 'choice', 'reasons', 'note', 'round', 'position', 'seconds', 'castAt'])
+        && d.keys().hasAll(['uid', 'name', 'gameId', 'dealId', 'choice', 'reasons', 'note', 'round', 'position', 'seconds', 'castAt'])
+        && d.uid == request.auth.uid
+        && d.gameId is string && d.dealId is string
+        && voteId == d.uid + '_' + d.gameId
+        && d.name is string && d.name.size() <= 100
+        && d.choice in ['keep', 'revise', 'scrap']
+        && d.reasons is list && d.reasons.size() <= 4 && d.reasons.hasOnly(['familiar', 'complex', 'boring', 'long'])
+        && d.note is string && d.note.size() <= 140
+        && d.position is int && d.position >= 0 && d.position < 5
+        && d.seconds is int && d.seconds >= 0 && d.seconds <= 86400
+        && d.castAt == request.time
+        && speedSession(sid).status == 'live'
+        && deal.uid == request.auth.uid
+        && deal.round == d.round
+        && deal.gameIds.size() > d.position
+        && deal.gameIds[d.position] == d.gameId;
+    }
+    match /speedSessions/{sid} {
+      allow read: if isSchoolUser();
+      allow create: if isSponsor()
+        && request.resource.data.keys().hasOnly(['status', 'lengthMin', 'createdBy', 'createdAt', 'startedAt', 'playerCount'])
+        && request.resource.data.status == 'lobby'
+        && speedLengthOk(request.resource.data)
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.startedAt == null
+        && request.resource.data.playerCount == 0;
+      // Start (lobby to live, stamped now), end (stamped now), or change the length in the lobby.
+      allow update: if isSponsor()
+        && onlyChanges(['status', 'startedAt', 'endedAt', 'lengthMin'])
+        && speedLengthOk(request.resource.data)
+        && (
+          (resource.data.status == 'lobby' && request.resource.data.status == 'live' && request.resource.data.startedAt == request.time)
+          || (resource.data.status in ['lobby', 'live'] && request.resource.data.status == 'ended' && request.resource.data.endedAt == request.time
+              && request.resource.data.startedAt == resource.data.startedAt)
+          || (resource.data.status == 'lobby' && request.resource.data.status == 'lobby' && onlyChanges(['lengthMin']))
+        );
+      allow delete: if false;
+
+      match /players/{uid} {
+        allow read: if isSponsor() || (isSchoolUser() && request.auth.uid == uid);
+        allow create: if isSchoolUser() && request.auth.uid == uid
+          && request.resource.data.keys().hasOnly(['uid', 'name', 'joinedAt', 'roundsCompleted'])
+          && request.resource.data.uid == uid
+          && request.resource.data.name is string && request.resource.data.name.size() <= 100
+          && request.resource.data.joinedAt == request.time
+          && request.resource.data.roundsCompleted == 0
+          && speedSession(sid).status in ['lobby', 'live'];
+        allow update: if isSchoolUser() && request.auth.uid == uid
+          && onlyChanges(['roundsCompleted'])
+          && request.resource.data.roundsCompleted == resource.data.roundsCompleted + 1;
+      }
+      match /deals/{dealId} {
+        allow read: if isSponsor() || (isSchoolUser() && resource.data.uid == request.auth.uid);
+        allow write: if false;
+      }
+      match /votes/{voteId} {
+        allow read: if isSponsor() || (isSchoolUser() && resource.data.uid == request.auth.uid);
+        allow create: if isSchoolUser() && voteOk(sid, voteId);
+        allow update, delete: if false;
+      }
+    }
+
+    // Results across every session, for the sponsor's results page.
+    match /{path=**}/votes/{voteId} {
+      allow read: if isSponsor();
     }
 
     // ---------- Everything else stays closed until its phase ----------

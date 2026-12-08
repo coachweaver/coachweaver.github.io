@@ -15,6 +15,7 @@ import { googleCalendar, loggingCalendar, syncCalendar, syncMeetingCalendar } fr
 import type { MeetingDoc } from '../../shared/meetings.js'
 import { runDailyEmails, runMondayStatus } from './email.js'
 import { emailCrew as runEmailCrew } from './meetingMail.js'
+import { speedDeal as runSpeedDeal } from './speed.js'
 import { deliver, gmailSender, loggingSender, CLUB_MAILBOX } from './sendMail.js'
 import { onDocumentCreated } from 'firebase-functions/v2/firestore'
 import { todayInSchool } from '../../shared/milestones.js'
@@ -286,3 +287,17 @@ export const sendMail = onDocumentCreated(
     await deliver(e.data.ref, sender, schoolDomain)
   },
 )
+
+// ---------- Pep Rally Speed Dating ----------
+
+// Deals the next round of 5 blind dates, balanced across everyone playing.
+export const speedDeal = onCall(async (request) => {
+  if (!request.auth) throw new HttpsError('unauthenticated', 'Sign in first.')
+  const settings = await readSettings()
+  return runSpeedDeal({ uid: request.auth.uid, token: request.auth.token as Record<string, unknown> }, request.data, settings.schoolDomain)
+})
+
+// Keeps the lobby's "players joined" count, since players can only read their own record.
+export const speedPlayerJoined = onDocumentCreated('speedSessions/{sessionId}/players/{uid}', async (e) => {
+  await db.doc(`speedSessions/${e.params.sessionId}`).update({ playerCount: FieldValue.increment(1) })
+})

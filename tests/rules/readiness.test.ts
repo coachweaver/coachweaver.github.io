@@ -491,12 +491,12 @@ describe('everything else under an event', () => {
     await assertFails(getDoc(doc(env.authenticatedContext('outsider', { email: 'outsider@gmail.com', email_verified: true, role: 'sponsor' }).firestore(), 'sports/schedule')))
     await assertFails(setDoc(doc(as('sponsor'), 'sports/schedule'), { games: [] }))
   })
-  it('games and display names are read-only, and for the club only', async () => {
+  it('games and display names are read-only, and for the club only (the card index is open to Speed Dating players)', async () => {
     await assertSucceeds(getDoc(doc(as('member'), 'games/g1')))
     await assertSucceeds(getDoc(doc(as('member'), 'meta/gamesIndex')))
     await assertSucceeds(getDoc(doc(as('member'), 'people/member')))
     await assertFails(getDoc(doc(as('viewer'), 'games/g1')))
-    await assertFails(getDoc(doc(as('viewer'), 'meta/gamesIndex')))
+    await assertSucceeds(getDoc(doc(as('viewer'), 'meta/gamesIndex'))) // Speed Dating players read the cards
     await assertFails(getDoc(doc(as('viewer'), 'people/member')))
     await assertFails(setDoc(doc(as('sponsor'), 'games/g1'), { title: 'x' }))
     await assertFails(setDoc(doc(as('sponsor'), 'people/member'), { displayName: 'x' }))

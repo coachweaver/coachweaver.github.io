@@ -10,6 +10,8 @@ import { LookPicker } from './LookPicker'
 import { useMode } from './ModeContext'
 import { NavBar, type Tab } from './NavBar'
 import { useRoute, type Route } from './useRoute'
+import { SpeedPlay } from '../speed/SpeedPlay'
+import { SpeedRoom } from '../speed/SpeedRoom'
 
 const TITLES: Record<Tab, string> = { events: 'Plans', library: 'Library', mine: 'My stuff' }
 
@@ -29,10 +31,32 @@ export function AppShell({ user, onSignOut }: { user: User; onSignOut: () => voi
   // Viewers (teachers, admins, students outside the club) get one page: the sports schedule.
   const tab: Tab = !club ? 'library' : route.tab === 'library' || route.tab === 'mine' ? route.tab : 'events'
   const eventId = tab === 'events' ? route.id : undefined
-  const librarySection: LibrarySection = !club ? 'schedule' : route.id === 'games' || route.id === 'guide' ? route.id : 'schedule'
+  const librarySection: LibrarySection = !club
+    ? 'schedule'
+    : route.id === 'games' || route.id === 'guide' || (route.id === 'speed' && mode.can('manageClub'))
+      ? route.id
+      : 'schedule'
   const gameId = tab === 'library' && librarySection === 'games' ? route.sub : undefined
   const mineSection: MineSection =
     route.id === 'settings' || (route.id === 'roster' && mode.can('manageClub')) ? route.id : 'work'
+
+  // Speed Dating has its own full screens: the player's cards, and the projected room screen.
+  if (route.tab === 'speed') {
+    if (route.id === 'room' && mode.can('manageClub')) return <SpeedRoom />
+    return (
+      <div className="speed-screen">
+        <header className="speed-top">
+          <span className="speed-brand">Pep Rally Speed Dating</span>
+          <a className="text-button" href={club ? '#/library/games' : '#/'}>
+            {club ? 'Leave' : 'Sports'}
+          </a>
+        </header>
+        <main className="speed-main">
+          <SpeedPlay user={user} />
+        </main>
+      </div>
+    )
+  }
 
   let back: { href: string; label: string } | null = null
   if (eventId) back = { href: '#/events', label: 'Plans' }
@@ -68,7 +92,7 @@ export function AppShell({ user, onSignOut }: { user: User; onSignOut: () => voi
       <main className="screen">
         {tab === 'events' && !eventId && <Events user={user} />}
         {eventId && <EventPage key={eventId} id={eventId} sub={route.sub} user={user} />}
-        {tab === 'library' && <Library section={librarySection} gameId={gameId} club={club} />}
+        {tab === 'library' && <Library section={librarySection} gameId={gameId} club={club} user={user} host={mode.can('manageClub')} />}
         {tab === 'mine' && <Mine section={mineSection} user={user} onSignOut={onSignOut} />}
       </main>
 
