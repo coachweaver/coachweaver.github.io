@@ -56,7 +56,8 @@ export function GameFace({ game, compact }: { game: Game; compact?: boolean }) {
   )
 }
 
-// Where the game came from, for sponsors: the year, the original Google Doc and any edit note.
+// Where the game came from, for sponsors: the year and any edit note. No link to the original
+// Google Doc, because students can't open it (owner, Dec 8, 2026).
 export function GameSourceNote({ id }: { id: string }) {
   const src = useLiveDoc<GameSource>(doc(db, 'gameSources', id), [id])
   if (src.status !== 'ready' || !src.data) return null
@@ -64,14 +65,7 @@ export function GameSourceNote({ id }: { id: string }) {
   return (
     <div className="game-source" role="note">
       <strong>Source, sponsors only</strong>
-      <p>
-        {s.sourceYear ? `From the ${s.sourceYear} doc. ` : ''}
-        {s.sourceDoc && (
-          <a href={s.sourceDoc} target="_blank" rel="noreferrer">
-            Open the original
-          </a>
-        )}
-      </p>
+      {s.sourceYear && <p>From the {s.sourceYear} doc.</p>}
       {s.sourceEditNote && <p>{s.sourceEditNote}</p>}
     </div>
   )
