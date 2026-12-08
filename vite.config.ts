@@ -7,6 +7,8 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
+      // The sign-in helper in public/__/auth must load from the network, never as the cached app.
+      workbox: { navigateFallbackDenylist: [/^\/__\//], globIgnores: ['__/**'] },
       includeAssets: ['favicon.ico', 'icons/favicon.svg', 'icons/apple-touch-icon.png'],
       manifest: {
         name: 'Pit Crew Planner',

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signOut, type User } from 'firebase/auth'
+import { GoogleAuthProvider, getRedirectResult, onAuthStateChanged, signInWithPopup, signInWithRedirect, signOut, type User } from 'firebase/auth'
 import { auth, SCHOOL_DOMAIN } from '../firebase'
 import { isSchoolEmail } from './schoolDomain'
 
@@ -21,8 +21,24 @@ function errorMessage(code: string | undefined): string {
   }
 }
 
+// Saved to an iPhone home screen, the app runs walled off from Safari, and a sign-in pop-up
+// can't hand the sign-in back to it. There the sign-in happens on the same page instead: Google
+// (and the school's Microsoft sign-in, if it asks) then comes back to pitcrew.club/__/auth, a
+// copy of Firebase's sign-in helper hosted on this site so iPhone storage rules allow it.
+function installedApp(): boolean {
+  return (navigator as Navigator & { standalone?: boolean }).standalone === true || window.matchMedia('(display-mode: standalone)').matches
+}
+// Same-page sign-in needs the helper on this site, so it's used only when the build points
+// sign-in at this site (VITE_FIREBASE_AUTH_DOMAIN is pitcrew.club).
+const helperOnSite = typeof location !== 'undefined' && auth.config.authDomain === location.host
+
 export function useAuth() {
   const [state, setState] = useState<AuthState>({ status: 'loading' })
+
+  // Coming back from a same-page sign-in: show what went wrong, if anything did.
+  useEffect(() => {
+    getRedirectResult(auth).catch((e) => setState({ status: 'signedOut', error: errorMessage((e as { code?: string }).code) }))
+  }, [])
 
   useEffect(() => {
     return onAuthStateChanged(auth, async (user) => {
@@ -47,8 +63,11 @@ export function useAuth() {
     // Asks Google to show school accounts first. The real check happens above and in the rules.
     provider.setCustomParameters({ hd: SCHOOL_DOMAIN, prompt: 'select_account' })
     try {
-      // A popup works in iPhone Safari. Redirect sign-in breaks there when the site
-      // isn't on Firebase Hosting, so we don't use it.
+      if (installedApp() && helperOnSite) {
+        await signInWithRedirect(auth, provider) // leaves the page, and comes back signed in
+        return
+      }
+      // In a browser tab a pop-up keeps your place, and works in iPhone Safari.
       await signInWithPopup(auth, provider)
       // Success: onAuthStateChanged above takes it from here.
     } catch (e) {
