@@ -15,6 +15,7 @@ import { TEAM_CLASS } from '../tasks/TaskRow'
 
 import { TEAMS, teamsOf, type Team } from '../../shared/types'
 import { useMode } from '../shell/ModeContext'
+import { lastSignInText } from '../roster/signIns'
 const ROLES: Role[] = ['member', 'officer', 'sponsor', 'viewer']
 
 type Person = {
@@ -67,6 +68,9 @@ function describe(p: Person): string {
 }
 
 // Sponsors manage everything here. Officers open the same list to put club members on teams.
+// Sign-in times come from the server, once per visit. Missing ones read as never signed in.
+const signInsCall = httpsCallable<void, { lastSignIn: Record<string, number | null> }>(functions, 'rosterSignIns')
+
 export function Roster({ me }: { me: User }) {
   const mode = useMode()
   const sponsor = mode.can('manageClub')
@@ -82,6 +86,13 @@ export function Roster({ me }: { me: User }) {
   const [toast, setToast] = useState<{ person: Person; previousRole: Role; role: Role } | null>(null)
   const [undoing, setUndoing] = useState(false)
   const [rowError, setRowError] = useState<{ uid: string; text: string } | null>(null)
+  const [signIns, setSignIns] = useState<Record<string, number | null> | null>(null)
+
+  useEffect(() => {
+    signInsCall()
+      .then((r) => setSignIns(r.data.lastSignIn))
+      .catch(() => setSignIns(null))
+  }, [])
 
   useEffect(
     () =>
@@ -175,6 +186,7 @@ export function Roster({ me }: { me: User }) {
             {p.title ? ` · ${p.title}` : ''}
             {p.onRoster && teamsOf(p).length ? ` · ${teamsOf(p).join(', ')}` : ''}
           </span>
+          {signIns && <span className="person-signin">{lastSignInText(signIns[p.uid])}</span>}
         </button>
 
         {isOpen && (

@@ -534,6 +534,7 @@ fieldset.field > legend { padding: 0; }
 .person-name { font-size: 1rem; line-height: 24px; font-weight: 600; }
 .you { font-weight: 400; color: var(--text-3); }
 .person-meta { font-size: 0.875rem; line-height: 20px; color: var(--text-2); }
+.person-signin { display: block; font-size: 0.875rem; line-height: 1.4; color: var(--text-2); }
 .person-edit { display: grid; gap: 20px; padding: 0 0 20px; }
 .person-email { margin: 0; font-size: 0.875rem; line-height: 20px; color: var(--text-3); overflow-wrap: anywhere; }
 .person-edit .text-button { justify-self: start; }

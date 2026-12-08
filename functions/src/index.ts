@@ -302,6 +302,25 @@ export const sendMail = onDocumentCreated(
   },
 )
 
+// When each person last signed in, for the roster. Sign-in times live in Firebase Auth, which
+// only the server can read. Sponsors and officers (who open the roster to set teams) only.
+export const rosterSignIns = onCall(async (request) => {
+  const caller = request.auth
+  if (!caller) throw new HttpsError('unauthenticated', 'Sign in first.')
+  const settings = await readSettings()
+  const role = caller.token.role
+  if ((role !== 'sponsor' && role !== 'officer') || caller.token.email_verified !== true || !isSchoolEmail(caller.token.email, settings.schoolDomain)) {
+    throw new HttpsError('permission-denied', 'Only sponsors and officers can see sign-in times.')
+  }
+  const uids = (await db.collection('users').select().get()).docs.map((d) => d.id)
+  const out: Record<string, number | null> = {}
+  for (let i = 0; i < uids.length; i += 100) {
+    const { users } = await getAuth().getUsers(uids.slice(i, i + 100).map((uid) => ({ uid })))
+    for (const u of users) out[u.uid] = u.metadata.lastSignInTime ? Date.parse(u.metadata.lastSignInTime) : null
+  }
+  return { lastSignIn: out }
+})
+
 // ---------- Pep Rally Speed Dating ----------
 
 // Deals the next round of 5 blind dates, balanced across everyone playing.
