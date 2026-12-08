@@ -8,6 +8,15 @@
         "value": "helvetica",
         "createdAt": "2026-12-07T23:06:38.463Z",
         "reason": "Claude decided: HTML email for Gmail, which ignores web fonts, so the brand face Archivo can't load and a system stack is the reliable choice. The owner approved the rendered design on Dec 7."
+      },
+      {
+        "rule": "ai-color-palette",
+        "value": "*",
+        "files": [
+          "docs/handouts/meeting-2026-12-08-leader.html"
+        ],
+        "createdAt": "2026-12-08T19:50:04.323Z",
+        "reason": "Claude triage: cyan #008CCD is the club's brand accent (Brand Kit v2, owner Dec 6) and the purple tint is the Promo team colour from the existing officer one-pagers; flat light tints on white, no gradients or dark ground"
       }
     ]
   }
