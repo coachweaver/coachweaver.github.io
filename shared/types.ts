@@ -7,6 +7,14 @@ export type SegmentStatus = 'notReady' | 'ready' | 'locked'
 export type CrowdRole = 'watch' | 'cheer' | 'play'
 export type Phase = 'Pregame' | 'Breaks' | 'Halftime' | 'Postgame'
 export type Team = 'Production' | 'Game Masters' | 'Promo'
+export const TEAMS: Team[] = ['Production', 'Game Masters', 'Promo']
+
+// A person can be on several teams. Older records hold one team in \`team\`.
+export function teamsOf(u: { teams?: unknown; team?: unknown } | null | undefined): Team[] {
+  if (!u) return []
+  if (Array.isArray(u.teams)) return u.teams.filter((t): t is Team => (TEAMS as unknown[]).includes(t))
+  return (TEAMS as unknown[]).includes(u.team) ? [u.team as Team] : []
+}
 export type MilestoneKey = 'kickoff' | 'drafts' | 'ready' | 'rehearsal' | 'lock' | 'debriefClose'
 export type MilestoneStatus = 'upcoming' | 'due' | 'behind' | 'done'
 

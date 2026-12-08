@@ -2,7 +2,7 @@ import { useState } from 'react'
 import type { Person, Task } from '../events/data'
 import { useMode } from '../shell/ModeContext'
 import { addDays, todayInSchool } from '../../shared/milestones'
-import type { PlanEvent, Segment } from '../../shared/types'
+import { teamsOf, type PlanEvent, type Segment } from '../../shared/types'
 import { TaskRow } from './TaskRow'
 import { TaskSheet } from './TaskSheet'
 import { canTick, sortTasks } from './taskLogic'
@@ -25,7 +25,7 @@ export function TaskList({
   const mode = useMode()
   const isEditor = mode.can('editPlan')
   const isMember = mode.can('markOwnTaskDone')
-  const myTeam = people.find((p) => p.id === uid)?.team ?? null
+  const myTeams = teamsOf(people.find((p) => p.id === uid))
   const today = todayInSchool()
   const [editing, setEditing] = useState<(Task & { id: string }) | 'new' | null>(null)
   const segTitle = new Map(segments.map((s) => [s.id, s.title || 'Untitled segment']))
@@ -41,7 +41,7 @@ export function TaskList({
       eventId={event.id}
       today={today}
       uid={uid}
-      canTick={canTick(t, uid, myTeam, isEditor, isMember)}
+      canTick={canTick(t, uid, myTeams, isEditor, isMember)}
       who={t.ownerTeam ? `${t.ownerTeam} team` : name(t.ownerUid)}
       context={t.segmentId ? segTitle.get(t.segmentId) : undefined}
       contextType={t.segmentId ? segType.get(t.segmentId) : undefined}

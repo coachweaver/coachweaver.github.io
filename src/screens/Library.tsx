@@ -3,9 +3,10 @@ import { SpeedHost } from '../speed/SpeedHost'
 import { GameBank } from '../library/GameBank'
 import { GamePage } from '../library/GamePage'
 import { Guide } from '../library/Guide'
+import { WhosWho } from '../library/WhosWho'
 import { Sports } from './Sports'
 
-export type LibrarySection = 'schedule' | 'games' | 'guide' | 'speed'
+export type LibrarySection = 'schedule' | 'games' | 'guide' | 'speed' | 'who'
 
 const TABS: { key: LibrarySection; label: string; href: string }[] = [
   { key: 'schedule', label: 'Schedule', href: '#/library' },
@@ -32,6 +33,7 @@ export function Library({ section, gameId, club, user, host }: { section: Librar
       {section === 'schedule' && <Sports />}
       {section === 'games' && <GameBank />}
       {section === 'guide' && <Guide />}
+      {section === 'who' && <WhosWho />}
       {section === 'speed' && host && <SpeedHost user={user} />}
     </div>
   )

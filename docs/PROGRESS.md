@@ -387,3 +387,12 @@ Not part of any phase yet. Build only when the owner asks.
 - Sessions: a sponsor opens one in Library, Speed dating (length is a setting, 7 by default), shares the link, and taps Start, stamped with server time. At time up no new rounds start, and End now shows without a confirm 2 minutes later (with a confirm before that). `speedPlayerJoined` keeps the lobby count.
 - Room screen at `#/speed/room` (sponsors): time left, players, reviews, games with 3+ reviews and a 68-tile coverage grid. Never per-game results.
 - Results (sponsors, live, one session or every session): a card per game, a table on wide screens, with reviews, a Keep, Revise and Scrap bar, verdict (Keep or Scrap at 60%, else Revise, Needs more votes under 3), top reasons and notes. Sort, filter by verdict, open a game for its card, source and every vote, and overrule the verdict (`gameVerdicts`). Votes CSV and summary CSV.
+
+## Teams, Who's Who and profile photos (Dec 7, 2026)
+
+- People can be on more than one team. `users.teams[]` holds the list (up to 3). `team` stays as the first one so older code and emails keep working.
+- Officers set teams for club members from the roster. Roles, names, titles and invites stay sponsor-only (owner's answer: "Teams only").
+- Sponsors can give anyone a short title (40 characters), like "Hype captain".
+- Who's Who (Library) lists sponsors, officers and members with photo, title, grade and team tags, filterable by team.
+- Profile photos are small JPEGs (256 px) stored in Firestore at `photos/{uid}`, not Firebase Storage, so student data stays in Firestore. Only club members read them.
+- iPhone home screen app: sign-in now uses a same-page redirect through a sign-in helper hosted on pitcrew.club (`public/__/auth/`). Needs the OAuth redirect URI and the `VITE_FIREBASE_AUTH_DOMAIN` repo variable changed by the owner before it takes effect.

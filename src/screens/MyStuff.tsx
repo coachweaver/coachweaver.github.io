@@ -5,7 +5,7 @@ import { useMode } from '../shell/ModeContext'
 import { TaskRow } from '../tasks/TaskRow'
 import { canTick, sortTasks, taskState } from '../tasks/taskLogic'
 import { daysBetween, todayInSchool } from '../../shared/milestones'
-import type { Segment } from '../../shared/types'
+import { teamsOf, type Segment } from '../../shared/types'
 import { StatusChip } from '../events/StatusChip'
 import { TYPE_LABELS } from '../segments/segmentWrites'
 import { TypeTag } from '../segments/TypeIcon'
@@ -17,9 +17,10 @@ export function MyStuff({ user }: { user: User }) {
   const people = usePeople()
   const events = useEvents()
   const me = people.list.find((p) => p.id === user.uid)
-  const team = me?.team ?? null
+  const myTeams = teamsOf(me)
+  const team = myTeams.length ? myTeams.join(', ') : null
   const mine = useAcrossEvents<Task>('tasks', 'ownerUid', user.uid)
-  const teamTasks = useAcrossEvents<Task>('tasks', 'ownerTeam', team)
+  const teamTasks = useAcrossEvents<Task>('tasks', 'ownerTeam', myTeams)
   const segs = useAcrossEvents<Segment>('segments', 'ownerUid', user.uid)
   const today = todayInSchool()
 
@@ -63,7 +64,7 @@ export function MyStuff({ user }: { user: User }) {
         eventId={t.eventId}
         today={today}
         uid={user.uid}
-        canTick={canTick(t, user.uid, team, isEditor, isMember)}
+        canTick={canTick(t, user.uid, myTeams, isEditor, isMember)}
         who={t.ownerTeam ? `${t.ownerTeam} team` : 'You'}
         team={t.ownerTeam ?? null}
         context={e.title}

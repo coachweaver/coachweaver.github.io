@@ -90,17 +90,49 @@ service cloud.firestore {
       // written only by the setRole function, so the record always matches the claim.
       allow create, delete: if false;
 
-      // Sponsors manage names, team, roster membership and active status. The email is the
-      // person's Google sign-in, so it can't change here.
+      // Sponsors manage names, teams, club title, roster membership and active status. The email
+      // is the person's Google sign-in, so it can't change here.
       allow update: if isSponsor()
-        && onlyChanges(['team', 'onRoster', 'active', 'displayName', 'firstName', 'lastName'])
-        && (request.resource.data.team == null
-            || request.resource.data.team in ['Production', 'Game Masters', 'Promo'])
+        && onlyChanges(['team', 'teams', 'title', 'onRoster', 'active', 'displayName', 'firstName', 'lastName'])
+        && teamsOk(request.resource.data)
+        && titleOk(request.resource.data)
         && request.resource.data.onRoster is bool
         && request.resource.data.active is bool
         && filled(request.resource.data, 'displayName') && request.resource.data.displayName.size() <= 80
         && request.resource.data.get('firstName', '') is string && request.resource.data.get('firstName', '').size() <= 40
         && request.resource.data.get('lastName', '') is string && request.resource.data.get('lastName', '').size() <= 40;
+      // Officers put club members on teams, and nothing else.
+      allow update: if isEditor()
+        && resource.data.get('onRoster', false) == true
+        && onlyChanges(['team', 'teams'])
+        && teamsOk(request.resource.data);
+      // Everyone sets their own grade.
+      allow update: if isSchoolUser() && request.auth.uid == uid
+        && onlyChanges(['grade'])
+        && (request.resource.data.grade == null || request.resource.data.grade in [9, 10, 11, 12]);
+    }
+
+    // Several teams per person. \`team\` is the first one, kept for older code.
+    function teamsOk(d) {
+      return d.get('teams', []) is list
+        && d.get('teams', []).size() <= 3
+        && d.get('teams', []).hasOnly(['Production', 'Game Masters', 'Promo'])
+        && (d.get('team', null) == null || d.get('team', null) in d.get('teams', []));
+    }
+    function titleOk(d) {
+      return d.get('title', null) == null || (d.title is string && d.title.size() <= 40);
+    }
+
+    // Profile photos: a small JPEG, made on the phone, kept as text in one document per person.
+    match /photos/{uid} {
+      allow read: if isMember() || (isSchoolUser() && request.auth.uid == uid);
+      allow create, update: if isSchoolUser() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['data', 'updatedAt'])
+        && request.resource.data.data is string
+        && request.resource.data.data.size() <= 60000
+        && request.resource.data.data.matches('data:image/jpeg;base64,[A-Za-z0-9+/=]+')
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if isSchoolUser() && request.auth.uid == uid;
     }
 
     // ---------- Display names (option a): names only, no emails ----------
@@ -390,13 +422,14 @@ service cloud.firestore {
         && (filled(d, 'ownerUid') || d.get('ownerTeam', '') in ['Production', 'Game Masters', 'Promo']);
     }
 
-    function myTeam() {
-      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('team', null);
+    function me() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
     }
 
     function ownTask(t) {
       return t.get('ownerUid', '') == request.auth.uid
-        || (t.get('ownerTeam', null) != null && t.get('ownerTeam', null) == myTeam());
+        || (t.get('ownerTeam', null) != null
+            && (t.get('ownerTeam', null) == me().get('team', null) || t.get('ownerTeam', null) in me().get('teams', [])));
     }
 
     function doneOk(d) {

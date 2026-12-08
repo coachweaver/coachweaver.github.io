@@ -4,7 +4,7 @@ import { db } from '../firebase'
 import { useLiveDoc, useLiveQuery } from '../lib/useFirestore'
 import type { MilestoneKey, MilestoneStatus, PlanEvent, Segment, Team } from '../../shared/types'
 
-export type Person = { id: string; displayName: string; team: Team | null; role: string; onRoster: boolean; active: boolean }
+export type Person = { id: string; displayName: string; firstName?: string | null; team: Team | null; teams?: Team[]; title?: string | null; grade?: number | null; role: string; onRoster: boolean; active: boolean }
 export type Milestone = { key: MilestoneKey; dueDate: string; status: MilestoneStatus }
 export type Task = {
   title: string
@@ -37,24 +37,26 @@ export function usePeople() {
   const list = live.status === 'ready' ? live.data.filter((p) => p.active !== false) : []
   list.sort((a, b) => a.displayName.localeCompare(b.displayName))
   const byId = new Map(list.map((p) => [p.id, p as Person]))
-  return { list: list as Person[], name: (uid?: string | null) => (uid ? byId.get(uid)?.displayName ?? 'Someone' : '') }
+  return { status: live.status, list: list as Person[], name: (uid?: string | null) => (uid ? byId.get(uid)?.displayName ?? 'Someone' : '') }
 }
 
 // Across all events (My stuff). Each item carries its event id from the document path.
 export type Mine<T> = T & { id: string; eventId: string }
-export function useAcrossEvents<T>(group: 'tasks' | 'segments', field: string, value: string | null | undefined): Mine<T>[] | null {
+// value can be a list (any of them matches), for tasks owned by any of your teams.
+export function useAcrossEvents<T>(group: 'tasks' | 'segments', field: string, value: string | string[] | null | undefined): Mine<T>[] | null {
+  const key = Array.isArray(value) ? value.join('|') : value
   const [items, setItems] = useState<Mine<T>[] | null>(null)
   useEffect(() => {
-    if (!value) {
+    if (!value || (Array.isArray(value) && value.length === 0)) {
       setItems([])
       return
     }
     setItems(null)
     return onSnapshot(
-      query(collectionGroup(db, group), where(field, '==', value)),
+      query(collectionGroup(db, group), Array.isArray(value) ? where(field, 'in', value) : where(field, '==', value)),
       (snap) => setItems(snap.docs.map((d) => ({ ...(d.data() as T), id: d.id, eventId: d.ref.parent.parent!.id }))),
       () => setItems([]),
     )
-  }, [group, field, value])
+  }, [group, field, key])
   return items
 }

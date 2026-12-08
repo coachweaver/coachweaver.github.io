@@ -28,11 +28,12 @@ describe('taskState', () => {
 
 describe('canTick', () => {
   it('follows the rules', () => {
-    expect(canTick({ ownerUid: 'x' }, 'me', null, true, true)).toBe(true)
-    expect(canTick({ ownerUid: 'me' }, 'me', null, false, true)).toBe(true)
-    expect(canTick({ ownerTeam: 'Promo' }, 'me', 'Promo', false, true)).toBe(true)
-    expect(canTick({ ownerTeam: 'Promo' }, 'me', 'Production', false, true)).toBe(false)
-    expect(canTick({ ownerUid: 'me' }, 'me', null, false, false)).toBe(false)
+    expect(canTick({ ownerUid: 'x' }, 'me', [], true, true)).toBe(true)
+    expect(canTick({ ownerUid: 'me' }, 'me', [], false, true)).toBe(true)
+    expect(canTick({ ownerTeam: 'Promo' }, 'me', ['Promo'], false, true)).toBe(true)
+    expect(canTick({ ownerTeam: 'Promo' }, 'me', ['Production', 'Promo'], false, true)).toBe(true)
+    expect(canTick({ ownerTeam: 'Promo' }, 'me', ['Production'], false, true)).toBe(false)
+    expect(canTick({ ownerUid: 'me' }, 'me', [], false, false)).toBe(false)
   })
 })
 

@@ -30,14 +30,14 @@ export function sortTasks<T extends Pick<Task, 'done' | 'dueAt' | 'title'>>(task
 }
 
 // Matches the rules: editors can tick anything, members only their own or their team's.
-export function canTick(t: Pick<Task, 'ownerUid' | 'ownerTeam'>, uid: string, myTeam: Team | null, isEditor: boolean, isMember: boolean): boolean {
+export function canTick(t: Pick<Task, 'ownerUid' | 'ownerTeam'>, uid: string, myTeams: Team[], isEditor: boolean, isMember: boolean): boolean {
   if (isEditor) return true
   if (!isMember) return false
-  return t.ownerUid === uid || (!!t.ownerTeam && t.ownerTeam === myTeam)
+  return isMine(t, uid, myTeams)
 }
 
-export function isMine(t: Pick<Task, 'ownerUid' | 'ownerTeam'>, uid: string, myTeam: Team | null): boolean {
-  return t.ownerUid === uid || (!!t.ownerTeam && t.ownerTeam === myTeam)
+export function isMine(t: Pick<Task, 'ownerUid' | 'ownerTeam'>, uid: string, myTeams: Team[]): boolean {
+  return t.ownerUid === uid || (!!t.ownerTeam && myTeams.includes(t.ownerTeam))
 }
 
 // A partner ask is late when its ask-by date has passed and nobody has asked yet.

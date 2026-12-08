@@ -10,7 +10,7 @@ import { meetingRecipients, type InviteDoc, type MeetingDoc } from '../../shared
 import { DEFAULT_SIGNATURE, NOTE_MAX, firstNameOf, meetingMail } from '../../shared/meetingMail.js'
 import { todayInSchool } from '../../shared/milestones.js'
 import type { Person } from '../../shared/reminders.js'
-import type { Team } from '../../shared/types.js'
+import { teamsOf, type Team } from '../../shared/types.js'
 import type { CalendarApi } from './calendar.js'
 
 type Caller = { uid: string; token: Record<string, unknown> }
@@ -28,6 +28,7 @@ export async function loadPeople(db: Firestore): Promise<Person[]> {
       email: String(u.email ?? ''),
       role: (u.role ?? 'viewer') as Person['role'],
       team: (u.team ?? null) as Team | null,
+      teams: teamsOf(u),
       active: u.active !== false,
       officerUntil: until instanceof Timestamp ? until.toMillis() : typeof until === 'number' ? until : null,
     }

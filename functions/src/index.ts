@@ -116,6 +116,7 @@ export const onUserCreated = v1.auth.user().onCreate(async (user) => {
       email: user.email,
       role,
       team: null,
+      teams: [],
       onRoster: invited,
       officerUntil: until === null ? null : Timestamp.fromMillis(until),
       active: true,

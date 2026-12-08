@@ -1,3 +1,4 @@
+import { teamsOf } from '../../shared/types'
 import { useId, useMemo, useRef, useState } from 'react'
 import type { Person } from '../events/data'
 
@@ -95,7 +96,7 @@ export function OwnerPicker({
               }}
             >
               <span>{p.displayName}</span>
-              {p.team && <span className="picker-team">{p.team}</span>}
+              {teamsOf(p).length > 0 && <span className="picker-team">{teamsOf(p).join(', ')}</span>}
             </li>
           ))}
         </ul>

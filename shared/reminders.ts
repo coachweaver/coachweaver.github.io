@@ -1,6 +1,7 @@
 // Who gets which email, and what it says. Pure functions, so they are easy to test.
 // The 7 a.m. jobs in functions/src/email.ts read Firestore and pass the data in here.
 // Dates are 'YYYY-MM-DD' strings in school time (see milestones.ts).
+import { teamsOf } from './types.js'
 import { addDays, daysBetween } from './milestones.js'
 import type { MilestoneKey, MilestoneStatus, Team } from './types.js'
 
@@ -23,6 +24,7 @@ export type Person = {
   email: string
   role: 'sponsor' | 'officer' | 'member' | 'viewer'
   team: Team | null
+  teams?: Team[]
   active: boolean
   officerUntil: number | null // ms. After this an officer acts as a member
 }
@@ -86,7 +88,7 @@ export function ownerDigests(input: {
     const item: DigestItem = { kind: 'task', eventTitle: eventTitle.get(t.eventId)!, title: t.title, dueDate: t.dueAt!, overdue: state === 'overdue' }
     if (t.ownerUid) add(t.ownerUid, item)
     else if (t.ownerTeam) {
-      for (const p of people) if (p.team === t.ownerTeam && (p.role === 'member' || p.role === 'officer')) add(p.uid, item)
+      for (const p of people) if (teamsOf(p).includes(t.ownerTeam) && (p.role === 'member' || p.role === 'officer')) add(p.uid, item)
     }
   }
 

@@ -5,7 +5,7 @@ import {
   initializeTestEnvironment,
   type RulesTestEnvironment,
 } from '@firebase/rules-unit-testing'
-import { doc, getDoc, setDoc, updateDoc, deleteDoc, collection, getDocs } from 'firebase/firestore'
+import { doc, getDoc, setDoc, updateDoc, deleteDoc, collection, getDocs, serverTimestamp } from 'firebase/firestore'
 import { afterAll, beforeAll, beforeEach, describe, it } from 'vitest'
 
 // Runs only against the local emulator, with a demo project id that can't reach real data.
@@ -141,9 +141,40 @@ describe('users (roster): reading', () => {
 describe('users (roster): writing', () => {
   it('sponsor can set team, roster and active', async () => {
     await assertSucceeds(
-      updateDoc(doc(as('sponsor'), 'users/member'), { team: 'Promo', onRoster: true, active: true }),
+      updateDoc(doc(as('sponsor'), 'users/member'), { team: 'Promo', teams: ['Promo', 'Production'], onRoster: true, active: true, title: 'President' }),
     )
-    await assertSucceeds(updateDoc(doc(as('sponsor'), 'users/member'), { team: null }))
+    await assertSucceeds(updateDoc(doc(as('sponsor'), 'users/member'), { team: null, teams: [] }))
+    // The first team has to be one of the teams.
+    await assertFails(updateDoc(doc(as('sponsor'), 'users/member'), { team: 'Promo', teams: ['Production'] }))
+    await assertFails(updateDoc(doc(as('sponsor'), 'users/member'), { title: 'x'.repeat(41) }))
+  })
+
+  it('officers set teams for club members, and nothing else', async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await updateDoc(doc(ctx.firestore(), 'users/member'), { onRoster: true })
+    })
+    await assertSucceeds(updateDoc(doc(as('officer'), 'users/member'), { teams: ['Game Masters', 'Promo'], team: 'Game Masters' }))
+    await assertFails(updateDoc(doc(as('officer'), 'users/member'), { teams: ['Hype Squad'] }))
+    await assertFails(updateDoc(doc(as('officer'), 'users/member'), { title: 'President' }))
+    await assertFails(updateDoc(doc(as('member'), 'users/member'), { teams: ['Promo'], team: 'Promo' }))
+    // Not on the roster: officers can't touch them.
+    await assertFails(updateDoc(doc(as('officer'), 'users/viewer'), { teams: ['Promo'], team: 'Promo' }))
+  })
+
+  it('everyone sets their own grade, and only that', async () => {
+    await assertSucceeds(updateDoc(doc(as('viewer'), 'users/viewer'), { grade: 11 }))
+    await assertFails(updateDoc(doc(as('viewer'), 'users/viewer'), { grade: 13 }))
+    await assertFails(updateDoc(doc(as('viewer'), 'users/member'), { grade: 10 }))
+  })
+
+  it('profile photos are your own, small JPEGs, read by the club', async () => {
+    const jpeg = 'data:image/jpeg;base64,' + 'A'.repeat(200)
+    await assertSucceeds(setDoc(doc(as('member'), `photos/${people.member.uid}`), { data: jpeg, updatedAt: serverTimestamp() }))
+    await assertFails(setDoc(doc(as('member'), 'photos/someoneelse'), { data: jpeg, updatedAt: serverTimestamp() }))
+    await assertFails(setDoc(doc(as('member'), `photos/${people.member.uid}`), { data: 'data:image/png;base64,AAAA', updatedAt: serverTimestamp() }))
+    await assertFails(setDoc(doc(as('member'), `photos/${people.member.uid}`), { data: 'data:image/jpeg;base64,' + 'A'.repeat(60000), updatedAt: serverTimestamp() }))
+    await assertSucceeds(getDoc(doc(as('officer'), `photos/${people.member.uid}`)))
+    await assertFails(getDoc(doc(as('viewer'), `photos/${people.member.uid}`)))
   })
 
   it('sponsor can set first and last name and the display name, but not the email', async () => {
@@ -169,7 +200,7 @@ describe('users (roster): writing', () => {
 
   for (const name of ['officer', 'member', 'viewer'] as const) {
     it(`${name} cannot change roster records, including their own role`, async () => {
-      await assertFails(updateDoc(doc(as(name), 'users/member'), { team: 'Promo' }))
+      await assertFails(updateDoc(doc(as(name), 'users/member'), { displayName: 'Changed' }))
       await assertFails(updateDoc(doc(as(name), `users/${people[name].uid}`), { role: 'sponsor' }))
     })
   }

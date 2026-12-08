@@ -1,5 +1,6 @@
 // Keeps derived planning data in step: each segment's missingFields, each event's summary,
 // and the milestone dates and statuses. The app never writes these, the rules forbid it.
+import { teamsOf } from '../../shared/types.js'
 import { FieldValue, getFirestore, type DocumentReference } from 'firebase-admin/firestore'
 import { computeSummary } from '../../shared/clock.js'
 import { milestoneDates, milestoneStatus, todayInSchool, MILESTONE_ORDER } from '../../shared/milestones.js'
@@ -106,7 +107,7 @@ export async function refreshAllMilestones() {
   }
 }
 
-// Display names for everyone at school (option a): name, team and role only, no email.
+// Display names for the club (option a): name, teams, club title, grade and role. No email.
 export async function mirrorPerson(uid: string, user: Record<string, unknown> | undefined) {
   const ref = db().doc(`people/${uid}`)
   if (!user) {
@@ -115,7 +116,11 @@ export async function mirrorPerson(uid: string, user: Record<string, unknown> | 
   }
   const person = {
     displayName: user.displayName ?? 'Someone',
+    firstName: user.firstName ?? null,
     team: user.team ?? null,
+    teams: teamsOf(user),
+    title: user.title ?? null,
+    grade: user.grade ?? null,
     role: user.role ?? 'viewer',
     onRoster: user.onRoster ?? false,
     active: user.active ?? true,

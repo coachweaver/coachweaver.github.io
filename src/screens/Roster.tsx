@@ -10,9 +10,11 @@ import { ROLE_LABELS, type Role } from '../lib/permissions'
 import { useSettings } from '../settings/useSettings'
 import { Invites } from '../roster/Invites'
 import { NameEditor } from '../roster/NameEditor'
+import { TitleEditor } from '../roster/TitleEditor'
+import { TEAM_CLASS } from '../tasks/TaskRow'
 
-type Team = 'Production' | 'Game Masters' | 'Promo' | null
-const TEAMS: Team[] = [null, 'Production', 'Game Masters', 'Promo']
+import { TEAMS, teamsOf, type Team } from '../../shared/types'
+import { useMode } from '../shell/ModeContext'
 const ROLES: Role[] = ['member', 'officer', 'sponsor', 'viewer']
 
 type Person = {
@@ -22,7 +24,9 @@ type Person = {
   lastName?: string
   email: string
   role: Role
-  team: Team
+  team: Team | null
+  teams?: Team[]
+  title?: string | null
   onRoster: boolean
   officerUntil: Timestamp | null
 }
@@ -61,7 +65,10 @@ function describe(p: Person): string {
   return ROLE_LABELS[p.role]
 }
 
+// Sponsors manage everything here. Officers open the same list to put club members on teams.
 export function Roster({ me }: { me: User }) {
+  const mode = useMode()
+  const sponsor = mode.can('manageClub')
   const settings = useSettings()
   const yearEnd = settings.status === 'ready' ? settings.settings.schoolYearEnd : undefined
   const [people, setPeople] = useState<Person[] | null>(null)
@@ -95,7 +102,7 @@ export function Roster({ me }: { me: User }) {
     return q ? list.filter((p) => p.displayName.toLowerCase().includes(q) || p.email.toLowerCase().includes(q)) : list
   }, [people, query])
   const club = shown.filter((p) => p.onRoster || p.role === 'sponsor')
-  const others = shown.filter((p) => !(p.onRoster || p.role === 'sponsor'))
+  const others = sponsor ? shown.filter((p) => !(p.onRoster || p.role === 'sponsor')) : []
 
   async function confirmRole() {
     if (!pending) return
@@ -125,10 +132,12 @@ export function Roster({ me }: { me: User }) {
     }
   }
 
-  async function setTeam(p: Person, team: Team) {
+  async function toggleTeam(p: Person, team: Team, on: boolean) {
     setRowError(null)
+    const now = teamsOf(p)
+    const teams = TEAMS.filter((t) => (t === team ? on : now.includes(t)))
     try {
-      await updateDoc(doc(db, 'users', p.uid), { team })
+      await updateDoc(doc(db, 'users', p.uid), { teams, team: teams[0] ?? null })
     } catch (e) {
       setRowError({ uid: p.uid, text: errorText(e) })
     }
@@ -162,15 +171,17 @@ export function Roster({ me }: { me: User }) {
           </span>
           <span className="person-meta">
             {describe(p)}
-            {p.onRoster && p.team ? ` · ${p.team}` : ''}
+            {p.title ? ` · ${p.title}` : ''}
+            {p.onRoster && teamsOf(p).length ? ` · ${teamsOf(p).join(', ')}` : ''}
           </span>
         </button>
 
         {isOpen && (
           <div className="person-edit" id={`person-${p.uid}`}>
-            <NameEditor key={`${p.uid}-${p.displayName}`} uid={p.uid} firstName={p.firstName} lastName={p.lastName} displayName={p.displayName} email={p.email} />
+            {sponsor && <NameEditor key={`${p.uid}-${p.displayName}`} uid={p.uid} firstName={p.firstName} lastName={p.lastName} displayName={p.displayName} email={p.email} />}
+            {sponsor && <TitleEditor key={`${p.uid}-title-${p.title ?? ''}`} uid={p.uid} title={p.title ?? ''} />}
 
-            <fieldset className="choices" disabled={isMe}>
+            {sponsor && <fieldset className="choices" disabled={isMe}>
               <legend>Role</legend>
               <div className="chips">
                 {ROLES.map((r) => (
@@ -194,20 +205,23 @@ export function Roster({ me }: { me: User }) {
                   Carry over as officer
                 </button>
               )}
-            </fieldset>
+            </fieldset>}
 
-            {p.onRoster && (
+            {p.onRoster ? (
               <fieldset className="choices">
-                <legend>Team</legend>
-                <div className="chips">
+                <legend>Teams</legend>
+                <p className="hint">Pick every team they’re on, or none.</p>
+                <div className="chips team-chips">
                   {TEAMS.map((t) => (
-                    <label key={t ?? 'none'} className="chip">
-                      <input type="radio" name={`team-${p.uid}`} checked={p.team === t} onChange={() => setTeam(p, t)} />
-                      <span>{t ?? 'No team'}</span>
+                    <label key={t} className={`chip team-chip ${TEAM_CLASS[t]}`}>
+                      <input type="checkbox" checked={teamsOf(p).includes(t)} onChange={(e) => toggleTeam(p, t, e.target.checked)} />
+                      <span>{t}</span>
                     </label>
                   ))}
                 </div>
               </fieldset>
+            ) : (
+              !sponsor && <p className="hint">Not on the club roster yet. A sponsor adds them first.</p>
             )}
 
             {rowError?.uid === p.uid && (
@@ -235,7 +249,7 @@ export function Roster({ me }: { me: User }) {
         />
       </label>
 
-      {people.length <= 1 && (
+      {sponsor && people.length <= 1 && (
         <section className="empty">
           <h2 className="empty-title">Only you so far</h2>
           <p className="empty-text">
@@ -254,7 +268,9 @@ export function Roster({ me }: { me: User }) {
         </section>
       )}
 
-      {!query && settings.status === 'ready' && (
+      {!sponsor && <p className="hint">Officers set teams here. Roles, names and invites are for sponsors.</p>}
+
+      {sponsor && !query && settings.status === 'ready' && (
         <Invites
           domain={settings.settings.schoolDomain}
           uid={me.uid}
