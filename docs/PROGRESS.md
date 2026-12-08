@@ -396,6 +396,7 @@ Not part of any phase yet. Build only when the owner asks.
 - Who's Who (Library) lists sponsors, officers and members with photo, title, grade and team tags, filterable by team.
 - Profile photos are small JPEGs (256 px) stored in Firestore at `photos/{uid}`, not Firebase Storage, so student data stays in Firestore. Only club members read them.
 - iPhone home screen app: sign-in now uses a same-page redirect through a sign-in helper hosted on pitcrew.club (`public/__/auth/`). Needs the OAuth redirect URI and the `VITE_FIREBASE_AUTH_DOMAIN` repo variable changed by the owner before it takes effect.
+- Fixed Dec 8: once the helper was switched on, sign-in downloaded files named `handler` and `iframe`, because GitHub Pages sends files with no ending as downloads. Each helper page is now a folder with an `index.html` (`public/__/auth/handler/`, `public/__/auth/iframe/`). GitHub Pages redirects `/handler` to `/handler/` and keeps the details in the address. A test keeps every file in `public/` with an ending. The app lives at `www.pitcrew.club`, so sign-in settings use the `www` address.
 
 ## Settings redone, and "Members can edit plans" (Dec 7, 2026)
 
