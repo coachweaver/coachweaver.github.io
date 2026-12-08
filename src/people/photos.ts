@@ -8,32 +8,39 @@ import { useLiveQuery } from '../lib/useFirestore'
 export const PHOTO_PX = 256
 const MAX_CHARS = 60000
 
-async function toSquareJpeg(file: File): Promise<string> {
-  const url = URL.createObjectURL(file)
-  try {
-    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
-      const i = new Image()
-      i.onload = () => resolve(i)
-      i.onerror = () => reject(new Error('unreadable'))
-      i.src = url
-    })
-    const side = Math.min(img.naturalWidth, img.naturalHeight)
-    const canvas = document.createElement('canvas')
-    canvas.width = canvas.height = PHOTO_PX
-    const ctx = canvas.getContext('2d')!
-    ctx.drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, 0, 0, PHOTO_PX, PHOTO_PX)
-    for (const q of [0.82, 0.7, 0.55, 0.4]) {
-      const data = canvas.toDataURL('image/jpeg', q)
-      if (data.length <= MAX_CHARS) return data
-    }
-    throw new Error('too big')
-  } finally {
-    URL.revokeObjectURL(url)
-  }
+// The part of the photo to keep, in the photo's own pixels: a square from (x, y), side long.
+export type Crop = { x: number; y: number; side: number }
+
+export function loadImage(src: string): Promise<HTMLImageElement> {
+  return new Promise((resolve, reject) => {
+    const i = new Image()
+    i.onload = () => resolve(i)
+    i.onerror = () => reject(new Error('unreadable'))
+    i.src = src
+  })
 }
 
-export async function savePhoto(uid: string, file: File) {
-  const data = await toSquareJpeg(file)
+// The middle square, for when no crop was chosen.
+export const centerCrop = (w: number, h: number): Crop => {
+  const side = Math.min(w, h)
+  return { x: (w - side) / 2, y: (h - side) / 2, side }
+}
+
+function toSquareJpeg(img: HTMLImageElement, crop: Crop): string {
+  const canvas = document.createElement('canvas')
+  canvas.width = canvas.height = PHOTO_PX
+  const ctx = canvas.getContext('2d')!
+  ctx.imageSmoothingQuality = 'high'
+  ctx.drawImage(img, crop.x, crop.y, crop.side, crop.side, 0, 0, PHOTO_PX, PHOTO_PX)
+  for (const q of [0.82, 0.7, 0.55, 0.4]) {
+    const data = canvas.toDataURL('image/jpeg', q)
+    if (data.length <= MAX_CHARS) return data
+  }
+  throw new Error('too big')
+}
+
+export async function savePhoto(uid: string, img: HTMLImageElement, crop: Crop) {
+  const data = toSquareJpeg(img, crop)
   await setDoc(doc(db, 'photos', uid), { data, updatedAt: serverTimestamp() })
 }
 

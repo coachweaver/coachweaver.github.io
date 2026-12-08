@@ -21,6 +21,7 @@ export type Person = {
   uid: string
   displayName: string
   firstName?: string
+  shownAs?: string
   email: string
   role: 'sponsor' | 'officer' | 'member' | 'viewer'
   team: Team | null

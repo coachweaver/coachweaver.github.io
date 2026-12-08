@@ -116,7 +116,8 @@ export async function mirrorPerson(uid: string, user: Record<string, unknown> | 
   }
   const person = {
     displayName: user.displayName ?? 'Someone',
-    firstName: user.firstName ?? null,
+    // A shown-as name ("Coach Weaver") stands in for the first name, so Kevin and the app greet by it.
+    firstName: user.shownAs || user.firstName || null,
     team: user.team ?? null,
     teams: teamsOf(user),
     title: user.title ?? null,

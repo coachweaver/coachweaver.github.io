@@ -440,3 +440,7 @@ Polish pass (Dec 8): three or more quiet or info segments in a row now give one 
 ## Crew feedback (Dec 8, 2026)
 
 A small Feedback pill sits in the bottom corner of My stuff for members, officers and sponsors (not viewers). It opens a sheet: Bug, Idea or Feedback, a text box, Send. It goes to `feedback/` with the sender's uid (named, owner's choice), and sponsors see it under "Crew feedback" on My stuff, newest first, with Mark done. No email (owner's choice). Rules: crew create their own with status new, only sponsors read, mark done or delete, nobody edits the words. At the start of each session Claude runs `node scripts/feedback.ts --live`, which prints open items with the sender's role only and saves nothing.
+
+## Sponsor shown-as names and photo cropping (Dec 8, 2026)
+
+Sponsors can have a "Shown as" name (users.shownAs, for example "Coach Weaver" or "Ms. Meyers"). The club sees it in place of first and last, and Kevin, the people mirror and meeting emails greet them by it. It's set in Roster (name editor, sponsors only) or on an invite. Invites can now start someone as a Sponsor. Profile photos open a cropper after picking: drag to move, pinch, slider or wheel to zoom, arrow keys and +/- on a keyboard, with a round frame showing what the crew sees. Who's Who already showed team tags. No one on the live roster had a team yet (Dec 8), so officers set them in Roster.

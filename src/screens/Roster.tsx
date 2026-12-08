@@ -22,6 +22,7 @@ type Person = {
   displayName: string
   firstName?: string
   lastName?: string
+  shownAs?: string
   email: string
   role: Role
   team: Team | null
@@ -178,7 +179,7 @@ export function Roster({ me }: { me: User }) {
 
         {isOpen && (
           <div className="person-edit" id={`person-${p.uid}`}>
-            {sponsor && <NameEditor key={`${p.uid}-${p.displayName}`} uid={p.uid} firstName={p.firstName} lastName={p.lastName} displayName={p.displayName} email={p.email} />}
+            {sponsor && <NameEditor key={`${p.uid}-${p.displayName}`} uid={p.uid} firstName={p.firstName} lastName={p.lastName} shownAs={p.shownAs} isSponsor={p.role === 'sponsor'} displayName={p.displayName} email={p.email} />}
             {sponsor && <TitleEditor key={`${p.uid}-title-${p.title ?? ''}`} uid={p.uid} title={p.title ?? ''} />}
 
             {sponsor && <fieldset className="choices" disabled={isMe}>

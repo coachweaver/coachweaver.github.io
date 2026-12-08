@@ -4,11 +4,12 @@ import { db } from '../firebase'
 import { useLiveQuery } from '../lib/useFirestore'
 import { parseInvites } from '../../shared/invites'
 import { Sheet } from '../components/Sheet'
-import { joinName, namesOf, splitName } from './names'
+import { namesOf, shownName, splitName } from './names'
 
-type InviteDoc = { email: string; name?: string; firstName?: string; lastName?: string; role?: 'member' | 'officer' }
+type InviteDoc = { email: string; name?: string; firstName?: string; lastName?: string; shownAs?: string; role?: 'member' | 'officer' | 'sponsor' }
+type InviteRole = 'member' | 'officer' | 'sponsor'
 type Row = InviteDoc & { id: string }
-const label = (i: InviteDoc) => joinName(namesOf(i).first, namesOf(i).last) || i.email
+const label = (i: InviteDoc) => shownName(namesOf(i).first, namesOf(i).last, i.shownAs) || i.email
 
 // Club members who haven't signed in yet. Each becomes a Member the first time they sign in
 // with that school email. Sponsors only: the rules refuse everyone else.
@@ -66,6 +67,7 @@ export function Invites({ domain, uid, signedIn }: { domain: string; uid: string
                   <span>
                     {label(i)}
                     {i.role === 'officer' && <span className="muted"> · Officer</span>}
+                    {i.role === 'sponsor' && <span className="muted"> · Sponsor</span>}
                   </span>
                   {label(i) !== i.email && <span className="muted">{i.email}</span>}
                 </span>
@@ -100,7 +102,8 @@ function InviteSheet({ invite, domain, uid, taken, onClose }: { invite: Row | nu
   const [first, setFirst] = useState('')
   const [last, setLast] = useState('')
   const [email, setEmail] = useState('')
-  const [role, setRole] = useState<'member' | 'officer'>('member')
+  const [role, setRole] = useState<InviteRole>('member')
+  const [shown, setShown] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string>()
   // Load the invite into the form each time a different one opens.
@@ -109,7 +112,8 @@ function InviteSheet({ invite, domain, uid, taken, onClose }: { invite: Row | nu
     setFirst(start.first)
     setLast(start.last)
     setEmail(invite.email)
-    setRole(invite.role === 'officer' ? 'officer' : 'member')
+    setRole(invite.role === 'officer' || invite.role === 'sponsor' ? invite.role : 'member')
+    setShown(invite.shownAs ?? '')
     setError(undefined)
   }
   if (!invite && key !== null) setKey(null)
@@ -123,7 +127,8 @@ function InviteSheet({ invite, domain, uid, taken, onClose }: { invite: Row | nu
     setError(undefined)
     try {
       const batch = writeBatch(db)
-      batch.set(doc(db, 'invites', e), { email: e, firstName: first.trim().slice(0, 40), lastName: last.trim().slice(0, 40), role, invitedBy: uid, invitedAt: serverTimestamp() })
+      const s = role === 'sponsor' ? shown.trim().slice(0, 40) : ''
+      batch.set(doc(db, 'invites', e), { email: e, firstName: first.trim().slice(0, 40), lastName: last.trim().slice(0, 40), ...(s ? { shownAs: s } : {}), role, invitedBy: uid, invitedAt: serverTimestamp() })
       // A changed email is a new key: move the invite.
       if (e !== invite.id) batch.delete(doc(db, 'invites', invite.id))
       await batch.commit()
@@ -182,16 +187,29 @@ function InviteSheet({ invite, domain, uid, taken, onClose }: { invite: Row | nu
       </label>
       <fieldset className="choices">
         <legend>Starts as</legend>
-        <div className="chips two">
-          {(['member', 'officer'] as const).map((r) => (
+        <div className="chips three">
+          {(['member', 'officer', 'sponsor'] as const).map((r) => (
             <label key={r} className="chip">
               <input type="radio" name="invite-role" checked={role === r} onChange={() => setRole(r)} />
-              <span>{r === 'member' ? 'Member' : 'Officer'}</span>
+              <span>{r === 'member' ? 'Member' : r === 'officer' ? 'Officer' : 'Sponsor'}</span>
             </label>
           ))}
         </div>
-        <p className="hint">{role === 'officer' ? 'Officers plan and edit events. The role lasts through the last day of school.' : 'Members see every plan and tick off their own tasks.'}</p>
+        <p className="hint">
+          {role === 'sponsor'
+            ? 'Sponsors change roles and settings, override the readiness gate and sign off on events.'
+            : role === 'officer'
+              ? 'Officers plan and edit events. The role lasts through the last day of school.'
+              : 'Members see every plan and tick off their own tasks.'}
+        </p>
       </fieldset>
+      {role === 'sponsor' && (
+        <label className="field">
+          <span className="field-label">Shown as (optional)</span>
+          <input className="input" value={shown} maxLength={40} onChange={(e) => setShown(e.target.value)} autoComplete="off" placeholder="e.g. Ms. Meyers" />
+          <span className="hint">What the crew sees, and what Kevin and emails call them. Leave it empty to use the first and last name.</span>
+        </label>
+      )}
     </Sheet>
   )
 }

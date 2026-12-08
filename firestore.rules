@@ -101,14 +101,16 @@ service cloud.firestore {
       // Sponsors manage names, teams, club title, roster membership and active status. The email
       // is the person's Google sign-in, so it can't change here.
       allow update: if isSponsor()
-        && onlyChanges(['team', 'teams', 'title', 'onRoster', 'active', 'displayName', 'firstName', 'lastName'])
+        && onlyChanges(['team', 'teams', 'title', 'onRoster', 'active', 'displayName', 'firstName', 'lastName', 'shownAs'])
         && teamsOk(request.resource.data)
         && titleOk(request.resource.data)
         && request.resource.data.onRoster is bool
         && request.resource.data.active is bool
         && filled(request.resource.data, 'displayName') && request.resource.data.displayName.size() <= 80
         && request.resource.data.get('firstName', '') is string && request.resource.data.get('firstName', '').size() <= 40
-        && request.resource.data.get('lastName', '') is string && request.resource.data.get('lastName', '').size() <= 40;
+        && request.resource.data.get('lastName', '') is string && request.resource.data.get('lastName', '').size() <= 40
+        // A sponsor's shown-as name ("Coach Weaver"), shown in place of first and last.
+        && request.resource.data.get('shownAs', '') is string && request.resource.data.get('shownAs', '').size() <= 40;
       // Officers put club members on teams, and nothing else.
       allow update: if isEditor()
         && resource.data.get('onRoster', false) == true
@@ -460,9 +462,10 @@ service cloud.firestore {
       allow read, delete: if isSponsor();
       allow create, update: if isSponsor()
         && email == email.lower()
-        && request.resource.data.keys().hasOnly(['email', 'name', 'firstName', 'lastName', 'role', 'invitedBy', 'invitedAt'])
+        && request.resource.data.keys().hasOnly(['email', 'name', 'firstName', 'lastName', 'shownAs', 'role', 'invitedBy', 'invitedAt'])
         && request.resource.data.email == email
-        && request.resource.data.role in ['member', 'officer']
+        && request.resource.data.role in ['member', 'officer', 'sponsor']
+        && request.resource.data.get('shownAs', '') is string && request.resource.data.get('shownAs', '').size() <= 40
         && request.resource.data.get('name', '') is string && request.resource.data.get('name', '').size() <= 80
         && request.resource.data.get('firstName', '') is string && request.resource.data.get('firstName', '').size() <= 40
         && request.resource.data.get('lastName', '') is string && request.resource.data.get('lastName', '').size() <= 40

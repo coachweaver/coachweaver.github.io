@@ -1974,3 +1974,12 @@ a.play-title { color: var(--link, var(--text)); }
 .feedback-text { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 22px; text-wrap: pretty; }
 .feedback-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
 .feedback-foot .button { width: auto; flex: none; padding-inline: 20px; }
+
+/* ---------- Photo cropper ---------- */
+.crop-stage { position: relative; overflow: hidden; margin: 4px auto 0; border-radius: 12px; background: var(--bg); touch-action: none; cursor: grab; user-select: none; }
+.crop-stage:active { cursor: grabbing; }
+.crop-stage:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.crop-stage img { position: absolute; top: 0; left: 0; max-width: none; transform-origin: 0 0; pointer-events: none; }
+/* Dim outside the circle: a huge shadow around a round hole. */
+.crop-ring { position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 0 0 999px rgb(0 0 0 / .45); outline: 2px solid rgb(255 255 255 / .9); outline-offset: -2px; pointer-events: none; }
+.crop-zoom input[type='range'] { width: 100%; min-height: 44px; accent-color: var(--accent); }

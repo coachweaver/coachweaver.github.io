@@ -37,8 +37,11 @@ export function dayWord(date: string, today: string): string {
   return fmt(date, { month: 'short', day: 'numeric' })
 }
 
-// The first name from the roster, or the first word of the full name.
-export function firstNameOf(p: { firstName?: string; displayName?: string; name?: string }): string {
+// A sponsor's shown-as name ("Coach Weaver"), else the first name from the roster, else the first
+// word of the full name.
+export function firstNameOf(p: { firstName?: string; shownAs?: string; displayName?: string; name?: string }): string {
+  const shown = p.shownAs?.trim()
+  if (shown) return shown
   const first = p.firstName?.trim()
   if (first) return first
   return (p.displayName || p.name || '').trim().split(/\s+/)[0] ?? ''

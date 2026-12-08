@@ -61,7 +61,8 @@ settings/app
   requiredFields: { universal: [...], game: [...], hype: [...], recognition: [...], info: [...] }
 
 users/{uid}
-  displayName, email, role (mirror of claim), team (Production | Game Masters | Promo | null),
+  displayName, firstName, lastName, shownAs (sponsors: "Coach Weaver", shown in place of first
+  and last, and used to greet them), email, role (mirror of claim), team (Production | Game Masters | Promo | null),
   onRoster, officerUntil, active
 
 events/{eventId}
@@ -110,7 +111,8 @@ events/{eventId}/coachNotes/{id}
 meetings/{id}      title, date, startTime (default 15:00), place (default Coach Weaver's room), agenda,
                    createdBy, createdAt. Crew reads, Officers and Sponsors write, Viewers never see them
 templates/{id}     name, type, segments[] snapshot, no dates
-photos/{uid}       data (256px JPEG data URL, ≤60k chars), updatedAt. Profile photos, kept in Firestore
+photos/{uid}       data (256px JPEG data URL, ≤60k chars), updatedAt. Profile photos, kept in Firestore,
+                   cropped and zoomed on the phone before saving
 crewGames/{crew-…} title, oneLiner, howToWin, whoPlays, howToPlay[2-3], rules[1-3], links[≤3 reels], notes,
                    status (draft | approved), createdBy, approvedBy. Games the crew adds
 upvotes/{uid}      games[] (game ids). Tallied in the browser

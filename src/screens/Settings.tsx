@@ -34,7 +34,8 @@ import { useLiveDoc } from '../lib/useFirestore'
 import { DEFAULT_SIGNATURE } from '../../shared/meetingMail'
 import { LookPicker } from '../shell/LookPicker'
 import { Avatar } from '../people/Avatar'
-import { removePhoto, savePhoto } from '../people/photos'
+import { removePhoto } from '../people/photos'
+import { PhotoCropper } from '../people/PhotoCropper'
 import { teamsOf, type Team } from '../../shared/types'
 
 const settingsRef = () => doc(db, 'settings/app')
@@ -541,25 +542,15 @@ function Profile({ user }: { user: User }) {
   const club = mode.role !== 'viewer'
   const me = useLiveDoc<MyRecord>(doc(db, 'users', user.uid), [user.uid])
   const photo = useLiveDoc<{ data: string }>(doc(db, 'photos', user.uid), [user.uid])
-  const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string>()
   const rec = me.status === 'ready' ? me.data : null
   const teams = teamsOf(rec)
   const name = rec?.displayName || user.displayName || user.email || 'You'
   const hasPhoto = photo.status === 'ready' && !!photo.data
 
-  async function pick(file?: File) {
-    if (!file) return
-    setBusy(true)
-    setError(undefined)
-    try {
-      await savePhoto(user.uid, file)
-    } catch {
-      setError('That photo didn’t save. Try a different one, or check your connection.')
-    } finally {
-      setBusy(false)
-    }
-  }
+  // A picked photo opens the cropper. It saves from there.
+  const [picked, setPicked] = useState<File | null>(null)
+  const busy = !!picked
 
   async function setGrade(g: number | null) {
     setError(undefined)
@@ -584,14 +575,23 @@ function Profile({ user }: { user: User }) {
       {club && (
         <div className="profile-photo">
           <label className={`button secondary file-button${busy ? ' is-busy' : ''}`} aria-busy={busy}>
-            <input type="file" accept="image/*" disabled={busy} onChange={(e) => pick(e.target.files?.[0]).then(() => (e.target.value = ''))} />
-            {busy ? 'Saving photo…' : hasPhoto ? 'Change photo' : 'Add a photo'}
+            <input
+              type="file"
+              accept="image/*"
+              disabled={busy}
+              onChange={(e) => {
+                setPicked(e.target.files?.[0] ?? null)
+                e.target.value = ''
+              }}
+            />
+            {hasPhoto ? 'Change photo' : 'Add a photo'}
           </label>
           {hasPhoto && !busy && (
             <button className="text-button" onClick={() => removePhoto(user.uid)}>
               Remove photo
             </button>
           )}
+          <PhotoCropper file={picked} uid={user.uid} onClose={() => setPicked(null)} />
         </div>
       )}
       {club && mode.role !== 'sponsor' && (

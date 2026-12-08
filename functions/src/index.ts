@@ -98,15 +98,19 @@ export const onUserCreated = v1.auth.user().onCreate(async (user) => {
   const inviteSnap = await inviteRef.get()
   const invited = inviteSnap.exists && !(await userRef.get()).exists
   const inv = invited ? inviteSnap.data()! : {}
-  // An invite can make someone an Officer (through the end of the school year) or a Member.
-  const officer = inv.role === 'officer' && !!settings.schoolYearEnd
+  // An invite can make someone a Sponsor, an Officer (through the end of the school year) or a
+  // Member. Only sponsors can write invites (the rules say so).
+  const sponsor = inv.role === 'sponsor'
+  const officer = !sponsor && inv.role === 'officer' && !!settings.schoolYearEnd
   const until = officer ? officerUntilMs(settings.schoolYearEnd!) : null
-  const role = invited ? (officer ? 'officer' : 'member') : 'viewer'
-  if (invited) await getAuth().setCustomUserClaims(user.uid, officer ? { role: 'officer', officerUntil: until } : { role: 'member' })
+  const role = invited ? (sponsor ? 'sponsor' : officer ? 'officer' : 'member') : 'viewer'
+  if (invited) await getAuth().setCustomUserClaims(user.uid, sponsor ? { role: 'sponsor' } : officer ? { role: 'officer', officerUntil: until } : { role: 'member' })
   // A name the sponsor typed wins over the Google account's.
   const first = String(inv.firstName ?? '').trim()
   const last = String(inv.lastName ?? '').trim()
-  const sponsorName = [first, last].filter(Boolean).join(' ') || String(inv.name ?? '').trim()
+  // A sponsor can be shown by another name ("Ms. Meyers"), in place of first and last.
+  const shownAs = String(inv.shownAs ?? '').trim()
+  const sponsorName = shownAs || [first, last].filter(Boolean).join(' ') || String(inv.name ?? '').trim()
   // create() never overwrites. If a record already exists (the first-sponsor script, or a
   // sponsor got there first), it wins and this does nothing.
   try {
@@ -114,11 +118,12 @@ export const onUserCreated = v1.auth.user().onCreate(async (user) => {
       displayName: sponsorName || user.displayName || email.split('@')[0] || 'New student',
       ...(first ? { firstName: first } : {}),
       ...(last ? { lastName: last } : {}),
+      ...(shownAs ? { shownAs } : {}),
       email: user.email,
       role,
       team: null,
       teams: [],
-      onRoster: invited,
+      onRoster: invited && !sponsor,
       officerUntil: until === null ? null : Timestamp.fromMillis(until),
       active: true,
       createdAt: FieldValue.serverTimestamp(),

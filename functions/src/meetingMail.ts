@@ -25,6 +25,7 @@ export async function loadPeople(db: Firestore): Promise<Person[]> {
       uid: d.id,
       displayName: String(u.displayName ?? ''),
       firstName: typeof u.firstName === 'string' && u.firstName.trim() ? u.firstName.trim() : undefined,
+      shownAs: typeof u.shownAs === 'string' && u.shownAs.trim() ? u.shownAs.trim() : undefined,
       email: String(u.email ?? ''),
       role: (u.role ?? 'viewer') as Person['role'],
       team: (u.team ?? null) as Team | null,
