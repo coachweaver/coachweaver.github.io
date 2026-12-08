@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { GoogleAuthProvider, getRedirectResult, onAuthStateChanged, signInWithPopup, signInWithRedirect, signOut, type User } from 'firebase/auth'
 import { auth, SCHOOL_DOMAIN } from '../firebase'
 import { isSchoolEmail } from './schoolDomain'
+import { isInAppBrowser } from './inAppBrowser'
 
 type AuthState =
   | { status: 'loading' }
@@ -31,6 +32,8 @@ function installedApp(): boolean {
 // Same-page sign-in needs the helper on this site, so it's used only when the build points
 // sign-in at this site (VITE_FIREBASE_AUTH_DOMAIN is pitcrew.club).
 const helperOnSite = typeof location !== 'undefined' && auth.config.authDomain === location.host
+// True inside an app's built-in browser, like the Google app on an iPhone.
+export const inAppBrowser = typeof navigator !== 'undefined' && isInAppBrowser(navigator.userAgent)
 
 export function useAuth() {
   const [state, setState] = useState<AuthState>({ status: 'loading' })
@@ -63,7 +66,7 @@ export function useAuth() {
     // Asks Google to show school accounts first. The real check happens above and in the rules.
     provider.setCustomParameters({ hd: SCHOOL_DOMAIN, prompt: 'select_account' })
     try {
-      if (installedApp() && helperOnSite) {
+      if ((installedApp() || inAppBrowser) && helperOnSite) {
         await signInWithRedirect(auth, provider) // leaves the page, and comes back signed in
         return
       }

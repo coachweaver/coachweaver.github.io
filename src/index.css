@@ -229,7 +229,9 @@ body {
 }
 
 /* The button. Court lines are straight and painted, so corners stay small. */
-.actions { display: grid; }
+.actions { display: grid; gap: 12px; }
+/* In an app's built-in browser: what the school's Microsoft login page is. */
+.signin-note { margin: 0; max-width: 40ch; font-size: 0.875rem; line-height: 20px; color: var(--text-2); text-wrap: pretty; }
 .button {
   display: inline-flex;
   align-items: center;

@@ -1,4 +1,4 @@
-import { useAuth } from './auth/useAuth'
+import { inAppBrowser, useAuth } from './auth/useAuth'
 import { GoogleMark } from './components/GoogleMark'
 import { useRole } from './auth/useRole'
 import { AppShell } from './shell/AppShell'
@@ -58,6 +58,9 @@ export default function App() {
               <GoogleMark />
               {signingIn ? 'Signing in…' : 'Sign in with Google'}
             </button>
+            {inAppBrowser && (
+              <p className="signin-note">Your GMC account may open a Microsoft page. That's the school's login, so sign in there. If it gets stuck, open pitcrew.club in Safari.</p>
+            )}
           </div>
         )}
       </div>
