@@ -16,7 +16,7 @@ import { mergeSchedule, STATUS_WORDS, type ShownGame, type SportsEdit } from '..
 import { GameEditSheet } from '../sports/GameEditSheet'
 import { auth } from '../firebase'
 import { combineLevels, filterSports, groupByDay, groupByWeek, matchup, splitTime, weekLabel, type GameCard, type GameFilters } from '../sports/weeks'
-import { seasonNote, seasonOf, seasonShort, upcomingSeasons } from '../sports/seasons'
+import { seasonOf, upcomingSeasons } from '../sports/seasons'
 
 type ScheduleDoc = { games?: SportsGame[]; generated?: string; syncedAt?: Timestamp; lastError?: string | null }
 
@@ -42,11 +42,10 @@ export function Sports() {
   const canEdit = mode.can('editPlan')
   const edits = useLiveQuery<SportsEdit>(collection(db, 'sportsEdits'), [])
   const [editing, setEditing] = useState<ShownGame | 'new' | null>(null)
-  // Seasons start empty and mean "the current one" until someone switches a season on or off.
-  const [f, setFilters] = useState<GameFilters & { seasonsChosen: boolean }>({ sport: '', homeAway: '', seasons: [], seasonsChosen: false })
+  const [f, setFilters] = useState<Omit<GameFilters, 'seasons'>>({ sport: '', homeAway: '' })
   // The list cross-fades when a filter changes, but never on the first load.
   const [changed, setChanged] = useState(false)
-  const setF = (next: GameFilters & { seasonsChosen: boolean }) => {
+  const setF = (next: Omit<GameFilters, 'seasons'>) => {
     setFilters(next)
     setChanged(true)
   }
@@ -65,22 +64,16 @@ export function Sports() {
     )
   }
 
-  // Only seasons still to come are offered. The one under way is on unless someone changed it.
+  // For now the page shows only the season under way. When it ends, the next one takes its
+  // place by itself (between seasons, the next one counts as current).
   const seasons = upcomingSeasons(games, today)
   const current = seasons.find((x) => x.current)
-  const on = f.seasonsChosen ? f.seasons.filter((n) => seasons.some((x) => x.name === n)) : current ? [current.name] : []
-  const toggleSeason = (name: string) => {
-    const next = on.includes(name) ? on.filter((n) => n !== name) : [...on, name]
-    if (next.length === 0) return // one season always stays on
-    const sportsLeft = seasons.filter((x) => next.includes(x.name)).flatMap((x) => x.sports)
-    setF({ ...f, seasons: next, seasonsChosen: true, sport: sportsLeft.includes(f.sport) ? f.sport : '' })
-  }
+  const on = current ? [current.name] : []
   const sports = [...new Set(seasons.filter((x) => on.includes(x.name)).flatMap((x) => x.sports))].sort()
   const spans = seasons.map(({ name, first, last }) => ({ name, first, last }))
   const shown = filterSports(games, { ...f, seasons: on }, today, (g) => seasonOf(g, spans)) as ShownGame[]
   const weeks = groupByWeek(shown)
   const filtered = f.sport || f.homeAway
-  const nextOff = seasons.find((x) => !on.includes(x.name))
 
   return (
     <div className="stack sports">
@@ -90,29 +83,6 @@ export function Sports() {
         </button>
       )}
       <div className="sports-filters">
-        {seasons.length > 0 && (
-          <fieldset className="season-row">
-            <legend className="visually-hidden">Seasons</legend>
-            {seasons.map((x) => {
-              const isOn = on.includes(x.name)
-              return (
-                <button
-                  key={x.name}
-                  type="button"
-                  className={`season-toggle${isOn ? ' on' : ''}`}
-                  aria-pressed={isOn}
-                  aria-label={`${x.name}, ${seasonNote(x, today)}`}
-                  disabled={isOn && on.length === 1}
-                  onClick={() => toggleSeason(x.name)}
-                >
-                  <span className="season-mark" aria-hidden="true">{isOn ? '✓' : '+'}</span>
-                  <span className="season-name">{x.name}</span>
-                  <span className="season-note">{seasonShort(x, today)}</span>
-                </button>
-              )
-            })}
-          </fieldset>
-        )}
         <div className="filter-row">
           <label className="visually-hidden" htmlFor="sport-filter">Sport</label>
           <select id="sport-filter" className="input" value={f.sport} onChange={(e) => setF({ ...f, sport: e.target.value })}>
@@ -139,18 +109,12 @@ export function Sports() {
         {weeks.length === 0 ? (
           <div className="empty compact">
             <p className="empty-text">
-              {filtered ? 'No games match these filters.' : nextOff ? `No more ${on.join(' or ')} games. ${nextOff.name} is next.` : 'No more games on the schedule this year.'}
+              {filtered ? 'No games match these filters.' : 'No more games on the schedule this year.'}
             </p>
-            {filtered ? (
+            {filtered && (
               <button className="button secondary" onClick={() => setF({ ...f, sport: '', homeAway: '' })}>
                 Show all games
               </button>
-            ) : (
-              nextOff && (
-                <button className="button secondary" onClick={() => toggleSeason(nextOff.name)}>
-                  Show {nextOff.name}
-                </button>
-              )
             )}
           </div>
         ) : (

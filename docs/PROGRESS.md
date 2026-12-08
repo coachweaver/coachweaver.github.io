@@ -346,3 +346,7 @@ Not part of any phase yet. Build only when the owner asks.
 ## Dock: Columbia and gold when selected (Dec 7, 2026)
 
 - Plans, Library and My stuff are white when not selected (Library was a navy disc). The selected one turns Columbia (a sky tint in dark mode) with a gold edge, like the ring on the app icon.
+
+## Sports: current season only, for now (Dec 7, 2026)
+
+- The Winter and Spring chips are gone. The page shows only the season under way, and the filters are one row: the sport menu and Both, Home or Away. When winter ends, spring takes its place by itself, because between seasons the next one counts as current. The chips are in git history (commit before this one) if they come back.

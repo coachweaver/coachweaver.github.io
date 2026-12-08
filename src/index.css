@@ -1323,28 +1323,10 @@ button.add-slot:focus-visible { outline: 2px solid var(--focus); outline-offset:
 .email-preview { display: grid; gap: 8px; }
 .email-frame { width: 100%; height: 560px; border: 1px solid var(--line); border-radius: 8px; background: #edf2f7; }
 
-/* Filters in two short rows. Seasons are chips: the one under way is on (✓), later ones wait
-   with a plus and the day they start. Then the sport and Home or Away side by side. */
-.season-row { margin: 0; padding: 0; border: 0; min-width: 0; display: flex; flex-wrap: wrap; gap: 8px; }
-.season-toggle {
-  display: inline-flex; align-items: center; gap: 6px;
-  min-height: 44px; padding: 0 16px 0 13px;
-  border: 1px solid var(--line-strong); border-radius: 999px;
-  background: var(--surface); color: var(--text-2);
-  font: inherit; font-size: 0.9375rem; line-height: 20px; cursor: pointer;
-  transition: background-color 150ms ease-out, border-color 150ms ease-out, color 150ms ease-out;
-}
-.season-toggle.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
-.season-toggle:disabled { cursor: default; }
-.season-toggle:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-.season-name { font-weight: 600; }
-.season-mark { width: 14px; text-align: center; font-weight: 600; }
-.season-note { font-size: 0.8125rem; opacity: 0.85; }
-.season-toggle:active:not(:disabled) { transform: scale(0.97); }
+/* Filters in one short row: the sport, then Both, Home or Away. */
 .filter-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 8px; align-items: center; }
 .filter-row .input { min-height: 44px; padding: 10px 12px; appearance: auto; }
 .filter-row .chip span { padding: 8px 10px; }
-@media (min-width: 640px) { .sports-filters { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px; } }
 
 /* ---------- Game cards: pit boards ----------
    One row per day, its games side by side (one game fills the row). Each card's header is the
