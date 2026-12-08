@@ -342,3 +342,7 @@ Not part of any phase yet. Build only when the owner asks.
 - Header colour by team: deep cyan #0073AA for boys (plain cyan is too light for white text), navy for girls, Columbia for teams of everyone. Home is an ember tag, Away an outlined one.
 - The start time is read first: gold italic numbers on a dark pit board plate, sized to the card. Then the opponent, then the gym.
 - The logo's three lanes run under each header. Directions is a filled button (navy in light, sky in dark). Home games with a plan get a gold "Pit Crew plan" button instead.
+
+## Dock: Columbia and gold when selected (Dec 7, 2026)
+
+- Plans, Library and My stuff are white when not selected (Library was a navy disc). The selected one turns Columbia (a sky tint in dark mode) with a gold edge, like the ring on the app icon.
