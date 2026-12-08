@@ -28,7 +28,8 @@ function dayText(date: string, today: string) {
 
 // The Library's front door. The next game reads like the gym scoreboard: the opponent big, then
 // when, what time and where in cells. Below it, the two parts the crew opens most lead with their
-// count, and the rest is a short list.
+// count, and the rest is a short list. Each part keeps one colour, as a light accent only: the
+// words carry the meaning.
 export function LibraryHome({ host }: { host: boolean }) {
   const mode = useMode()
   const schedule = useLiveDoc<{ games?: SportsGame[] }>(doc(db, 'sports', 'schedule'), [])
@@ -96,7 +97,7 @@ export function LibraryHome({ host }: { host: boolean }) {
       </a>
 
       <div className="lib-counts">
-        <a className="lib-count" href="#/library/games">
+        <a className="lib-count tn-green" href="#/library/games">
           <span className="lib-count-n">{gamesN ?? ' '}</span>
           <span className="lib-count-text">
             <span className="lib-count-title">Game Bank</span>
@@ -104,7 +105,7 @@ export function LibraryHome({ host }: { host: boolean }) {
           </span>
           <Chevron />
         </a>
-        <a className="lib-count" href="#/library/playbook">
+        <a className="lib-count tn-orange" href="#/library/playbook">
           <span className="lib-count-n">{playN ?? ' '}</span>
           <span className="lib-count-text">
             <span className="lib-count-title">Playbook</span>
@@ -116,14 +117,16 @@ export function LibraryHome({ host }: { host: boolean }) {
 
       <ul className="lib-list">
         <li>
-          <a href="#/library/who">
+          <a className="tn-indigo" href="#/library/who">
+            <span className="lib-mark" aria-hidden="true" />
             <span className="lib-list-title">Who’s Who</span>
             <span className="lib-list-note">{crewCount ? `${crewCount} people` : ''}</span>
             <Chevron />
           </a>
         </li>
         <li>
-          <a href="#/library/guide">
+          <a className="tn-teal" href="#/library/guide">
+            <span className="lib-mark" aria-hidden="true" />
             <span className="lib-list-title">Guide</span>
             <span className="lib-list-note">How we plan</span>
             <Chevron />
@@ -131,7 +134,8 @@ export function LibraryHome({ host }: { host: boolean }) {
         </li>
         {host && mode.can('manageClub') && (
           <li>
-            <a href="#/library/speed">
+            <a className="tn-pink" href="#/library/speed">
+              <span className="lib-mark" aria-hidden="true" />
               <span className="lib-list-title">Speed dating</span>
               <span className="lib-list-note">Sponsors</span>
               <Chevron />

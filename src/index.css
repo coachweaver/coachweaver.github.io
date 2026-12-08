@@ -1915,6 +1915,15 @@ a.play-title { color: var(--link, var(--text)); }
 .lib-list a:active { background: var(--well); }
 .lib-list-title { font-size: 1rem; line-height: 1.4; font-weight: 600; }
 .lib-list-note { margin-left: auto; font-size: 0.875rem; line-height: 1.4; color: var(--text-3); font-variant-numeric: tabular-nums; }
+/* A light accent per part: the count and a slanted mark in the part's colour, a tint at the edge. */
+.tn-green { --tn: var(--green); --tn-ink: var(--green-ink); --tn-tint: var(--green-tint); }
+.tn-orange { --tn: var(--orange); --tn-ink: var(--orange-ink); --tn-tint: var(--orange-tint); }
+.tn-indigo { --tn: var(--indigo); --tn-ink: var(--indigo-ink); --tn-tint: var(--indigo-tint); }
+.tn-teal { --tn: var(--teal); --tn-ink: var(--teal-ink); --tn-tint: var(--teal-tint); }
+.tn-pink { --tn: var(--pink); --tn-ink: var(--pink-ink); --tn-tint: var(--pink-tint); }
+.lib-count[class*='tn-'] { border-color: color-mix(in srgb, var(--tn) 32%, transparent); background: linear-gradient(90deg, var(--tn-tint), var(--surface) 55%); }
+.lib-count[class*='tn-'] .lib-count-n { color: var(--tn-ink); }
+.lib-mark { flex: none; width: 6px; height: 16px; border-radius: 1px; background: var(--tn); transform: skewX(var(--slant)); }
 @media (hover: hover) and (pointer: fine) { .lib-count:hover, .lib-list a:hover { background: var(--well); } }
 @media (prefers-reduced-motion: reduce) { .board, .lib-count, .lib-list a { transition: none; } }
 
