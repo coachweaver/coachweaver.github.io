@@ -345,7 +345,7 @@ Not part of any phase yet. Build only when the owner asks.
 
 ## Dock: Columbia and gold when selected (Dec 7, 2026)
 
-- Plans, Library and My stuff are white when not selected (Library was a navy disc). The selected one turns Columbia (a sky tint in dark mode) with a gold edge, like the ring on the app icon.
+- Plans, Library and My stuff are white when not selected. Selected: a navy pill with a short gold lane under the label, or a navy Library disc in a gold ring, like the app icon. (A Columbia fill with a gold edge was tried first and dropped: gold on Columbia is Lc 9, so the edge blurred. Gold on navy is Lc 60.)
 
 ## Sports: current season only, for now (Dec 7, 2026)
 

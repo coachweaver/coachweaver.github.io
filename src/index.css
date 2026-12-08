@@ -36,12 +36,13 @@
   --ember-text: #c2410c;    /* ember for small text: 5.2:1 on cards */
   --raised: #ffffff;        /* sheets, menus, toasts */
   --well: #e9f0f8;          /* tiles and tracks inside a card */
-  /* The bottom bar: unselected parts are white. The selected half or the Library disc turns Columbia with a gold edge, like the icon's ring. */
-  --dock-on-bg: #bbd9e8;
-  --dock-on-fg: #073383;
+  /* The bottom bar: unselected parts are white. The selected one is navy with gold, like the app icon:
+     a navy pill with a gold lane under its label, or a navy Library disc in a gold ring.
+     Gold only ever sits on navy, where it reads (on Columbia it all but vanished, Lc 9). */
+  --dock-on-bg: #073383;
+  --dock-on-fg: #ffffff;
   --hub-bg: #ffffff;
   --hub-fg: #073383;
-  --hub-on-bg: #bbd9e8;     /* the selected disc: Columbia, like the selected halves */
   --dock-shadow: 0 1px 2px rgb(4 30 87 / 0.06), 0 8px 24px rgb(4 30 87 / 0.12);
   --line: #d8e3f0;
   --line-strong: #7a8db0;   /* field and chip borders, 3.4:1 on white */
@@ -81,11 +82,10 @@
   --ember-text: #f0773f;    /* lighter ember for small text: 5.5:1 on slate cards */
   --raised: #2a2f38;
   --well: rgb(255 255 255 / 0.08);
-  --dock-on-bg: rgb(108 172 228 / 0.22);
+  --dock-on-bg: #0b3d94;
   --dock-on-fg: #ffffff;
   --hub-bg: #2a2f38;
   --hub-fg: #ffffff;
-  --hub-on-bg: #384a5e;     /* the selected halves' sky tint, made solid so the bar can't show through */
   --dock-shadow: 0 1px 2px rgb(0 0 0 / 0.2), 0 8px 24px rgb(0 0 0 / 0.3);
   --line: rgb(255 255 255 / 0.14);
   --line-strong: #6b7484;
@@ -118,11 +118,10 @@
   --ember-text: #f0773f;    /* lighter ember for small text: 5.5:1 on slate cards */
   --raised: #2a2f38;
   --well: rgb(255 255 255 / 0.08);
-  --dock-on-bg: rgb(108 172 228 / 0.22);
+  --dock-on-bg: #0b3d94;
   --dock-on-fg: #ffffff;
   --hub-bg: #2a2f38;
   --hub-fg: #ffffff;
-  --hub-on-bg: #384a5e;     /* the selected halves' sky tint, made solid so the bar can't show through */
   --dock-shadow: 0 1px 2px rgb(0 0 0 / 0.2), 0 8px 24px rgb(0 0 0 / 0.3);
   --line: rgb(255 255 255 / 0.14);
   --line-strong: #6b7484;
@@ -365,6 +364,7 @@ body {
   display: grid;
   grid-template-columns: 1fr 1fr;
   height: 60px;
+  padding: 5px;
   border: 1px solid var(--line);
   border-radius: 16px;
   background: var(--raised);
@@ -383,13 +383,14 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 /* Each half clears the disc: 40px is its radius plus the ring. Icon side gets 3px less (14/17). */
-.dock-side.left { justify-content: flex-start; padding: 0 44px 0 14px; }
-.dock-side.right { justify-content: flex-end; padding: 0 14px 0 44px; }
-.dock-side[aria-current='page'] { background: var(--dock-on-bg); color: var(--dock-on-fg); box-shadow: inset 0 0 0 2px var(--gold); }
-/* The gold edge follows the bar's outer corners. The inner edge tucks under the disc. */
-.dock-side.left[aria-current='page'] { border-radius: 15px 0 0 15px; }
-.dock-side.right[aria-current='page'] { border-radius: 0 15px 15px 0; }
-.dock-side:focus-visible { outline: 2px solid var(--focus); outline-offset: -4px; border-radius: 12px; }
+.dock-side.left { justify-content: flex-start; padding: 0 40px 0 11px; }
+.dock-side.right { justify-content: flex-end; padding: 0 11px 0 40px; }
+.dock-side { position: relative; border-radius: 10px; } /* 16 − 1 border − 5 padding */
+.dock-side[aria-current='page'] { background: var(--dock-on-bg); color: var(--dock-on-fg); }
+/* The lane: a short gold bar on the logo's lean, under the label. */
+.dock-side[aria-current='page'] span { position: relative; }
+.dock-side[aria-current='page'] span::after { content: ''; position: absolute; left: 1px; bottom: -6px; width: 18px; height: 3px; border-radius: 1px; background: var(--gold); transform: skewX(var(--slant)); }
+.dock-side:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 
 .dock-hub {
   position: absolute;
@@ -413,7 +414,7 @@ body {
   transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
   -webkit-tap-highlight-color: transparent;
 }
-.dock-hub[aria-current='page'] { background: var(--hub-on-bg); color: var(--dock-on-fg); box-shadow: inset 0 0 0 3px var(--gold), 0 0 0 5px var(--bg), var(--dock-shadow); }
+.dock-hub[aria-current='page'] { background: var(--navy); color: #ffffff; box-shadow: inset 0 0 0 3px var(--gold), 0 0 0 5px var(--bg), var(--dock-shadow); }
 .dock-hub:active { transform: scale(0.96); }
 .dock-hub:focus-visible { outline: 2px solid var(--focus); outline-offset: 7px; }
 @media (prefers-reduced-motion: reduce) { .dock-hub, .dock-side { transition: none; } .dock-hub:active { transform: none; } }
