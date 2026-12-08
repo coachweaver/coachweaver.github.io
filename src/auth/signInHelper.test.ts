@@ -19,6 +19,12 @@ describe('files served from public/', () => {
     expect(bare).toEqual([])
   })
 
+  it('the handler page drops the folder slash before the sign-in code reads its address', () => {
+    const html = readFileSync(join(PUBLIC, '__', 'auth', 'handler', 'index.html'), 'utf8')
+    expect(html.indexOf('history.replaceState')).toBeGreaterThan(-1)
+    expect(html.indexOf('history.replaceState')).toBeLessThan(html.indexOf('handler.js'))
+  })
+
   it('the sign-in helper pages are folders with an index.html that load scripts by full path', () => {
     for (const page of ['handler', 'iframe']) {
       const file = join(PUBLIC, '__', 'auth', page, 'index.html')

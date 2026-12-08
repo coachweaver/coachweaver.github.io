@@ -3,6 +3,11 @@
 <head>
 <meta name=viewport content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<script>
+// GitHub Pages serves this page at /__/auth/handler/ (a folder). The sign-in code tells Google to
+// come back to this page's own address, and Google only allows /__/auth/handler with no slash.
+if (location.pathname.endsWith('/')) history.replaceState(null, '', location.pathname.slice(0, -1) + location.search + location.hash);
+</script>
 <script type="text/javascript" src="/__/auth/experiments.js"></script>
 <script type="text/javascript" src="/__/auth/handler.js"></script>
 <script type="text/javascript" nonce="firebase-auth-helper">
