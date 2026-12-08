@@ -93,7 +93,7 @@ export async function loadPlan(eventId: string, today: string): Promise<Snapshot
 }
 
 // One ask from the club's daily allowance. Returns false when today's asks are used up.
-async function takeAsk(today: string, cap: number): Promise<boolean> {
+export async function takeAsk(today: string, cap: number): Promise<boolean> {
   const ref = db().doc(`coachUsage/${today}`)
   return db().runTransaction(async (tx) => {
     const used = (await tx.get(ref)).get('count') ?? 0
@@ -102,7 +102,7 @@ async function takeAsk(today: string, cap: number): Promise<boolean> {
     return true
   })
 }
-const giveBackAsk = (today: string) => db().doc(`coachUsage/${today}`).set({ count: FieldValue.increment(-1) }, { merge: true })
+export const giveBackAsk = (today: string) => db().doc(`coachUsage/${today}`).set({ count: FieldValue.increment(-1) }, { merge: true })
 
 type Caller = { uid: string; token: Record<string, unknown> }
 

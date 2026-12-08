@@ -11,6 +11,7 @@ import { isSchoolEmail, officerUntilMs, planRoleChange, type Role } from './role
 import { syncSports } from './sports.js'
 import { submitDebrief as runDebrief } from './debrief.js'
 import { askCoach as runCoach, claudeCall, milestoneCheckIns, postEventCheckIns } from './coach.js'
+import { askAboutGame, gameClaudeCall } from './gameCoach.js'
 import { googleCalendar, loggingCalendar, syncCalendar, syncMeetingCalendar } from './calendar.js'
 import type { MeetingDoc } from '../../shared/meetings.js'
 import { runDailyEmails, runMondayStatus } from './email.js'
@@ -190,6 +191,13 @@ export const askCoach = onCall({ secrets: [anthropicKey], timeoutSeconds: 120 },
     claudeCall(anthropicKey.value()),
     settings.schoolDomain,
   )
+})
+
+// Kevin on a game card the crew is writing. Any club member can ask.
+export const gameCoach = onCall({ secrets: [anthropicKey], timeoutSeconds: 120 }, async (request) => {
+  if (!request.auth) throw new HttpsError('unauthenticated', 'Sign in first.')
+  const settings = await readSettings()
+  return askAboutGame({ uid: request.auth.uid, token: request.auth.token as Record<string, unknown> }, request.data, gameClaudeCall(anthropicKey.value()), settings.schoolDomain)
 })
 
 // ---------- Integrations (Phase 6) ----------

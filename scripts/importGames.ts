@@ -24,7 +24,9 @@ if (!Array.isArray(raw)) {
 }
 const parsed = raw.map(parseGame)
 const bad = parsed.filter((p) => !p).length
-const games = parsed.filter((p) => p !== null)
+// Holiday games are left out of the bank (owner, Dec 7, 2026).
+const seasonal = parsed.filter((p) => p !== null && p.game.seasonal).length
+const games = parsed.filter((p) => p !== null && !p.game.seasonal)
 if (new Set(games.map((p) => p.game.id)).size !== games.length) {
   console.error('Two games share an id. Fix games.json first.')
   process.exit(1)
@@ -53,4 +55,4 @@ for (const d of stale) {
 batch.set(db.doc('meta/gamesIndex'), { games: games.map((p) => p.game), count: games.length, importedAt: FieldValue.serverTimestamp() })
 await flush()
 
-console.log(`Imported ${games.length} games. Skipped ${bad} entries without an id or title. Removed ${stale.length} old documents.`)
+console.log(`Imported ${games.length} games. Left out ${seasonal} holiday games. Skipped ${bad} entries without an id or title. Removed ${stale.length} old documents.`)

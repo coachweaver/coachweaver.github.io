@@ -38,18 +38,27 @@ export function parseGame(raw: unknown): { game: Game; source: GameSource } | nu
   }
 }
 
-// "christmas" becomes "Christmas".
-export const holidayName = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
+export type GameSort = 'az' | 'votes' | 'used'
+export type GameFilter = { search: string; sort: GameSort; mine: boolean }
+export const NO_FILTER: GameFilter = { search: '', sort: 'az', mine: false }
 
-export type GameFilter = { search: string; holiday: 'any' | 'only' | 'none' }
+// Upvote tally, how often each game was used, and the games you upvoted.
+export type GameCounts = { votes: Map<string, number>; uses: Map<string, number>; mine: Set<string> }
+const NO_COUNTS: GameCounts = { votes: new Map(), uses: new Map(), mine: new Set() }
 
-export function filterGames(games: Game[], f: GameFilter): Game[] {
+export function filterGames(games: Game[], f: GameFilter, c: GameCounts = NO_COUNTS): Game[] {
   const q = f.search.trim().toLowerCase()
   const hay = (g: Game) => [g.title, g.oneLiner, g.whoPlays, g.howToWin, ...g.howToPlay].join(' ').toLowerCase()
+  const n = (m: Map<string, number>, id: string) => m.get(id) ?? 0
   return games
     .filter((g) => !q || hay(g).includes(q))
-    .filter((g) => f.holiday === 'any' || (f.holiday === 'only' ? !!g.seasonal : !g.seasonal))
-    .sort((a, b) => a.title.localeCompare(b.title))
+    .filter((g) => !f.mine || c.mine.has(g.id))
+    .sort(
+      (a, b) =>
+        (f.sort === 'votes' ? n(c.votes, b.id) - n(c.votes, a.id) : 0) ||
+        (f.sort === 'used' ? n(c.uses, b.id) - n(c.uses, a.id) : 0) ||
+        a.title.localeCompare(b.title),
+    )
 }
 
 // Picking a game fills in a starting point. The segment stays Not ready: officers still

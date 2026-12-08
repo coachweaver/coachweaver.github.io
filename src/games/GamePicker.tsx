@@ -1,15 +1,14 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Sheet } from '../components/Sheet'
 import type { Segment } from '../../shared/types'
-import { filterGames, prefillFromGame, type Game, type GameFilter } from './gameLogic'
-import { GameFace, HolidayTag } from './GameParts'
-import { HolidayFilter } from './HolidayFilter'
-import { useGames } from './useGames'
+import { NO_FILTER, filterGames, prefillFromGame, type Game, type GameFilter } from './gameLogic'
+import { GameFace } from './GameParts'
+import { useAllGames } from './crewGames'
 
 // Browse the Game Bank and pick a starting point for a game segment.
 export function GamePicker({ open, onPick, onClose }: { open: boolean; minutes?: number; showNotes?: boolean; onPick: (patch: Partial<Segment>) => void; onClose: () => void }) {
-  const { status, games } = useGames(open)
-  const [f, setF] = useState<GameFilter>({ search: '', holiday: 'any' })
+  const { status, games } = useAllGames(open)
+  const [f, setF] = useState<GameFilter>(NO_FILTER)
   const [chosen, setChosen] = useState<Game | null>(null)
 
   useEffect(() => {
@@ -66,7 +65,6 @@ export function GamePicker({ open, onPick, onClose }: { open: boolean; minutes?:
             <label className="field-label" htmlFor="game-search">Search</label>
             <input id="game-search" className="input" type="search" value={f.search} onChange={(e) => setF({ ...f, search: e.target.value })} placeholder="e.g. relay, balloons, teachers" autoComplete="off" />
           </div>
-          <HolidayFilter value={f.holiday} onChange={(holiday) => setF({ ...f, holiday })} name="pick" />
           {status === 'ready' && results.length === 0 ? (
             <p className="sheet-note">No games match. Try a different word.</p>
           ) : (
@@ -76,10 +74,7 @@ export function GamePicker({ open, onPick, onClose }: { open: boolean; minutes?:
                   <button className="game-card" onClick={() => setChosen(g)}>
                     <span className="game-title">{g.title}</span>
                     <span className="game-hook">{g.oneLiner}</span>
-                    <span className="game-meta">
-                      {g.whoPlays}
-                      <HolidayTag seasonal={g.seasonal} />
-                    </span>
+                    <span className="game-meta">{g.whoPlays}</span>
                   </button>
                 </li>
               ))}

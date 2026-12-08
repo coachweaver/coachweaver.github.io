@@ -60,7 +60,7 @@ export function AppShell({ user, onSignOut }: { user: User; onSignOut: () => voi
 
   let back: { href: string; label: string } | null = null
   if (eventId) back = { href: '#/events', label: 'Plans' }
-  if (gameId) back = { href: '#/library/games', label: 'Game Bank' }
+  if (gameId) back = route.rest === 'edit' ? { href: `#/library/games/${gameId}`, label: 'Game' } : { href: '#/library/games', label: 'Game Bank' }
 
   return (
     <div className={`shell${club ? '' : ' solo'}`}>
@@ -92,7 +92,7 @@ export function AppShell({ user, onSignOut }: { user: User; onSignOut: () => voi
       <main className="screen">
         {tab === 'events' && !eventId && <Events user={user} />}
         {eventId && <EventPage key={eventId} id={eventId} sub={route.sub} user={user} />}
-        {tab === 'library' && <Library section={librarySection} gameId={gameId} club={club} user={user} host={mode.can('manageClub')} />}
+        {tab === 'library' && <Library section={librarySection} gameId={gameId} gameEdit={route.rest === 'edit'} club={club} user={user} host={mode.can('manageClub')} />}
         {tab === 'mine' && <Mine section={mineSection} user={user} onSignOut={onSignOut} />}
       </main>
 

@@ -402,3 +402,11 @@ Not part of any phase yet. Build only when the owner asks.
 - Settings now opens on you: photo (add, change, remove), name, title and teams, grade, then the look. Sign out sits alone at the bottom.
 - Sponsors get a Club group: the "Members can edit plans" switch, school year and Kevin, club emails and crew principles. Event rules are one grouped list of rows that open in place, each showing its current value.
 - "Members can edit plans" (`settings/app.membersCanEdit`, off by default). When on, members can write events, segments, tasks, partners, rehearsals and milestones, and mark segments Ready (the gate still applies). Sign-off, gate overrides, deleting events, Kevin, meetings, templates, sports edits and the roster stay with officers and sponsors. Rules use `canPlan()`. The app uses a new `leadCrew` action for the officer-only screens.
+
+## Game Bank: crew games, upvotes, use history and Kevin (Dec 7, 2026)
+
+- Holiday games are gone from the bank (the import leaves out any game with `seasonal` set), and so is the holiday filter.
+- Add a game: anyone in the club, whatever the "Members can edit plans" switch says. Required: name, one-liner, how you win, who plays, 2 to 3 steps, 1 to 3 rules. Optional: up to 3 Instagram, YouTube or TikTok links, and notes. Saved in `crewGames/crew-…` as a draft. Officers and sponsors approve it, edit it, send it back to drafts or delete it. The writer edits or deletes their own draft until it's approved.
+- Upvotes: one per person per game, in `upvotes/{uid}` (a list of game ids), tallied in the browser. Sort by A to Z, Upvotes or Uses, and filter to "Only my upvotes".
+- Use history: counted on its own from game segments (`gameId`) in events dated before today (demo events left out), via a collection group index on `segments.gameId`. Officers and sponsors log older rallies in `gameUses/`.
+- Ask Kevin on the game form: the `gameCoach` callable function. Any club member can ask (an owner decision for this feature; plan coaching stays officers and sponsors). It shares the daily cap, sends only the card's words and the crew principles (no names, notes or links), and logs tokens to `gameCoachLog/`. Suggestions only reformat, shown as Accept or Reject on the form, and nothing saves until Save.

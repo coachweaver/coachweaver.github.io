@@ -33,10 +33,16 @@ describe('parseGame', () => {
 describe('filterGames', () => {
   const a = parseGame(raw)!.game
   const b = parseGame({ ...raw, id: 'g02', title: 'Gift Wrap Race', oneLiner: 'Wrap a teacher.', seasonal: 'christmas' })!.game
-  it('searches text and filters holiday games', () => {
-    expect(filterGames([a, b], { search: 'wrap', holiday: 'any' }).map((g) => g.id)).toEqual(['g02'])
-    expect(filterGames([a, b], { search: '', holiday: 'only' }).map((g) => g.id)).toEqual(['g02'])
-    expect(filterGames([a, b], { search: '', holiday: 'none' }).map((g) => g.id)).toEqual(['g01'])
+  const counts = { votes: new Map([['g01', 3]]), uses: new Map([['g02', 2]]), mine: new Set(['g02']) }
+  it('searches text', () => {
+    expect(filterGames([a, b], { search: 'wrap', sort: 'az', mine: false }).map((g) => g.id)).toEqual(['g02'])
+  })
+  it('sorts by upvotes or uses, then by name', () => {
+    expect(filterGames([b, a], { search: '', sort: 'votes', mine: false }, counts).map((g) => g.id)).toEqual(['g01', 'g02'])
+    expect(filterGames([a, b], { search: '', sort: 'used', mine: false }, counts).map((g) => g.id)).toEqual(['g02', 'g01'])
+  })
+  it('shows only your upvotes', () => {
+    expect(filterGames([a, b], { search: '', sort: 'az', mine: true }, counts).map((g) => g.id)).toEqual(['g02'])
   })
 })
 

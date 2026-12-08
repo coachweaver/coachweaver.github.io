@@ -2,7 +2,7 @@
 import { doc } from 'firebase/firestore'
 import { db } from '../firebase'
 import { useLiveDoc } from '../lib/useFirestore'
-import { holidayName, type Game, type GameSource } from './gameLogic'
+import type { Game, GameSource } from './gameLogic'
 
 export function PeopleIcon() {
   return (
@@ -14,18 +14,12 @@ export function PeopleIcon() {
   )
 }
 
-export function HolidayTag({ seasonal }: { seasonal: string | null }) {
-  if (!seasonal) return null
-  return <span className="holiday-tag">Holiday game · {holidayName(seasonal)}</span>
-}
-
 // The card body, in the order players read it: the goal, who plays, how to win, how to play, rules.
 // No title here: Speed Dating deals it blind, and the Library puts the title above it.
 export function GameFace({ game, compact }: { game: Game; compact?: boolean }) {
   return (
     <div className={`game-face${compact ? ' compact' : ''}`}>
       <p className="game-one-liner">{game.oneLiner}</p>
-      <HolidayTag seasonal={game.seasonal} />
       {game.whoPlays && (
         <p className="game-who">
           <PeopleIcon />
