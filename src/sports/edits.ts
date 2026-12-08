@@ -50,12 +50,13 @@ export type GameDraft = {
   venue: string
   team: '' | 'JV' | 'Varsity' | 'JV & Varsity'
   status: GameStatus
+  fee: string
 }
 
 export function draftFrom(g: ShownGame | null): GameDraft {
-  if (!g) return { date: '', time: '', sport: '', opponent: '', homeAway: 'Home', venue: 'GMC', team: '', status: 'scheduled' }
+  if (!g) return { date: '', time: '', sport: '', opponent: '', homeAway: 'Home', venue: 'GMC', team: '', status: 'scheduled', fee: '' }
   const team = (['JV', 'Varsity', 'JV & Varsity'] as const).find((t) => t.toLowerCase() === (g.team ?? '').toLowerCase()) ?? (/^varsity/i.test(g.team ?? '') ? 'Varsity' : '')
-  return { date: g.date, time: to24(g.time), sport: g.sport, opponent: g.opponent, homeAway: g.homeAway, venue: g.venue, team, status: g.status }
+  return { date: g.date, time: to24(g.time), sport: g.sport, opponent: g.opponent, homeAway: g.homeAway, venue: g.venue, team, status: g.status, fee: g.fee ?? '' }
 }
 
 function to24(time: string): string {
@@ -92,5 +93,17 @@ export function gameFrom(d: GameDraft, base: SportsGame | null): SportsGame {
     homeAway: d.homeAway,
     venue: (d.homeAway === 'Home' ? d.venue.trim() || 'GMC' : d.venue.trim()).slice(0, 80),
     ...(d.team ? { team: d.team } : {}),
+    ...(feeText(d.fee) ? { fee: feeText(d.fee) } : {}),
   }
+}
+
+// Whatever people type for a fee, shown one way: "5", "$5.00" and "5 dollars" become "$5",
+// "5.5" becomes "$5.50", "0" and "free" become "Free". Anything else stays as typed.
+export function feeText(input: string): string {
+  const t = input.trim().replace(/\s+/g, ' ')
+  if (!t) return ''
+  if (/^(free|\$?0+(\.0+)?)$/i.test(t)) return 'Free'
+  const m = /^\$?\s*(\d{1,4})(?:\.(\d{1,2}))?\s*(dollars?)?$/i.exec(t)
+  if (m) return m[2] && Number(m[2]) > 0 ? `$${m[1]}.${m[2].padEnd(2, '0')}` : `$${m[1]}`
+  return t.slice(0, 20)
 }

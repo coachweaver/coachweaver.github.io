@@ -34,6 +34,7 @@
   --bg: #f3f7fc;            /* page: white tinted toward Columbia */
   --surface: #ffffff;       /* cards */
   --ember-text: #c2410c;    /* ember for small text: 5.2:1 on cards */
+  --theme-tint: #fff6e3;    /* game day theme panel: gold at a whisper, C 0.03 */
   --raised: #ffffff;        /* sheets, menus, toasts */
   --well: #e9f0f8;          /* tiles and tracks inside a card */
   /* The bottom bar: unselected parts are white. The selected one is navy with gold, like the app icon:
@@ -80,6 +81,7 @@
   --bg: #16191f;            /* slate, with a hint of the brand blue so the colours sit right */
   --surface: #20242c;
   --ember-text: #f0773f;    /* lighter ember for small text: 5.5:1 on slate cards */
+  --theme-tint: rgb(253 176 59 / 0.08);
   --raised: #2a2f38;
   --well: rgb(255 255 255 / 0.08);
   --dock-on-bg: #0b3d94;
@@ -116,6 +118,7 @@
   --bg: #16191f;            /* slate, with a hint of the brand blue so the colours sit right */
   --surface: #20242c;
   --ember-text: #f0773f;    /* lighter ember for small text: 5.5:1 on slate cards */
+  --theme-tint: rgb(253 176 59 / 0.08);
   --raised: #2a2f38;
   --well: rgb(255 255 255 / 0.08);
   --dock-on-bg: #0b3d94;
@@ -1366,10 +1369,55 @@ button.add-slot:focus-visible { outline: 2px solid var(--focus); outline-offset:
 .game-tile-lanes { height: 11px; flex: none; background: linear-gradient(var(--sky) 0 3px, transparent 3px 4px, var(--cyan) 4px 7px, transparent 7px 8px, var(--navy) 8px 11px); }
 .game-tile-body { display: flex; flex-direction: column; gap: 2px; padding: 10px 14px 14px; flex: 1; }
 .game-tile-match { margin: 0; font-size: 1.0625rem; line-height: 22px; font-weight: 700; overflow-wrap: anywhere; text-wrap: balance; }
-.game-tile-venue { margin: 0; font-size: 0.8125rem; line-height: 18px; color: var(--text-3); overflow-wrap: anywhere; }
 .game-tile-go { margin-top: auto; padding-top: 10px; }
 .go-button { white-space: nowrap; display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: 44px; padding: 10px 12px; border: 0; border-radius: 8px; background: var(--accent); color: var(--on-accent); font: inherit; font-size: 0.9375rem; line-height: 20px; font-weight: 700; text-decoration: none; cursor: pointer; }
 .go-button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .go-button:active { transform: scale(0.97); }
 @media (hover: hover) and (pointer: fine) { .go-button:hover { background: var(--accent-hover); } }
 .game-tile-edits { display: flex; flex-wrap: wrap; gap: 0 16px; padding-top: 4px; }
+
+/* ---------- Game edit sheet: four parts, each with its own lane colour ----------
+   The game (navy), where (cyan), the game day theme (gold, on a tinted panel because it covers
+   every game that day, not just this one) and status (grey). Parts sit 32px apart and their
+   fields 16px, so the space alone groups them and the lane marks say which part is which. */
+.form-section { display: grid; gap: 16px; min-width: 0; }
+.form-sheet .form-section + .form-section { margin-top: 12px; }
+.form-section-title { margin: 0; display: flex; align-items: center; gap: 10px; font-size: 1rem; line-height: 22px; font-weight: 700; color: var(--text); }
+.form-section-title::before { content: ''; flex: none; width: 20px; height: 6px; border-radius: 1px; transform: skewX(var(--slant)); background: var(--accent); }
+.form-section.where .form-section-title::before { background: var(--cyan); }
+.form-section.theme .form-section-title::before { background: var(--gold); }
+.form-section.status .form-section-title::before { background: var(--line-strong); }
+.form-section.theme { padding: 16px; border-radius: 12px; background: var(--theme-tint); }
+.form-section-title + .hint { margin-top: -8px; }
+.form-section .field > .hint { margin-top: -2px; }
+
+/* ---------- Game facts on a card: place, theme, entry fee ---------- */
+.game-facts { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 4px; }
+.game-facts li { display: grid; grid-template-columns: 16px minmax(0, 1fr); column-gap: 6px; align-items: start; font-size: 0.8125rem; line-height: 18px; color: var(--text-2); overflow-wrap: anywhere; }
+.fact-icon { width: 16px; height: 16px; margin-top: 1px; color: var(--text-3); }
+.fact-icon.theme { color: var(--gold); }
+.theme-fact { display: grid; min-width: 0; }
+.theme-name { font-weight: 600; color: var(--text); }
+.theme-button {
+  position: relative; justify-self: start; display: inline-flex; align-items: center; gap: 4px;
+  padding: 0; border: 0; background: none; font: inherit; font-weight: 600; color: var(--text); text-align: left; cursor: pointer;
+}
+.theme-button::before { content: ''; position: absolute; inset: 50% auto auto 50%; width: max(100%, 44px); height: 44px; translate: -50% -50%; }
+.theme-button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
+.theme-more { flex: none; width: 14px; height: 14px; color: var(--link); }
+/* The description bubble opens in place under the theme, growing from its corner. */
+.theme-tip { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 200ms cubic-bezier(0.32, 0.72, 0, 1); }
+.theme-tip.open { grid-template-rows: 1fr; }
+.theme-tip-inner { overflow: hidden; min-height: 0; }
+.theme-tip-bubble {
+  position: relative; display: block; margin-top: 9px; padding: 8px 12px; border-radius: 8px;
+  background: var(--text); color: var(--surface); font-weight: 400; white-space: pre-line;
+  opacity: 0; transform: translateY(-4px) scale(0.97); transform-origin: 8px 0;
+  transition: opacity 150ms ease, transform 200ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+.theme-tip-bubble::before { content: ''; position: absolute; top: -4px; left: 8px; width: 9px; height: 9px; background: inherit; transform: rotate(45deg); border-radius: 1px; }
+.theme-tip.open .theme-tip-bubble { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .theme-tip { transition: none; }
+  .theme-tip-bubble { transform: none; transition: opacity 150ms ease; }
+}

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { collection, doc, query, type Timestamp } from 'firebase/firestore'
 import { db } from '../firebase'
 import { useLiveDoc, useLiveQuery } from '../lib/useFirestore'
@@ -17,6 +17,7 @@ import { GameEditSheet } from '../sports/GameEditSheet'
 import { auth } from '../firebase'
 import { combineLevels, filterSports, groupByDay, groupByWeek, matchup, splitTime, weekLabel, type GameCard, type GameFilters } from '../sports/weeks'
 import { seasonOf, upcomingSeasons } from '../sports/seasons'
+import type { SportsDay } from '../sports/days'
 
 type ScheduleDoc = { games?: SportsGame[]; generated?: string; syncedAt?: Timestamp; lastError?: string | null }
 
@@ -41,6 +42,9 @@ export function Sports() {
   const [place, setPlace] = useState<Place | null>(null)
   const canEdit = mode.can('editPlan')
   const edits = useLiveQuery<SportsEdit>(collection(db, 'sportsEdits'), [])
+  // Game day themes, one doc per date.
+  const dayDocs = useLiveQuery<SportsDay>(collection(db, 'sportsDays'), [])
+  const days = new Map(dayDocs.status === 'ready' ? dayDocs.data.map((x) => [x.id, x]) : [])
   const [editing, setEditing] = useState<ShownGame | 'new' | null>(null)
   const [f, setFilters] = useState<Omit<GameFilters, 'seasons'>>({ sport: '', homeAway: '' })
   // The list cross-fades when a filter changes, but never on the first load.
@@ -135,6 +139,7 @@ export function Sports() {
                           card={c}
                           place={c.game.homeAway === 'Home' ? null : placeFor(c.game.venue, saved)}
                           plan={c.game.homeAway === 'Home' ? c.starts.map((x) => plannedEventFor(x.game, planned)).find(Boolean) : undefined}
+                          day={days.get(c.game.date)}
                           onMaps={setPlace}
                           onEdit={canEdit ? setEditing : undefined}
                         />
@@ -153,7 +158,15 @@ export function Sports() {
         {data?.lastError ? '. The latest update didn’t come through, so this is the last good copy.' : ''}
       </p>
       <MapsSheet place={place} onClose={() => setPlace(null)} />
-      {canEdit && <GameEditSheet game={editing} sports={sports} uid={auth.currentUser?.uid ?? ''} onClose={() => setEditing(null)} />}
+      {canEdit && (
+        <GameEditSheet
+          game={editing}
+          sports={sports}
+          uid={auth.currentUser?.uid ?? ''}
+          gamesOn={(date) => games.filter((x) => x.date === date && x.status !== 'hidden').length}
+          onClose={() => setEditing(null)}
+        />
+      )}
     </div>
   )
 }
@@ -162,6 +175,7 @@ type TileProps = {
   card: GameCard<ShownGame>
   place: Place | null
   plan?: { id: string }
+  day?: SportsDay
   onMaps: (p: Place) => void
   onEdit?: (g: ShownGame) => void
 }
@@ -170,7 +184,7 @@ type TileProps = {
 // for boys and teams of everyone) with the start times as the biggest thing on it,
 // JV over varsity. The logo's three lanes run under it. Then the opponent, the gym, and the
 // way there: a filled Directions button for away games, the Pit Crew plan for home games.
-function GameTile({ card, place, plan, onMaps, onEdit }: TileProps) {
+function GameTile({ card, place, plan, day, onMaps, onEdit }: TileProps) {
   const g = card.game
   const team = sportTeam(g.sport)
   const venue = g.venue && !/not listed/i.test(g.venue) ? g.venue : ''
@@ -178,6 +192,7 @@ function GameTile({ card, place, plan, onMaps, onEdit }: TileProps) {
   // One Edit per game on the card: a JV and varsity entry is one game with two starts.
   const games = card.starts.filter((x, i, all) => all.findIndex((y) => y.game === x.game) === i)
   const off = card.starts.every((x) => x.game.status === 'canceled')
+  const fee = card.game.fee || card.starts.find((x) => x.game.fee)?.game.fee
   return (
     <li className={`game-tile ${team}${off ? ' status-canceled' : ''}${card.starts.every((x) => x.game.status === 'hidden') ? ' status-hidden' : ''}`}>
       <div className="game-tile-head">
@@ -216,7 +231,30 @@ function GameTile({ card, place, plan, onMaps, onEdit }: TileProps) {
         <p className="game-tile-match">
           <span className="match-text">{matchup(g)}</span>
         </p>
-        {venue && <p className="game-tile-venue">{venue}</p>}
+        {(venue || day?.theme || fee) && (
+          <ul className="game-facts">
+            {venue && (
+              <li>
+                <FactIcon kind="place" />
+                <span className="visually-hidden">Place: </span>
+                {venue}
+              </li>
+            )}
+            {day?.theme && (
+              <li className="theme">
+                <FactIcon kind="theme" />
+                <ThemeFact theme={day.theme} note={day.themeNote} />
+              </li>
+            )}
+            {fee && (
+              <li>
+                <FactIcon kind="fee" />
+                <span className="visually-hidden">Entry fee: </span>
+                {fee}
+              </li>
+            )}
+          </ul>
+        )}
         {(place || plan) && (
           <div className="game-tile-go">
             {place ? (
@@ -244,5 +282,65 @@ function GameTile({ card, place, plan, onMaps, onEdit }: TileProps) {
         )}
       </div>
     </li>
+  )
+}
+
+const FACT_PATHS = {
+  place: <path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z" />,
+  theme: <path d="M5.5 21V3.5M5.5 4h12l-3 4 3 4h-12" />,
+  fee: <path d="M4 6.5h16v3.5a2 2 0 0 0 0 4v3.5H4V14a2 2 0 0 0 0-4zM15 6.5v2M15 11v2M15 15.5v2" />,
+}
+
+function FactIcon({ kind }: { kind: keyof typeof FACT_PATHS }) {
+  return (
+    <svg className={`fact-icon ${kind}`} aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+      {FACT_PATHS[kind]}
+    </svg>
+  )
+}
+
+// The day's theme. With a description, the theme is a button that opens a small bubble under
+// it, in place, so nothing on a narrow card can cut it off. Tap again, tap anywhere else or
+// press Escape to close it.
+function ThemeFact({ theme, note }: { theme: string; note?: string }) {
+  const [open, setOpen] = useState(false)
+  const ref = useRef<HTMLSpanElement>(null)
+  const id = useId()
+  useEffect(() => {
+    if (!open) return
+    const away = (e: PointerEvent) => !ref.current?.contains(e.target as Node) && setOpen(false)
+    const esc = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
+    document.addEventListener('pointerdown', away)
+    document.addEventListener('keydown', esc)
+    return () => {
+      document.removeEventListener('pointerdown', away)
+      document.removeEventListener('keydown', esc)
+    }
+  }, [open])
+  if (!note?.trim()) {
+    return (
+      <span className="theme-name">
+        <span className="visually-hidden">Theme: </span>
+        {theme}
+      </span>
+    )
+  }
+  return (
+    <span ref={ref} className="theme-fact">
+      <button type="button" className="theme-name theme-button" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}>
+        <span className="visually-hidden">Theme: </span>
+        {theme}
+        <svg className="theme-more" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
+          <circle cx="8" cy="8" r="6.25" />
+          <path d="M8 7.25V11" strokeLinecap="round" />
+          <circle cx="8" cy="5" r="0.6" fill="currentColor" stroke="none" />
+        </svg>
+      </button>
+      <span id={id} className={`theme-tip${open ? ' open' : ''}`} role="note" inert={!open}>
+        <span className="theme-tip-inner">
+          <span className="theme-tip-bubble">{note}</span>
+        </span>
+      </span>
+    </span>
   )
 }

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { SportsGame } from '../../shared/sports'
-import { checkDraft, draftFrom, editKey, gameFrom, mergeSchedule, to12 } from './edits'
+import { checkDraft, draftFrom, editKey, feeText, gameFrom, mergeSchedule, to12 } from './edits'
+import { dayToSave } from './days'
 
 const g = (over: Partial<SportsGame>): SportsGame => ({ date: '2026-12-09', sport: 'Boys Basketball', kind: 'Game', opponent: 'GTC', homeAway: 'Home', venue: 'GMC', time: '5:00 PM', season: 'Winter', team: 'JV & Varsity', ...over })
 const gtc = g({})
@@ -42,5 +43,27 @@ describe('sports edits', () => {
   it('asks for a date, sport, opponent, and a place for away games', () => {
     expect(checkDraft(draftFrom(null))).toHaveLength(3)
     expect(checkDraft({ ...draftFrom(null), date: '2026-12-10', sport: 'Wrestling', opponent: 'Chesnee', homeAway: 'Away', venue: '' })).toEqual(['Say where it is.'])
+  })
+})
+
+describe('entry fees and themes', () => {
+  it('cleans up a fee however it is typed', () => {
+    expect(feeText('5')).toBe('$5')
+    expect(feeText(' $5.00 ')).toBe('$5')
+    expect(feeText('5.5')).toBe('$5.50')
+    expect(feeText('5 dollars')).toBe('$5')
+    expect(feeText('free')).toBe('Free')
+    expect(feeText('0')).toBe('Free')
+    expect(feeText('$3 students')).toBe('$3 students')
+    expect(feeText('  ')).toBe('')
+  })
+  it('saves a fee only when there is one', () => {
+    const d = { ...draftFrom(null), date: '2026-12-09', sport: 'Boys Basketball', opponent: 'GTC' }
+    expect(gameFrom(d, null).fee).toBeUndefined()
+    expect(gameFrom({ ...d, fee: '5' }, null).fee).toBe('$5')
+  })
+  it('keeps a theme only when it has words', () => {
+    expect(dayToSave('  Camo   out ', ' Wear camo. ')).toEqual({ theme: 'Camo out', themeNote: 'Wear camo.' })
+    expect(dayToSave('', 'A note with no theme')).toBeNull()
   })
 })

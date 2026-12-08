@@ -54,5 +54,31 @@ describe('sports edits', () => {
     await assertFails(setDoc(doc(o, 'sportsEdits/x4'), edit('officer', { game: { ...game, opponent: '' } })))
     await assertFails(setDoc(doc(o, 'sportsEdits/x5'), edit('officer', { game: { ...game, extra: 1 } })))
     await assertFails(setDoc(doc(o, 'sportsEdits/x6'), edit('sponsor')))
+    await assertFails(setDoc(doc(o, 'sportsEdits/x7'), edit('officer', { game: { ...game, fee: 'x'.repeat(21) } })))
+  })
+  it('can carry an entry fee', async () => {
+    await assertSucceeds(setDoc(doc(as('officer'), 'sportsEdits/f1'), edit('officer', { game: { ...game, fee: '$5' } })))
+  })
+})
+
+describe('game day themes', () => {
+  const day = (by: string, extra: Record<string, unknown> = {}) => ({ theme: 'Camo out', themeNote: 'Wear camo. Hunting orange counts.', editedBy: by, editedAt: serverTimestamp(), ...extra })
+  it('are read by everyone at school and written by officers and sponsors', async () => {
+    await assertSucceeds(setDoc(doc(as('officer'), 'sportsDays/2026-12-09'), day('officer')))
+    await assertSucceeds(setDoc(doc(as('sponsor'), 'sportsDays/2026-12-10'), day('sponsor', { themeNote: '' })))
+    for (const who of ['sponsor', 'officer', 'member', 'viewer'] as const) await assertSucceeds(getDoc(doc(as(who), 'sportsDays/2026-12-09')))
+    await assertFails(setDoc(doc(as('member'), 'sportsDays/2026-12-11'), day('member')))
+    await assertFails(setDoc(doc(as('viewer'), 'sportsDays/2026-12-11'), day('viewer')))
+    await assertFails(deleteDoc(doc(as('member'), 'sportsDays/2026-12-09')))
+    await assertSucceeds(deleteDoc(doc(as('officer'), 'sportsDays/2026-12-09')))
+  })
+  it('need a date id, a short theme and a short description', async () => {
+    const o = as('officer')
+    await assertFails(setDoc(doc(o, 'sportsDays/Dec-9'), day('officer')))
+    await assertFails(setDoc(doc(o, 'sportsDays/2026-12-12'), day('officer', { theme: '' })))
+    await assertFails(setDoc(doc(o, 'sportsDays/2026-12-12'), day('officer', { theme: 'x'.repeat(41) })))
+    await assertFails(setDoc(doc(o, 'sportsDays/2026-12-12'), day('officer', { themeNote: 'x'.repeat(301) })))
+    await assertFails(setDoc(doc(o, 'sportsDays/2026-12-12'), day('officer', { color: 'red' })))
+    await assertFails(setDoc(doc(o, 'sportsDays/2026-12-12'), day('sponsor')))
   })
 })

@@ -2,22 +2,49 @@ import { useEffect, useState } from 'react'
 import { addDoc, collection, deleteDoc, doc, serverTimestamp, setDoc } from 'firebase/firestore'
 import { db } from '../firebase'
 import { Sheet } from '../components/Sheet'
-import { checkDraft, draftFrom, editDocId, gameFrom, STATUS_WORDS, type GameDraft, type GameStatus, type ShownGame } from './edits'
+import { useLiveDoc } from '../lib/useFirestore'
+import { checkDraft, draftFrom, editDocId, feeText, gameFrom, STATUS_WORDS, type GameDraft, type GameStatus, type ShownGame } from './edits'
+import { dayToSave, THEME_MAX, THEME_NOTE_MAX, type SportsDay } from './days'
+
+const longDay = (date: string) => new Date(`${date}T12:00:00Z`).toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric', timeZone: 'UTC' })
 
 const LEVELS: GameDraft['team'][] = ['', 'JV', 'Varsity', 'JV & Varsity']
 const STATUSES: GameStatus[] = ['scheduled', 'canceled', 'postponed', 'hidden']
 
 // Officers and sponsors fix a game or add one. The twice-daily sync never overwrites this.
-// `game` is the game being edited, or 'new' to add one.
-export function GameEditSheet({ game, sports, uid, onClose }: { game: ShownGame | 'new' | null; sports: string[]; uid: string; onClose: () => void }) {
+// `game` is the game being edited, or 'new' to add one. The form has four parts, each marked
+// with its own lane colour: the game, where it is (with the entry fee), the game day theme
+// (shared by every game that date, so it sits on its own tinted panel), and its status.
+export function GameEditSheet({
+  game,
+  sports,
+  uid,
+  gamesOn,
+  onClose,
+}: {
+  game: ShownGame | 'new' | null
+  sports: string[]
+  uid: string
+  gamesOn: (date: string) => number
+  onClose: () => void
+}) {
   const isNew = game === 'new'
   const g = game && game !== 'new' ? game : null
   const [d, setD] = useState<GameDraft>(draftFrom(g))
   const [tried, setTried] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string>()
+  // The theme belongs to the date, so a change is kept with the date it was made for.
+  const [themeEdit, setThemeEdit] = useState<{ date: string; theme: string; note: string } | null>(null)
+  const validDate = /^\d{4}-\d{2}-\d{2}$/.test(d.date) ? d.date : ''
+  const day = useLiveDoc<SportsDay>(validDate ? doc(db, 'sportsDays', validDate) : null, [validDate])
+  const saved = validDate && day.status === 'ready' ? day.data : null
+  const theme = themeEdit?.date === validDate ? themeEdit.theme : (saved?.theme ?? '')
+  const note = themeEdit?.date === validDate ? themeEdit.note : (saved?.themeNote ?? '')
+  const setTheme = (p: { theme?: string; note?: string }) => setThemeEdit({ date: validDate, theme, note, ...p })
   useEffect(() => {
     setD(draftFrom(g))
+    setThemeEdit(null)
     setTried(false)
     setError(undefined)
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -42,7 +69,15 @@ export function GameEditSheet({ game, sports, uid, onClose }: { game: ShownGame 
     setTried(true)
     if (problems.length > 0) return
     const base = { game: gameFrom(d, g), status: d.status, editedBy: uid, editedAt: serverTimestamp() }
+    const gameChanged = isNew || JSON.stringify({ ...d, fee: feeText(d.fee) }) !== JSON.stringify(draftFrom(g))
+    const next = dayToSave(theme, note)
+    const themeChanged = themeEdit?.date === validDate && JSON.stringify(next) !== JSON.stringify(saved ? dayToSave(saved.theme, saved.themeNote ?? '') : null)
     void run(async () => {
+      if (themeChanged) {
+        const ref = doc(db, 'sportsDays', validDate)
+        await (next ? setDoc(ref, { ...next, editedBy: uid, editedAt: serverTimestamp() }) : deleteDoc(ref))
+      }
+      if (!gameChanged) return
       if (isNew) return addDoc(collection(db, 'sportsEdits'), { ...base, replaces: null })
       if (!g) return
       if (g.source === 'added') return setDoc(doc(db, 'sportsEdits', g.editId!), { ...base, replaces: null })
@@ -85,44 +120,51 @@ export function GameEditSheet({ game, sports, uid, onClose }: { game: ShownGame 
       }
     >
       <p className="hint">{isNew ? 'For a game the athletic director’s schedule doesn’t have.' : 'Your changes stay when the schedule updates.'}</p>
-      <label className="field">
-        <span className="field-label">Sport</span>
-        <input className="input" list="sport-names" value={d.sport} onChange={(e) => set({ sport: e.target.value })} autoComplete="off" />
-        <datalist id="sport-names">
-          {sports.map((s) => (
-            <option key={s} value={s} />
-          ))}
-        </datalist>
-      </label>
-      <label className="field">
-        <span className="field-label">Opponent or meet</span>
-        <input className="input" value={d.opponent} onChange={(e) => set({ opponent: e.target.value })} autoComplete="off" />
-      </label>
-      <div className="field-row">
+
+      <section className="form-section game" aria-labelledby="ge-game">
+        <h3 id="ge-game" className="form-section-title">The game</h3>
         <label className="field">
-          <span className="field-label">Date</span>
-          <input className="input" type="date" value={d.date} onChange={(e) => set({ date: e.target.value })} />
+          <span className="field-label">Sport</span>
+          <input className="input" list="sport-names" value={d.sport} onChange={(e) => set({ sport: e.target.value })} autoComplete="off" />
+          <datalist id="sport-names">
+            {sports.map((x) => (
+              <option key={x} value={x} />
+            ))}
+          </datalist>
         </label>
         <label className="field">
-          <span className="field-label">Time (optional)</span>
-          <input className="input" type="time" value={d.time} onChange={(e) => set({ time: e.target.value })} />
+          <span className="field-label">Opponent or meet</span>
+          <input className="input" value={d.opponent} onChange={(e) => set({ opponent: e.target.value })} autoComplete="off" />
         </label>
-      </div>
-      <fieldset className="choices">
-        <legend>Level</legend>
-        <div className="chips cols-4 levels">
-          {LEVELS.map((l) => (
-            <label key={l || 'none'} className="chip">
-              <input type="radio" name="game-level" checked={d.team === l} onChange={() => set({ team: l })} />
-              <span>{l === 'JV & Varsity' ? 'Both' : l || 'None'}</span>
-            </label>
-          ))}
+        <div className="field-row">
+          <label className="field">
+            <span className="field-label">Date</span>
+            <input className="input" type="date" value={d.date} onChange={(e) => set({ date: e.target.value })} />
+          </label>
+          <label className="field">
+            <span className="field-label">
+              Time <span className="optional">Optional</span>
+            </span>
+            <input className="input" type="time" value={d.time} onChange={(e) => set({ time: e.target.value })} />
+          </label>
         </div>
-        {d.team === 'JV & Varsity' && <p className="hint">Shows as JV 5:00 PM and Varsity 7:30 PM.</p>}
-      </fieldset>
-      <fieldset className="choices">
-        <legend>Where</legend>
-        <div className="segmented">
+        <fieldset className="choices">
+          <legend>Level</legend>
+          <div className="chips cols-4 levels">
+            {LEVELS.map((l) => (
+              <label key={l || 'none'} className="chip">
+                <input type="radio" name="game-level" checked={d.team === l} onChange={() => set({ team: l })} />
+                <span>{l === 'JV & Varsity' ? 'Both' : l || 'None'}</span>
+              </label>
+            ))}
+          </div>
+          {d.team === 'JV & Varsity' && <p className="hint">Shows as JV 5:00 PM and Varsity 7:30 PM.</p>}
+        </fieldset>
+      </section>
+
+      <section className="form-section where" aria-labelledby="ge-where">
+        <h3 id="ge-where" className="form-section-title">Where</h3>
+        <div className="segmented" role="radiogroup" aria-label="Home, away or neutral">
           {(['Home', 'Away', 'Neutral'] as const).map((h) => (
             <label key={h} className="chip">
               <input type="radio" name="game-where" checked={d.homeAway === h} onChange={() => set({ homeAway: h, venue: h === 'Home' ? 'GMC' : d.venue === 'GMC' ? '' : d.venue })} />
@@ -130,23 +172,71 @@ export function GameEditSheet({ game, sports, uid, onClose }: { game: ShownGame 
             </label>
           ))}
         </div>
-      </fieldset>
-      <label className="field">
-        <span className="field-label">Gym or place</span>
-        <input className="input" value={d.venue} onChange={(e) => set({ venue: e.target.value })} autoComplete="off" placeholder={d.homeAway === 'Home' ? 'GMC' : 'Landrum'} />
-      </label>
-      <fieldset className="choices">
-        <legend>Status</legend>
-        <div className="chips">
-          {STATUSES.map((s) => (
-            <label key={s} className="chip">
-              <input type="radio" name="game-status" checked={d.status === s} onChange={() => set({ status: s })} />
-              <span>{STATUS_WORDS[s]}</span>
+        <label className="field">
+          <span className="field-label">Gym or place</span>
+          <input className="input" value={d.venue} onChange={(e) => set({ venue: e.target.value })} autoComplete="off" placeholder={d.homeAway === 'Home' ? 'GMC' : 'Landrum'} />
+        </label>
+        <label className="field">
+          <span className="field-label">
+            Entry fee <span className="optional">Optional</span>
+          </span>
+          <input
+            className="input"
+            value={d.fee}
+            maxLength={20}
+            onChange={(e) => set({ fee: e.target.value })}
+            onBlur={() => set({ fee: feeText(d.fee) })}
+            autoComplete="off"
+            placeholder="$5 or Free"
+          />
+        </label>
+      </section>
+
+      <section className="form-section theme" aria-labelledby="ge-theme">
+        <h3 id="ge-theme" className="form-section-title">Game day theme</h3>
+        <p className="hint">
+          {validDate
+            ? (() => {
+                // This game counts once, whether or not it's on this date yet.
+                const n = gamesOn(validDate) + (g?.date === validDate ? 0 : 1)
+                return n > 1 ? `Shows on all ${n} games on ${longDay(validDate)}.` : `Shows on every game on ${longDay(validDate)}.`
+              })()
+            : 'Pick the date first. The theme goes with the day.'}
+        </p>
+        <label className="field">
+          <span className="field-label">
+            Theme <span className="optional">Optional</span>
+          </span>
+          <input className="input" value={theme} maxLength={THEME_MAX} disabled={!validDate} onChange={(e) => setTheme({ theme: e.target.value })} autoComplete="off" placeholder="Camo out" />
+        </label>
+        <label className="field">
+          <span className="field-label">
+            What it means <span className="optional">Optional</span>
+          </span>
+          <textarea
+            className="input textarea"
+            value={note}
+            maxLength={THEME_NOTE_MAX}
+            disabled={!validDate || !theme.trim()}
+            onChange={(e) => setTheme({ note: e.target.value })}
+            placeholder="Wear camo or hunting orange. Face paint welcome."
+          />
+          <span className="hint">People tap the theme on the schedule to read this.</span>
+        </label>
+      </section>
+
+      <section className="form-section status" aria-labelledby="ge-status">
+        <h3 id="ge-status" className="form-section-title">Status</h3>
+        <div className="chips" role="radiogroup" aria-labelledby="ge-status">
+          {STATUSES.map((x) => (
+            <label key={x} className="chip">
+              <input type="radio" name="game-status" checked={d.status === x} onChange={() => set({ status: x })} />
+              <span>{STATUS_WORDS[x]}</span>
             </label>
           ))}
         </div>
         {d.status === 'hidden' && <p className="hint">Hidden games show only to officers and sponsors.</p>}
-      </fieldset>
+      </section>
     </Sheet>
   )
 }
