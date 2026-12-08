@@ -643,6 +643,30 @@ service cloud.firestore {
       allow delete: if isEditor();
     }
 
+    // ---------- Playbook ----------
+    // The club's shared notebook: ideas, themes, chants, notes and links, so nothing lives on
+    // sticky notes. Anyone in the club adds. The writer, officers and sponsors edit and delete.
+    function playOk(d) {
+      return d.keys().hasOnly(['kind', 'title', 'details', 'link', 'createdBy', 'createdAt', 'updatedAt'])
+        && d.kind in ['idea', 'theme', 'chant', 'note', 'link']
+        && textOk(d, 'title', 80)
+        && d.details is string && d.details.size() <= 2000
+        && d.link is string && d.link.size() <= 300 && (d.link == '' || d.link.matches('https?://[^ ]+'))
+        && d.updatedAt == request.time;
+    }
+    match /playbook/{entryId} {
+      allow read: if isMember();
+      allow create: if isMember()
+        && playOk(request.resource.data)
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.createdAt == request.time;
+      allow update: if isMember()
+        && (resource.data.createdBy == request.auth.uid || isEditor())
+        && onlyChanges(['kind', 'title', 'details', 'link', 'updatedAt'])
+        && playOk(request.resource.data);
+      allow delete: if isMember() && (resource.data.createdBy == request.auth.uid || isEditor());
+    }
+
     // Every game card in one document. Speed Dating players (anyone at school) read it too.
     match /meta/gamesIndex {
       allow read: if isSchoolUser();

@@ -1796,3 +1796,20 @@ button.add-slot:focus-visible { outline: 2px solid var(--focus); outline-offset:
 .kevin-suggestion { display: grid; gap: 8px; padding: 12px; border-radius: 6px; background: var(--surface); border: 1px solid var(--line); }
 .kevin-suggestion-field { font-size: 0.8125rem; color: var(--text-3); }
 .kevin-suggestion-after { white-space: pre-wrap; }
+
+/* ---------- Playbook ---------- */
+.play-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.play-card { position: relative; display: grid; gap: 4px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.play-meta { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 12px; font-size: 0.8125rem; line-height: 1.4; color: var(--text-3); padding-right: 56px; }
+.play-kind { font-weight: 700; color: var(--text-2); }
+.play-title { margin: 0; font-size: 1rem; line-height: 1.4; font-weight: 600; color: var(--text); }
+a.play-title { color: var(--link, var(--text)); }
+.play-details { margin: 0; font-size: 0.9375rem; line-height: 1.5; color: var(--text-2); white-space: pre-wrap; overflow-wrap: anywhere; }
+.play-link { font-size: 0.875rem; line-height: 1.4; overflow-wrap: anywhere; }
+.play-edit { position: absolute; top: 4px; right: 8px; }
+.play-kinds { display: flex; flex-wrap: wrap; gap: 8px; }
+.play-kinds .chip span { padding: 0 16px; border-radius: 999px; }
+.play-year { display: grid; gap: 8px; }
+.archive-pepRally { box-shadow: inset 4px 0 0 var(--navy); }
+.archive-homeGame, .archive-gameDay { box-shadow: inset 4px 0 0 var(--ember); }
+@media print { .archive-pepRally, .archive-homeGame, .archive-gameDay { box-shadow: inset 4px 0 0 #888; } }

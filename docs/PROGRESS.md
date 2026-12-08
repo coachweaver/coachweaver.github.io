@@ -410,3 +410,8 @@ Not part of any phase yet. Build only when the owner asks.
 - Upvotes: one per person per game, in `upvotes/{uid}` (a list of game ids), tallied in the browser. Sort by A to Z, Upvotes or Uses, and filter to "Only my upvotes".
 - Use history: counted on its own from game segments (`gameId`) in events dated before today (demo events left out), via a collection group index on `segments.gameId`. Officers and sponsors log older rallies in `gameUses/`.
 - Ask Kevin on the game form: the `gameCoach` callable function. Any club member can ask (an owner decision for this feature; plan coaching stays officers and sponsors). It shares the daily cap, sends only the card's words and the crew principles (no names, notes or links), and logs tokens to `gameCoachLog/`. Suggestions only reformat, shown as Accept or Reject on the form, and nothing saves until Save.
+
+## Playbook (Dec 7, 2026)
+
+- A Library page for everything that used to live on sticky notes: ideas, themes, chants, notes and links (`playbook/`). Anyone in the club adds. The writer, officers and sponsors edit and delete. Search, and filter by kind.
+- Archive: fills itself from past events (not demo) and past game-day themes (`sportsDays`), grouped by school year (August to July). Nothing to log by hand.

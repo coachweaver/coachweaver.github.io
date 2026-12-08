@@ -33,7 +33,7 @@ export function AppShell({ user, onSignOut }: { user: User; onSignOut: () => voi
   const eventId = tab === 'events' ? route.id : undefined
   const librarySection: LibrarySection = !club
     ? 'schedule'
-    : route.id === 'games' || route.id === 'guide' || route.id === 'who' || (route.id === 'speed' && mode.can('manageClub'))
+    : route.id === 'games' || route.id === 'guide' || route.id === 'who' || route.id === 'playbook' || (route.id === 'speed' && mode.can('manageClub'))
       ? route.id
       : 'schedule'
   const gameId = tab === 'library' && librarySection === 'games' ? route.sub : undefined
