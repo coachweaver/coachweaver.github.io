@@ -10,6 +10,9 @@ import { CHOICE_LABELS, NOTE_MAX, REASONS, REASON_LABELS, phaseOf, type Choice, 
 import { castVote, dealCall, flushQueue, queuedFor, useCurrentSession, useMyPlay, useNow, type Session } from './speedData'
 import { ChoiceIcon } from './ChoiceIcon'
 
+// What each vote means, in a player's words. Shown in the lobby and under each button.
+const CHOICE_HINTS: Record<Choice, string> = { keep: 'Run it as is', revise: 'Good idea, needs work', scrap: 'Drop it' }
+
 // The player's side of Pep Rally Speed Dating: wait in the lobby, then rounds of 5 blind dates.
 // Players never see a timer. They see how much of the bank they've reviewed.
 export function SpeedPlay({ user }: { user: User }) {
@@ -115,20 +118,24 @@ function Session({ session, user, games }: { session: Session; user: User; games
     const n = Math.max(1, session.playerCount ?? 1)
     return (
       <section className="speed-lobby" aria-labelledby="lobby-title">
+        <h2 id="lobby-title">You’re in!</h2>
         <p className="lobby-count">
           <span className="lobby-n">{n}</span>
-          <span>{n === 1 ? 'player' : 'players'} in the lobby</span>
+          <span>{n === 1 ? 'player' : 'players'} waiting</span>
         </p>
-        <h2 id="lobby-title">Waiting for the host to start</h2>
-        <p>Each round deals you 5 games with the titles hidden. Read each card and pick one:</p>
+        <p className="lobby-how">When the host starts, you get 5 games with the names hidden. Read each one, then pick:</p>
         <ul className="lobby-votes">
           {(['keep', 'revise', 'scrap'] as Choice[]).map((c) => (
-            <li key={c} className={`vote-pill ${c}`}>
-              <ChoiceIcon choice={c} />
-              {CHOICE_LABELS[c]}
+            <li key={c}>
+              <span className={`vote-pill ${c}`}>
+                <ChoiceIcon choice={c} />
+                {CHOICE_LABELS[c]}
+              </span>
+              <span>{CHOICE_HINTS[c]}</span>
             </li>
           ))}
         </ul>
+        <p className="lobby-wait">Keep this page open. It starts by itself.</p>
       </section>
     )
   }
@@ -232,7 +239,7 @@ function DateCard({ game, round, position, size, marks, onVote }: { game: Game; 
   const [asking, setAsking] = useState<Choice | null>(null)
   const [reasons, setReasons] = useState<Reason[]>([])
   const [note, setNote] = useState('')
-  const cardRef = useRef<HTMLDivElement>(null)
+  const cardRef = useRef<HTMLElement>(null)
 
   const seconds = () => Math.round((Date.now() - shownAt.current) / 1000)
   const pick = (c: Choice) => (c === 'keep' ? onVote('keep', [], '', seconds()) : setAsking(c))
@@ -244,7 +251,8 @@ function DateCard({ game, round, position, size, marks, onVote }: { game: Game; 
       if (e.metaKey || e.ctrlKey || e.altKey) return
       const typing = e.target instanceof HTMLElement && e.target.matches('input, textarea')
       if (asking) {
-        if (e.key === 'Enter' && !e.shiftKey) {
+        // In the note box the form handles Enter (and the phone keyboard's Done key).
+        if (e.key === 'Enter' && !e.shiftKey && !typing) {
           e.preventDefault()
           next()
         }
@@ -267,7 +275,19 @@ function DateCard({ game, round, position, size, marks, onVote }: { game: Game; 
 
   if (asking) {
     return (
-      <section className="speed-card reasons" aria-labelledby="why" ref={cardRef} tabIndex={-1}>
+      <form
+        className="speed-card reasons"
+        aria-labelledby="why"
+        ref={(el) => {
+          cardRef.current = el
+        }}
+        tabIndex={-1}
+        onSubmit={(e) => {
+          e.preventDefault()
+          ;(document.activeElement as HTMLElement | null)?.blur() // closes the phone keyboard
+          next()
+        }}
+      >
         <DateCount round={round} position={position} marks={marks} />
         <div className="speed-why-head">
           <span className={`vote-pill ${asking}`}>
@@ -275,7 +295,7 @@ function DateCard({ game, round, position, size, marks, onVote }: { game: Game; 
             {CHOICE_LABELS[asking]}
           </span>
           <h2 id="why" className="speed-why">{asking === 'scrap' ? 'Why scrap it?' : 'What needs work?'}</h2>
-          <p className="hint">Optional. Pick any that fit.</p>
+          <p className="hint">Optional. Tap any that fit, or skip.</p>
         </div>
         <div className="reason-chips" role="group" aria-labelledby="why">
           {REASONS.map((r) => (
@@ -286,50 +306,77 @@ function DateCard({ game, round, position, size, marks, onVote }: { game: Game; 
           ))}
         </div>
         <label className="field">
-          <span className="field-label">Anything else?</span>
-          <input className="input" maxLength={NOTE_MAX} value={note} onChange={(e) => setNote(e.target.value)} placeholder="e.g. Works better as a relay" />
+          <span className="field-label">Anything else? (optional)</span>
+          <input
+            className="input"
+            maxLength={NOTE_MAX}
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+            placeholder="e.g. Works better as a relay"
+            enterKeyHint={position === size - 1 ? 'done' : 'next'}
+            autoCapitalize="sentences"
+            autoComplete="off"
+            // The phone keyboard covers the bottom half: once it's up, bring the box and the button into view.
+            onFocus={(e) => {
+              const next = e.currentTarget.form?.querySelector('.speed-next')
+              setTimeout(() => next?.scrollIntoView({ block: 'end', behavior: 'smooth' }), 300)
+            }}
+          />
         </label>
         <div className="speed-buttons">
-          <button className="button speed-next" onClick={next}>
+          <button type="submit" className="button speed-next">
             {position === size - 1 ? 'Finish the round' : 'Next date'}
           </button>
         </div>
-      </section>
+      </form>
     )
   }
 
   return (
-    <section className="speed-card" aria-label={`Date ${position + 1} of ${size}`} ref={cardRef} tabIndex={-1}>
+    <section
+      className="speed-card"
+      aria-label={`Date ${position + 1} of ${size}`}
+      ref={(el) => {
+        cardRef.current = el
+      }}
+      tabIndex={-1}
+    >
       <DateCount round={round} position={position} marks={marks} />
       <div className="speed-card-body">
-        <GameFace game={game} compact />
+        <GameFace game={game} compact playFirst />
       </div>
-      <div className="speed-buttons vote-buttons">
-        {(['keep', 'revise', 'scrap'] as Choice[]).map((c, i) => (
-          <button key={c} className={`vote-button ${c}`} onClick={() => pick(c)} aria-keyshortcuts={String(i + 1)}>
-            <ChoiceIcon choice={c} />
-            {CHOICE_LABELS[c]}
-          </button>
-        ))}
+      <div className="vote-area">
+        <p className="vote-ask" id="vote-ask">Would this work at a pep rally?</p>
+        <div className="speed-buttons vote-buttons" role="group" aria-labelledby="vote-ask">
+          {(['keep', 'revise', 'scrap'] as Choice[]).map((c, i) => (
+            <button key={c} className={`vote-button ${c}`} onClick={() => pick(c)} aria-keyshortcuts={String(i + 1)}>
+              <span className="vote-label">
+                <ChoiceIcon choice={c} />
+                {CHOICE_LABELS[c]}
+              </span>
+              <span className="vote-hint">{CHOICE_HINTS[c]}</span>
+            </button>
+          ))}
+        </div>
       </div>
     </section>
   )
 }
 
-// Where you are in the round: Round N, then one slanted mark per date. Done dates fill with their
+// Where you are in the round: Date N of 5, then one slanted mark per date, then the round. Done dates fill with their
 // vote colour, and the one you're on is outlined.
 function DateCount({ round, position, marks }: { round: number; position: number; marks: (Choice | undefined)[] }) {
   return (
     <div className="speed-count">
-      <span>Round {round}</span>
-      <ol className="date-pips" role="img" aria-label={`Date ${position + 1} of ${marks.length}`}>
+      <span className="date-of">
+        Date {position + 1} <span>of {marks.length}</span>
+      </span>
+      <ol className="date-pips" aria-hidden="true">
         {marks.map((c, i) => (
-          <li key={i} className={`pip${c ? ` ${c}` : ''}${i === position ? ' now' : ''}`} aria-hidden="true" />
+          <li key={i} className={`pip${c ? ` ${c}` : ''}${i === position ? ' now' : ''}`} />
         ))}
       </ol>
-      <span className="date-of">
-        {position + 1} of {marks.length}
-      </span>
+      <span className="date-round">Round {round}</span>
     </div>
   )
 }

@@ -1533,32 +1533,41 @@ button.add-slot:focus-visible { outline: 2px solid var(--focus); outline-offset:
 .speed-screen { height: 100dvh; display: grid; grid-template-rows: auto minmax(0, 1fr); background: var(--bg); }
 .speed-top { display: flex; align-items: center; min-height: 52px; justify-content: space-between; gap: 12px; padding: 8px 16px; padding-top: max(8px, env(safe-area-inset-top)); border-bottom: 1px solid var(--line); }
 .speed-brand { font-family: var(--display); font-stretch: 112%; font-style: italic; font-weight: 800; font-size: 1rem; color: var(--text); }
-.speed-main { display: grid; width: 100%; max-width: 520px; margin: 0 auto; padding: 12px 16px; padding-bottom: max(12px, env(safe-area-inset-bottom)); min-height: 0; overflow-y: auto; }
+.speed-main { scroll-padding-bottom: 16px; display: grid; width: 100%; max-width: 520px; margin: 0 auto; padding: 12px 16px; padding-bottom: max(12px, env(safe-area-inset-bottom)); min-height: 0; overflow-y: auto; }
 .speed-wait { margin: 0; align-self: center; text-align: center; color: var(--text-2); }
 .speed-message { align-self: center; display: grid; gap: 12px; padding: 24px 0; }
-.speed-message h2 { margin: 0; font-family: var(--display); font-style: italic; font-weight: 800; font-size: 1.75rem; line-height: 1.15; color: var(--text); text-wrap: balance; }
-.speed-message p { margin: 0; font-size: 1rem; line-height: 24px; color: var(--text-2); }
+.speed-message h2 { margin: 0; font-family: var(--display); font-style: italic; font-weight: 800; font-size: 2rem; line-height: 1.1; color: var(--text); text-wrap: balance; }
+.speed-message p { margin: 0; font-size: 1.125rem; line-height: 1.45; color: var(--text-2); }
 .speed-progress { display: grid; gap: 8px; }
-.speed-progress p { margin: 0; font-size: 0.9375rem; line-height: 1.4; font-weight: 600; color: var(--text) !important; }
+.speed-progress p { margin: 0; font-size: 1.0625rem; line-height: 1.4; font-weight: 600; color: var(--text) !important; }
 .speed-bar { height: 10px; border-radius: 5px; background: var(--well); overflow: hidden; }
 .speed-bar span { display: block; height: 100%; min-width: 10px; border-radius: 5px; background: var(--accent); transform: skewX(0); transition: width 300ms cubic-bezier(0.77, 0, 0.175, 1); }
 /* The lobby leads with how many are in, scoreboard size, then what a round asks of you. */
-.speed-lobby { align-self: center; display: grid; gap: 12px; padding: 24px 0; }
-.speed-lobby h2 { margin: 8px 0 0; font-size: 1.5rem; line-height: 1.2; font-weight: 700; color: var(--text); text-wrap: balance; }
-.speed-lobby p { margin: 0; font-size: 1rem; line-height: 1.5; color: var(--text-2); }
-.lobby-count { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; font-weight: 600; color: var(--text-2) !important; }
+.speed-lobby { align-self: center; display: grid; gap: 16px; padding: 24px 0; }
+.speed-lobby h2 { margin: 0; font-family: var(--display); font-style: italic; font-weight: 800; font-size: 2rem; line-height: 1.1; color: var(--text); text-wrap: balance; }
+.speed-lobby p { margin: 0; font-size: 1.125rem; line-height: 1.45; color: var(--text); }
+.lobby-count { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; font-weight: 600; }
+.lobby-count > span:last-child { font-size: 1.25rem; color: var(--text-2); }
+.lobby-wait { color: var(--text-2) !important; font-size: 1rem !important; }
 .lobby-n { font-family: var(--display); font-style: italic; font-stretch: 112%; font-weight: 800; font-size: 5rem; line-height: 1; letter-spacing: -0.022em; font-variant-numeric: tabular-nums; color: var(--text); }
-.lobby-votes { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
-.lobby-votes .vote-pill { padding: 4px 12px; font-size: 0.9375rem; }
+.lobby-votes { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.lobby-votes li { display: grid; grid-template-columns: 112px minmax(0, 1fr); align-items: center; gap: 12px; font-size: 1.0625rem; line-height: 1.35; color: var(--text); }
+.lobby-votes .vote-pill { justify-self: start; padding: 6px 14px; font-size: 1.0625rem; line-height: 24px; }
 @media (prefers-reduced-motion: reduce) { .pip, .speed-bar span { transition: none; } }
-.speed-saving { margin: 8px 0 0; font-size: 0.8125rem; color: var(--text-3); text-align: center; }
+.speed-saving { margin: 8px 0 0; font-size: 0.9375rem; color: var(--text-2); text-align: center; }
 
 .speed-card { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 12px; min-height: 0; height: 100%; max-height: 760px; outline: none; }
-.speed-card.reasons { grid-template-rows: none; align-content: start; gap: 16px; }
-.speed-card.reasons .speed-buttons { align-self: start; margin-top: 8px; }
+.speed-card.reasons { grid-template-rows: none; align-content: start; gap: 16px; height: auto; min-height: auto; max-height: none; padding-bottom: 24px; }
+.speed-card.reasons .speed-buttons { align-self: start; margin-top: 4px; }
+.speed-card.reasons .field-label { font-size: 1rem; }
+.speed-card.reasons .hint { font-size: 1rem; }
+.speed-card.reasons .input { font-size: 1.0625rem; min-height: 52px; }
 .speed-why-head { display: grid; gap: 4px; justify-items: start; }
 .speed-why-head .hint { margin: 0; }
-.speed-count { margin: 0; display: flex; align-items: center; gap: 12px; font-size: 0.8125rem; line-height: 20px; font-weight: 600; color: var(--text-2); }
+.speed-count { margin: 0; display: flex; align-items: center; gap: 12px; line-height: 24px; font-weight: 600; color: var(--text-2); }
+.speed-count .date-of { font-size: 1.25rem; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.speed-count .date-of span { font-weight: 600; color: var(--text-2); }
+.date-round { margin-left: auto; font-size: 0.9375rem; color: var(--text-2); white-space: nowrap; }
 /* One slanted mark per date, on the logo's lean. Done ones take their vote colour. */
 .date-pips { list-style: none; margin: 0; padding: 0 4px; display: flex; gap: 6px; }
 .pip { width: 22px; height: 12px; border-radius: 3px; background: var(--well); box-shadow: inset 0 0 0 1px var(--line); transform: skewX(var(--slant)); transition: background-color 200ms ease; }
@@ -1566,31 +1575,47 @@ button.add-slot:focus-visible { outline: 2px solid var(--focus); outline-offset:
 .pip.keep { background: #0a7e3a; box-shadow: none; }
 .pip.revise { background: #fdb03b; box-shadow: none; }
 .pip.scrap { background: #b3262e; box-shadow: none; }
-.date-of { margin-left: auto; font-variant-numeric: tabular-nums; color: var(--text-3); }
-.speed-card-body { overflow-y: auto; overscroll-behavior: contain; padding: 16px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); }
-.speed-card-body .game-face { gap: 12px; }
+.speed-card-body { overflow-y: auto; overscroll-behavior: contain; padding: 16px 18px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); }
+/* Speed Dating is read on a phone at arm's length: every part of the card a size up. */
+.speed-card-body .game-face { gap: 18px; }
+.speed-card .game-face.compact .game-one-liner { font-size: 1.5rem; line-height: 1.25; }
+.speed-card .game-face h3 { font-size: 1rem; line-height: 22px; }
+.speed-card .game-steps li, .speed-card .game-rules li { font-size: 1.0625rem; line-height: 1.45; }
+.speed-card .game-steps li { grid-template-columns: 34px minmax(0, 1fr); }
+.speed-card .step-n { height: 24px; margin-top: 1px; }
+.speed-card .game-rules li::before { top: 7px; }
+.speed-card .game-win p { font-size: 1.0625rem; line-height: 1.45; }
+.speed-card .game-who { font-size: 1rem; line-height: 24px; }
 .speed-buttons { display: grid; gap: 8px; align-self: end; }
-.vote-buttons { grid-template-columns: 1fr; }
-.vote-button, .speed-next { min-height: 56px; display: flex; align-items: center; justify-content: center; gap: 10px; border: 0; border-radius: 10px; font: inherit; font-size: 1.125rem; font-weight: 700; cursor: pointer; transition: transform 150ms var(--ease-out); }
+/* The votes sit at the bottom, under the thumb. Keep is the widest and tallest, nearest the thumb. */
+.vote-area { display: grid; gap: 8px; }
+.vote-ask { margin: 0; font-size: 1.0625rem; line-height: 1.3; font-weight: 700; color: var(--text); text-align: center; }
+.vote-buttons { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: 'revise scrap' 'keep keep'; gap: 10px; }
+.vote-button.keep { grid-area: keep; min-height: 80px; }
+.vote-button.revise { grid-area: revise; }
+.vote-button.scrap { grid-area: scrap; }
+.vote-button { flex-direction: column; gap: 2px; padding: 8px; }
+.vote-label { display: inline-flex; align-items: center; gap: 8px; }
+.vote-button.keep .vote-label { font-size: 1.5rem; }
+.vote-hint { font-size: 0.875rem; line-height: 18px; font-weight: 600; opacity: 0.92; }
+.vote-button, .speed-next { min-height: 64px; display: flex; align-items: center; justify-content: center; border: 0; border-radius: 12px; font: inherit; font-size: 1.1875rem; font-weight: 800; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: transform 150ms var(--ease-out); }
+.speed-next { gap: 10px; }
 .vote-button:active, .speed-next:active { transform: scale(0.97); }
 .vote-button:focus-visible, .speed-next:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 /* Keep green, Revise yellow, Scrap red. Each label is 7:1 or better on its fill. */
 .vote-button.keep { background: #00591f; color: #fff; }
 .vote-button.revise { background: #fdb03b; color: #031c4e; }
 .vote-button.scrap { background: #9b1c23; color: #fff; }
-@media (min-width: 480px) { .vote-buttons { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+/* On a short screen the card scrolls. The text never shrinks. */
 @media (max-height: 680px) {
   .speed-card { gap: 8px; }
-  .speed-card-body { padding: 12px; }
-  .speed-card-body .game-face { gap: 8px; }
-  .game-face.compact .game-one-liner { font-size: 1.125rem; }
-  .speed-card .game-steps li, .speed-card .game-rules li, .speed-card .game-who { font-size: 0.875rem; line-height: 20px; }
-  .speed-card .game-win { padding: 8px 12px; }
-  .vote-buttons { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .vote-button.keep { min-height: 68px; }
+  .vote-button { min-height: 56px; }
 }
-.speed-why { margin: 4px 0 0; font-size: 1.5rem; line-height: 1.2; font-weight: 700; color: var(--text); }
-.reason-chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.reason-chips .chip span { min-height: 48px; }
+.speed-why { margin: 4px 0 0; font-family: var(--display); font-style: italic; font-weight: 800; font-size: 1.75rem; line-height: 1.15; color: var(--text); }
+.speed-why-head .vote-pill { padding: 4px 12px; font-size: 1rem; line-height: 22px; }
+.reason-chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.reason-chips .chip span { min-height: 56px; font-size: 1.0625rem; line-height: 22px; touch-action: manipulation; }
 .speed-next { background: var(--accent); color: var(--on-accent); }
 
 .vote-pill { display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px; border-radius: 999px; font-size: 0.8125rem; line-height: 20px; font-weight: 700; white-space: nowrap; }
@@ -1600,14 +1625,15 @@ button.add-slot:focus-visible { outline: 2px solid var(--focus); outline-offset:
 .vote-pill.more { background: var(--well); color: var(--text-2); }
 
 .speed-summary { display: grid; gap: 16px; align-content: start; padding-top: 8px; }
-.speed-summary h2 { margin: 0; font-family: var(--display); font-style: italic; font-weight: 800; font-size: 1.75rem; line-height: 1.15; color: var(--text); }
+.speed-summary h2 { margin: 0; font-family: var(--display); font-style: italic; font-weight: 800; font-size: 2rem; line-height: 1.1; color: var(--text); }
 .speed-dates { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.speed-date { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-radius: 8px; background: var(--surface); border: 1px solid var(--line); }
-.speed-date-title { font-weight: 600; line-height: 22px; color: var(--text); overflow-wrap: anywhere; }
+.speed-date { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); }
+.speed-date-title { font-size: 1.125rem; font-weight: 700; line-height: 1.3; color: var(--text); overflow-wrap: anywhere; }
+.speed-date .vote-pill { padding: 3px 10px; font-size: 0.9375rem; line-height: 22px; }
 .speed-actions { display: grid; gap: 8px; }
-.speed-actions .button { min-height: 56px; }
-.speed-timeup { margin: 0; padding: 12px; border-radius: 8px; background: var(--well); font-weight: 600; color: var(--text); }
-.speed-message .button { min-height: 56px; }
+.speed-actions .button { min-height: 60px; font-size: 1.125rem; }
+.speed-timeup { margin: 0; padding: 14px 16px; border-radius: 10px; background: var(--well); font-size: 1.0625rem; font-weight: 600; color: var(--text); }
+.speed-message .button { min-height: 60px; font-size: 1.125rem; }
 
 /* ---------- Speed Dating: host ---------- */
 .speed-panel { display: grid; gap: 16px; }

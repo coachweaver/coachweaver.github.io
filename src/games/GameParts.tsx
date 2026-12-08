@@ -27,16 +27,21 @@ export function TrophyIcon() {
 // Each part has its own look so it reads at a glance: the one-liner big, who plays as a tag, how to
 // win in gold (it's what the crowd watches), the steps numbered on the logo's slant, rules in ember.
 // No title here: Speed Dating deals it blind, and the Library puts the title above it.
-export function GameFace({ game, compact }: { game: Game; compact?: boolean }) {
-  return (
-    <div className={`game-face${compact ? ' compact' : ''}`}>
-      <p className="game-one-liner">{game.oneLiner}</p>
+// playFirst (Speed Dating): what it is, how to play, how to win, then who plays. Elsewhere the
+// Library order stays.
+export function GameFace({ game, compact, playFirst }: { game: Game; compact?: boolean; playFirst?: boolean }) {
+  const who = (
+    <>
       {game.whoPlays && (
         <p className="game-who">
           <PeopleIcon />
           <span>{game.whoPlays}</span>
         </p>
       )}
+    </>
+  )
+  const win = (
+    <>
       {game.howToWin && (
         <div className="game-win">
           <TrophyIcon />
@@ -46,6 +51,10 @@ export function GameFace({ game, compact }: { game: Game; compact?: boolean }) {
           </div>
         </div>
       )}
+    </>
+  )
+  const play = (
+    <>
       {game.howToPlay.length > 0 && (
         <div className="game-part">
           <h3>How to play</h3>
@@ -60,6 +69,24 @@ export function GameFace({ game, compact }: { game: Game; compact?: boolean }) {
             ))}
           </ol>
         </div>
+      )}
+    </>
+  )
+  return (
+    <div className={`game-face${compact ? ' compact' : ''}`}>
+      <p className="game-one-liner">{game.oneLiner}</p>
+      {playFirst ? (
+        <>
+          {play}
+          {win}
+          {who}
+        </>
+      ) : (
+        <>
+          {who}
+          {win}
+          {play}
+        </>
       )}
       {game.rules.length > 0 && (
         <div className="game-part rules">
