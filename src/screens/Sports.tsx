@@ -166,8 +166,8 @@ type TileProps = {
   onEdit?: (g: ShownGame) => void
 }
 
-// One game night as a pit board: the header is the team's colour (deep cyan for boys, navy
-// for girls and teams of everyone) with the start times as the biggest thing on it,
+// One game night as a pit board: the header is the team's colour (deep cyan for girls, navy
+// for boys and teams of everyone) with the start times as the biggest thing on it,
 // JV over varsity. The logo's three lanes run under it. Then the opponent, the gym, and the
 // way there: a filled Directions button for away games, the Pit Crew plan for home games.
 function GameTile({ card, place, plan, onMaps, onEdit }: TileProps) {

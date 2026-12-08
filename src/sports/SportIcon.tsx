@@ -1,5 +1,5 @@
 // One small mark per sport, in the brand's slanted tile. The ball or object is the same for
-// both teams of a sport. The tile tells them apart: boys teams are cyan, girls teams are
+// both teams of a sport. The tile tells them apart: girls teams are cyan, boys teams are
 // navy (both with white lines), and teams for everyone (cross country, swimming) are pale
 // columbia blue.
 import type { ReactElement } from 'react'

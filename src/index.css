@@ -1147,7 +1147,7 @@ ul.sports > li:last-child { border-bottom: 1px solid var(--line); }
 .coach-answers { display: grid; gap: 12px; }
 
 /* ---------- Sport marks ----------
-   The brand's slanted tile, one glyph per sport. Boys teams: cyan. Girls teams: navy.
+   The brand's slanted tile, one glyph per sport. Girls teams: cyan. Boys teams: navy.
    Teams for everyone: pale Columbia blue. */
 .sport-icon {
   position: relative;
@@ -1163,8 +1163,8 @@ ul.sports > li:last-child { border-bottom: 1px solid var(--line); }
 .sport-icon svg { width: 24px; height: 24px; transform: skewX(calc(var(--slant) * -1)); }
 .sport-icon.sm { width: 28px; height: 28px; border-radius: 6px; }
 .sport-icon.sm svg { width: 20px; height: 20px; }
-.sport-icon.boys { background: var(--cyan); color: #ffffff; }
-.sport-icon.girls { background: var(--navy); color: #ffffff; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14); }
+.sport-icon.girls { background: var(--cyan); color: #ffffff; }
+.sport-icon.boys { background: var(--navy); color: #ffffff; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14); }
 .sport-icon.everyone { background: var(--columbia); color: var(--navy); }
 .event-kind .sport-icon { width: 24px; height: 24px; border-radius: 5px; margin-right: 6px; vertical-align: -7px; }
 .event-kind .sport-icon svg { width: 18px; height: 18px; }
@@ -1331,7 +1331,7 @@ button.add-slot:focus-visible { outline: 2px solid var(--focus); outline-offset:
 
 /* ---------- Game cards: pit boards ----------
    One row per day, its games side by side (one game fills the row). Each card's header is the
-   team's colour: deep cyan for boys (white text needs it, 5.0:1), navy for girls and for
+   team's colour: deep cyan for girls (white text needs it, 5.0:1), navy for boys and for
    teams of everyone. The start times sit on a dark pit board in gold, the first thing you read,
    and the only gold on the card.
    The logo's three lanes run under the header. Then the opponent, the gym and the way there. */
@@ -1345,7 +1345,7 @@ button.add-slot:focus-visible { outline: 2px solid var(--focus); outline-offset:
 .game-tiles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
 .game-tile { container-type: inline-size; display: flex; flex-direction: column; min-width: 0; border-radius: 12px; background: var(--surface); overflow: hidden; box-shadow: 0 0 0 1px var(--line), 0 1px 2px rgb(7 51 131 / 0.06), 0 8px 20px -8px rgb(7 51 131 / 0.16); }
 .game-tile-head { position: relative; isolation: isolate; overflow: hidden; display: grid; gap: 12px; padding: 12px 14px 14px; background: var(--navy); color: #ffffff; }
-.game-tile.boys .game-tile-head { background: #0073aa; }
+.game-tile.girls .game-tile-head { background: #0073aa; }
 .game-tile-mark { position: absolute; z-index: -1; top: -12px; right: -20px; width: 104px; height: 104px; opacity: 0.16; transform: skewX(var(--slant)); }
 .game-tile-top { margin: 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .game-tile-sport { min-width: 0; font-size: 0.8125rem; line-height: 18px; font-weight: 600; overflow-wrap: anywhere; }

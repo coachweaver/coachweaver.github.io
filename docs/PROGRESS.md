@@ -339,7 +339,7 @@ Not part of any phase yet. Build only when the owner asks.
 
 - JV and Varsity against the same team on the same night share one card (`combineLevels` in `src/sports/weeks.ts`), JV first. Editors get "Edit JV" and "Edit Varsity".
 - One row per day: the day's games sit side by side, and a single game fills the row. A new day starts a new row under a slanted day name.
-- Header colour by team: deep cyan #0073AA for boys (plain cyan is too light for white text), navy for girls, Columbia for teams of everyone. Home is an ember tag, Away an outlined one.
+- Header colour by team: deep cyan #0073AA for girls (plain cyan is too light for white text), navy for boys (swapped Dec 7 at the owner's request, sport icons too), Columbia for teams of everyone. Home is an ember tag, Away an outlined one.
 - The start time is read first: gold italic numbers on a dark pit board plate, sized to the card. Then the opponent, then the gym.
 - The logo's three lanes run under each header. Directions is a filled button (navy in light, sky in dark). Home games with a plan get a gold "Pit Crew plan" button instead.
 
