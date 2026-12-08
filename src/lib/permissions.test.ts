@@ -13,6 +13,7 @@ const expected: Record<Action, [boolean, boolean, boolean, boolean]> = {
   seeDebriefResults: [true, true, true, false],
   useCoach: [true, true, false, false],
   manageClub: [true, false, false, false],
+  leadCrew: [true, true, false, false],
 }
 const roles: Role[] = ['sponsor', 'officer', 'member', 'viewer']
 

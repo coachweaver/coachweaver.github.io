@@ -40,7 +40,7 @@ export function Sports() {
   const settings = useSettings()
   const saved = settings.status === 'ready' ? Object.fromEntries((settings.settings.venueAddresses ?? []).map((v) => [v.venue, v.address])) : {}
   const [place, setPlace] = useState<Place | null>(null)
-  const canEdit = mode.can('editPlan')
+  const canEdit = mode.can('leadCrew')
   const edits = useLiveQuery<SportsEdit>(collection(db, 'sportsEdits'), [])
   // Game day themes, one doc per date.
   const dayDocs = useLiveQuery<SportsDay>(collection(db, 'sportsDays'), [])

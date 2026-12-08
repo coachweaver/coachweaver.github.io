@@ -14,6 +14,7 @@ export type Action =
   | 'seeDebriefResults'
   | 'useCoach'
   | 'manageClub' // assign roles, edit settings, manage roster
+  | 'leadCrew' // set teams, sports edits, templates: officers and sponsors, never members
 
 const TABLE: Record<Action, Role[]> = {
   // Viewers (teachers, admins, students outside the club) see only the sports schedule.
@@ -27,6 +28,7 @@ const TABLE: Record<Action, Role[]> = {
   seeDebriefResults: ['sponsor', 'officer', 'member'],
   useCoach: ['sponsor', 'officer'],
   manageClub: ['sponsor'],
+  leadCrew: ['sponsor', 'officer'],
 }
 
 export function can(role: Role, action: Action): boolean {

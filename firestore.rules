@@ -46,6 +46,13 @@ service cloud.firestore {
       return isSponsor() || (isSchoolUser() && officerActive());
     }
 
+    // Who can write plans (events, segments, tasks, partners, rehearsals, milestones): officers
+    // and sponsors, plus members when a sponsor turns on "Members can edit plans".
+    function canPlan() {
+      return isEditor()
+        || (isSchoolUser() && role() == 'member' && settings().get('membersCanEdit', false) == true);
+    }
+
     function isMember() {
       return isEditor() || (isSchoolUser() && (role() == 'member' || role() == 'officer'));
     }
@@ -62,7 +69,8 @@ service cloud.firestore {
       // Sponsors edit settings. The school domain can't be changed from the app,
       // because a typo there would lock everyone out.
       allow update: if isSponsor()
-        && request.resource.data.schoolDomain == resource.data.schoolDomain;
+        && request.resource.data.schoolDomain == resource.data.schoolDomain
+        && request.resource.data.get('membersCanEdit', false) is bool;
       // Created once by the seed script (admin access skips these rules).
       allow create, delete: if false;
     }
@@ -293,11 +301,11 @@ service cloud.firestore {
 
     match /events/{eventId} {
       allow read: if isMember();
-      allow create: if isEditor()
+      allow create: if canPlan()
         && eventShapeOk(request.resource.data)
         && request.resource.data.status == 'Planning'
         && !request.resource.data.keys().hasAny(['summary', 'signedOffBy', 'signedOffAt', 'calendarEventIds', 'demo']);
-      allow update: if isEditor()
+      allow update: if canPlan()
         && resource.data.status != 'Locked'
         && eventShapeOk(request.resource.data)
         && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['summary', 'calendarEventIds', 'type', 'demo'])
@@ -313,7 +321,7 @@ service cloud.firestore {
 
       match /segments/{segId} {
         allow read: if isMember();
-        allow create: if isEditor()
+        allow create: if canPlan()
           && eventOpen(eventId)
           && segmentShapeOk(request.resource.data)
           && !request.resource.data.keys().hasAny(['missingFields'])
@@ -323,11 +331,11 @@ service cloud.firestore {
         // Moving a segment (order) or saving its rehearsal time doesn't touch plan content, so
         // it skips the gate. That lets officers reorder a segment a sponsor overrode to Ready.
         // One rule for both: every extra update rule counts against Firestore's evaluation limit.
-        allow update: if isEditor() && eventOpen(eventId) && onlyChanges(['order', 'rehearsalActualSec'])
+        allow update: if canPlan() && eventOpen(eventId) && onlyChanges(['order', 'rehearsalActualSec'])
           && request.resource.data.get('order', 0) is number
           && request.resource.data.get('rehearsalActualSec', 0) is int
           && request.resource.data.get('rehearsalActualSec', 0) >= 0;
-        allow update: if isEditor()
+        allow update: if canPlan()
           && eventOpen(eventId)
           && segmentShapeOk(request.resource.data)
           && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['missingFields'])
@@ -337,33 +345,33 @@ service cloud.firestore {
           && (request.resource.data.get('overrideReason', '') == resource.data.get('overrideReason', '')
               || request.resource.data.get('overrideReason', '') == ''
               || isSponsor());
-        allow delete: if isEditor() && eventOpen(eventId);
+        allow delete: if canPlan() && eventOpen(eventId);
       }
 
       match /tasks/{taskId} {
         allow read: if isMember();
-        allow create, update: if isEditor() && taskShapeOk(request.resource.data);
+        allow create, update: if canPlan() && taskShapeOk(request.resource.data);
         // Members (and everyone above) can tick off their own task or their team's.
         allow update: if isMember()
           && ownTask(resource.data)
           && onlyChanges(['done', 'doneBy', 'doneAt'])
           && doneOk(request.resource.data);
-        allow delete: if isEditor();
+        allow delete: if canPlan();
       }
 
       match /coordination/{itemId} {
         allow read: if isMember();
-        allow create, update: if isEditor()
+        allow create, update: if canPlan()
           && filled(request.resource.data, 'partner')
           && request.resource.data.partnerType in ['club', 'teacher', 'coach', 'team', 'admin', 'custodial', 'av']
           && request.resource.data.status in ['notAsked', 'asked', 'confirmed'];
-        allow delete: if isEditor();
+        allow delete: if canPlan();
       }
 
       // A rehearsal run: when it started and ended, and each segment's planned and actual seconds.
       match /rehearsals/{runId} {
         allow read: if isMember();
-        allow create: if isEditor()
+        allow create: if canPlan()
           && eventOpen(eventId)
           && request.resource.data.startedAt is timestamp
           && request.resource.data.endedAt is timestamp
@@ -371,7 +379,7 @@ service cloud.firestore {
           && request.resource.data.segmentTimes.size() <= 60
           && request.resource.data.createdBy == request.auth.uid;
         allow update: if false;
-        allow delete: if isEditor();
+        allow delete: if canPlan();
       }
 
       // ---------- Debrief ----------
@@ -408,7 +416,7 @@ service cloud.firestore {
       match /milestones/{key} {
         allow read: if isMember();
         allow create, delete: if false;
-        allow update: if isEditor()
+        allow update: if canPlan()
           && onlyChanges(['status', 'doneAt'])
           && ((request.resource.data.status == 'done' && request.resource.data.doneAt == request.time)
               || (request.resource.data.status in ['upcoming', 'due', 'behind'] && request.resource.data.doneAt == null));

@@ -396,3 +396,9 @@ Not part of any phase yet. Build only when the owner asks.
 - Who's Who (Library) lists sponsors, officers and members with photo, title, grade and team tags, filterable by team.
 - Profile photos are small JPEGs (256 px) stored in Firestore at `photos/{uid}`, not Firebase Storage, so student data stays in Firestore. Only club members read them.
 - iPhone home screen app: sign-in now uses a same-page redirect through a sign-in helper hosted on pitcrew.club (`public/__/auth/`). Needs the OAuth redirect URI and the `VITE_FIREBASE_AUTH_DOMAIN` repo variable changed by the owner before it takes effect.
+
+## Settings redone, and "Members can edit plans" (Dec 7, 2026)
+
+- Settings now opens on you: photo (add, change, remove), name, title and teams, grade, then the look. Sign out sits alone at the bottom.
+- Sponsors get a Club group: the "Members can edit plans" switch, school year and Kevin, club emails and crew principles. Event rules are one grouped list of rows that open in place, each showing its current value.
+- "Members can edit plans" (`settings/app.membersCanEdit`, off by default). When on, members can write events, segments, tasks, partners, rehearsals and milestones, and mark segments Ready (the gate still applies). Sign-off, gate overrides, deleting events, Kevin, meetings, templates, sports edits and the roster stay with officers and sponsors. Rules use `canPlan()`. The app uses a new `leadCrew` action for the officer-only screens.

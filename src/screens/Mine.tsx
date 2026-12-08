@@ -11,7 +11,7 @@ export function Mine({ section, user, onSignOut }: { section: MineSection; user:
   const mode = useMode()
   const tabs: { key: MineSection; label: string; href: string }[] = [
     { key: 'work', label: 'Assignments', href: '#/mine' },
-    ...(mode.can('editPlan') ? [{ key: 'roster' as const, label: 'Roster', href: '#/mine/roster' }] : []),
+    ...(mode.can('leadCrew') ? [{ key: 'roster' as const, label: 'Roster', href: '#/mine/roster' }] : []),
     { key: 'settings', label: 'Settings', href: '#/mine/settings' },
   ]
   return (

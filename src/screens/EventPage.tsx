@@ -166,10 +166,10 @@ export function EventPage({ id, sub, user }: { id: string; sub?: string; user: U
           <ReadyCheck event={e} signedOffName={people.name(e.signedOffBy)} uid={user.uid} />
           {/* Rarely needed on a visit: the event's own details and saving it as a template. */}
           <details className="more plan-more">
-            <summary>Event details{mode.can('editPlan') && segs.length > 0 ? ' and template' : ''}</summary>
+            <summary>Event details{mode.can('leadCrew') && segs.length > 0 ? ' and template' : ''}</summary>
             <div className="stack">
               <EventDetails event={e} />
-              {mode.can('editPlan') && <ReuseCard event={e} segments={segs} uid={user.uid} />}
+              {mode.can('leadCrew') && <ReuseCard event={e} segments={segs} uid={user.uid} />}
             </div>
           </details>
           {mode.can('editPlan') && (

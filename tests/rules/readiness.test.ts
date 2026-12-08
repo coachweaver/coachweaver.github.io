@@ -502,3 +502,36 @@ describe('everything else under an event', () => {
     await assertFails(setDoc(doc(as('sponsor'), 'people/member'), { displayName: 'x' }))
   })
 })
+
+describe('members can edit plans, when a sponsor allows it', () => {
+  const allow = (on: boolean) =>
+    env.withSecurityRulesDisabled(async (ctx) => {
+      await updateDoc(doc(ctx.firestore(), 'settings/app'), { membersCanEdit: on })
+    })
+  const task = { title: 'Make posters', size: 'S', ownerTeam: 'Promo', done: false }
+
+  it('keeps members out by default', async () => {
+    const m = as('member')
+    await assertFails(updateDoc(doc(m, 'events/e1'), { title: 'Renamed' }))
+    await assertFails(setDoc(doc(m, 'events/e1/tasks/t9'), task))
+    await assertFails(setDoc(doc(m, 'events/e1/segments/s9'), { ...complete.hype, status: 'notReady' }))
+  })
+
+  it('lets members plan once it is on, but not sign off, override or delete events', async () => {
+    await allow(true)
+    const m = as('member')
+    await assertSucceeds(updateDoc(doc(m, 'events/e1'), { title: 'Renamed' }))
+    await assertSucceeds(setDoc(doc(m, 'events/e1/tasks/t9'), task))
+    await assertSucceeds(setDoc(doc(m, 'events/e1/segments/s9'), { ...complete.hype, status: 'notReady' }))
+    await assertSucceeds(setDoc(doc(m, 'events/e1/coordination/c9'), { partner: 'Band', partnerType: 'club', need: 'Fight song', status: 'notAsked' }))
+    await assertFails(deleteDoc(doc(m, 'events/e1')))
+    await assertFails(setDoc(doc(m, 'events/e1/segments/s8'), { ...complete.hype, performers: '', status: 'ready', overrideReason: 'Trust me' }))
+    await assertFails(setDoc(doc(as('viewer'), 'events/e1/tasks/t8'), task))
+  })
+
+  it('is a yes or no that only sponsors set', async () => {
+    await assertSucceeds(updateDoc(doc(as('sponsor'), 'settings/app'), { membersCanEdit: true }))
+    await assertFails(updateDoc(doc(as('sponsor'), 'settings/app'), { membersCanEdit: 'yes' }))
+    await assertFails(updateDoc(doc(as('officer'), 'settings/app'), { membersCanEdit: false }))
+  })
+})

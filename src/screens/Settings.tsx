@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import type { User } from 'firebase/auth'
 import { doc, setDoc, updateDoc } from 'firebase/firestore'
 import { db } from '../firebase'
@@ -32,6 +33,9 @@ import { useMode } from '../shell/ModeContext'
 import { useLiveDoc } from '../lib/useFirestore'
 import { DEFAULT_SIGNATURE } from '../../shared/meetingMail'
 import { LookPicker } from '../shell/LookPicker'
+import { Avatar } from '../people/Avatar'
+import { removePhoto, savePhoto } from '../people/photos'
+import { teamsOf, type Team } from '../../shared/types'
 
 const settingsRef = () => doc(db, 'settings/app')
 const save = (fields: Record<string, unknown>) => updateDoc(settingsRef(), fields)
@@ -70,37 +74,13 @@ function daysText(key: MilestoneKey, offset: number) {
 
 // ---------- Sections ----------
 
-function YouSection({ user, onSignOut }: { user: User; onSignOut: () => void }) {
-  const mode = useMode()
-  return (
-    <section className="card" aria-labelledby="you-heading">
-      <h2 id="you-heading" className="card-title">
-        You
-      </h2>
-      <dl className="facts">
-        <div>
-          <dt>Name</dt>
-          <dd>{user.displayName ?? user.email}</dd>
-        </div>
-        <div>
-          <dt>Role</dt>
-          <dd>{ROLE_LABELS[mode.role]}</dd>
-        </div>
-      </dl>
-      <LookPicker />
-      <button className="button secondary" onClick={onSignOut}>
-        Sign out
-      </button>
-    </section>
-  )
-}
-
 function PepRallyClock({ s, canEdit }: { s: AppSettings; canEdit: boolean }) {
   const rally = s.eventTypes.pepRally
   type Draft = { totalMin: number; blocks: LogisticsBlock[] }
   return (
     <SettingsSection<Draft>
       title="Pep rally clock"
+      summary={(v) => `${showMinutes(v.totalMin, v.blocks)} show minutes in ${v.totalMin}`}
       value={{ totalMin: rally.totalMin, blocks: rally.logisticsBlocks }}
       canEdit={canEdit}
       check={(d) => checkPepRallyClock(d.totalMin, d.blocks)}
@@ -178,6 +158,7 @@ function Countdown({ s, canEdit, kind }: { s: AppSettings; canEdit: boolean; kin
   return (
     <SettingsSection<Record<MilestoneKey, number>>
       title={kind === 'pepRally' ? 'Pep rally countdown' : 'Home game countdown'}
+      summary={(v) => `Kickoff ${Math.abs(v.kickoff)} days before`}
       value={offsets}
       canEdit={canEdit}
       check={checkMilestoneOffsets}
@@ -228,6 +209,7 @@ function PhaseBoxes({ s, canEdit }: { s: AppSettings; canEdit: boolean }) {
   return (
     <SettingsSection<Row[]>
       title="Home game time boxes"
+      summary={(rows) => `${rows.length} ${rows.length === 1 ? 'sport' : 'sports'}`}
       value={toRows(s.eventTypes.homeGame.phaseDefaultsBySport)}
       canEdit={canEdit}
       check={checkRows}
@@ -287,6 +269,7 @@ function ReadinessGate({ s, canEdit }: { s: AppSettings; canEdit: boolean }) {
   return (
     <SettingsSection<number>
       title="Readiness gate"
+      summary={(n) => `Info segments up to ${n} min`}
       value={s.infoCapMin}
       canEdit={canEdit}
       check={checkReadiness}
@@ -322,6 +305,7 @@ function EnergyWarnings({ s, canEdit }: { s: AppSettings; canEdit: boolean }) {
   return (
     <SettingsSection<AppSettings['energyRules']>
       title="Energy warnings"
+      summary={(r) => `Open at ${r.openMin} or more, close at ${r.closeMin} or more`}
       value={s.energyRules}
       canEdit={canEdit}
       check={checkEnergyRules}
@@ -354,6 +338,7 @@ function GymAddresses({ s, canEdit }: { s: AppSettings; canEdit: boolean }) {
   return (
     <SettingsSection<VenueAddress[]>
       title="Gym addresses"
+      summary={(list) => `${list.length} saved, ${Object.keys(KNOWN_ADDRESSES).length} built in`}
       value={s.venueAddresses ?? []}
       canEdit={canEdit}
       check={checkVenueAddresses}
@@ -409,6 +394,7 @@ function Principles({ s, canEdit }: { s: AppSettings; canEdit: boolean }) {
   return (
     <SettingsSection<string[]>
       title="Crew principles"
+      summary={(list) => `${list.length} principles Kevin coaches from`}
       value={s.coachingPrinciples}
       canEdit={canEdit}
       check={checkPrinciples}
@@ -456,6 +442,7 @@ function Club({ s, canEdit }: { s: AppSettings; canEdit: boolean }) {
   return (
     <SettingsSection<Draft>
       title="School year and Kevin"
+      summary={(d) => `Officer roles end ${formatDay(d.schoolYearEnd)}`}
       value={{ schoolYearEnd: s.schoolYearEnd, coachDailyCap: s.coachDailyCap }}
       canEdit={canEdit}
       check={(d) => checkClub(d.schoolYearEnd, d.coachDailyCap)}
@@ -508,6 +495,7 @@ function ClubEmails({ schoolDomain }: { schoolDomain: string }) {
   return (
     <SettingsSection<Draft>
       title="Club emails"
+      summary={(d) => (d.replyTo ? `Replies go to ${d.replyTo}` : 'Replies go to the club account')}
       value={value}
       canEdit
       check={(d) => {
@@ -543,44 +531,193 @@ function ClubEmails({ schoolDomain }: { schoolDomain: string }) {
 
 // ---------- Screen ----------
 
+const GRADES = [9, 10, 11, 12] as const
+
+type MyRecord = { displayName?: string; teams?: Team[]; team?: Team | null; title?: string | null; grade?: number | null }
+
+// Your photo, name, teams and grade. Photos show in Who's Who and beside your name in plans.
+function Profile({ user }: { user: User }) {
+  const mode = useMode()
+  const club = mode.role !== 'viewer'
+  const me = useLiveDoc<MyRecord>(doc(db, 'users', user.uid), [user.uid])
+  const photo = useLiveDoc<{ data: string }>(doc(db, 'photos', user.uid), [user.uid])
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string>()
+  const rec = me.status === 'ready' ? me.data : null
+  const teams = teamsOf(rec)
+  const name = rec?.displayName || user.displayName || user.email || 'You'
+  const hasPhoto = photo.status === 'ready' && !!photo.data
+
+  async function pick(file?: File) {
+    if (!file) return
+    setBusy(true)
+    setError(undefined)
+    try {
+      await savePhoto(user.uid, file)
+    } catch {
+      setError('That photo didn’t save. Try a different one, or check your connection.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function setGrade(g: number | null) {
+    setError(undefined)
+    try {
+      await updateDoc(doc(db, 'users', user.uid), { grade: g })
+    } catch {
+      setError('Your grade didn’t save. Check your connection and try again.')
+    }
+  }
+
+  return (
+    <section className="card profile" aria-labelledby="you-heading">
+      <div className="profile-head">
+        <Avatar name={name} photo={hasPhoto ? photo.data!.data : undefined} team={teams[0]} size={72} />
+        <div className="profile-who">
+          <h2 id="you-heading" className="profile-name">
+            {name}
+          </h2>
+          <p className="profile-role">{[rec?.title || ROLE_LABELS[mode.role], ...teams].join(' · ')}</p>
+        </div>
+      </div>
+      {club && (
+        <div className="profile-photo">
+          <label className={`button secondary file-button${busy ? ' is-busy' : ''}`} aria-busy={busy}>
+            <input type="file" accept="image/*" disabled={busy} onChange={(e) => pick(e.target.files?.[0]).then(() => (e.target.value = ''))} />
+            {busy ? 'Saving photo…' : hasPhoto ? 'Change photo' : 'Add a photo'}
+          </label>
+          {hasPhoto && !busy && (
+            <button className="text-button" onClick={() => removePhoto(user.uid)}>
+              Remove photo
+            </button>
+          )}
+        </div>
+      )}
+      {club && mode.role !== 'sponsor' && (
+        <fieldset className="choices">
+          <legend>Grade</legend>
+          <div className="segmented cols-4">
+            {GRADES.map((g) => (
+              <label key={g} className="chip">
+                <input type="radio" name="grade" checked={rec?.grade === g} onChange={() => setGrade(g)} />
+                <span>{g}th</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      )}
+      {error && (
+        <p className="error" role="alert">
+          {error}
+        </p>
+      )}
+      {club && <p className="hint">Your photo and grade show in Who’s Who in the Library.</p>}
+    </section>
+  )
+}
+
+// Sponsor switch: let every member edit plans, not just officers. Off unless turned on.
+function MembersCanEdit({ on }: { on: boolean }) {
+  const [error, setError] = useState(false)
+  const flip = () => {
+    setError(false)
+    save({ membersCanEdit: !on }).catch(() => setError(true))
+  }
+  return (
+    <div className="set-switch">
+      <div className="set-row-text">
+        <span className="set-row-title" id="members-edit-label">
+          Members can edit plans
+        </span>
+        <span className="set-row-sum" id="members-edit-hint">
+          {on
+            ? 'On. Every member can change events, segments, tasks and partners. Sign-off and overrides stay with sponsors.'
+            : 'Off. Only officers and sponsors change plans. Members tick off their own tasks.'}
+        </span>
+        {error && (
+          <span className="error" role="alert">
+            That didn’t save. Check your connection and try again.
+          </span>
+        )}
+      </div>
+      <button
+        type="button"
+        role="switch"
+        aria-checked={on}
+        aria-labelledby="members-edit-label"
+        aria-describedby="members-edit-hint"
+        className="switch"
+        onClick={flip}
+      >
+        <span className="switch-knob" />
+      </button>
+    </div>
+  )
+}
+
 export function Settings({ user, onSignOut }: { user: User; onSignOut: () => void }) {
   const mode = useMode()
   const state = useSettings()
-  const canEdit = mode.can('manageClub')
+  const sponsor = mode.can('manageClub')
+  const club = mode.can('viewEvents')
 
   return (
-    <div className="stack">
+    <div className="stack settings">
+      <Profile user={user} />
 
-      {state.status === 'missing' && (
-        <section className="empty">
-          <h2 className="empty-title">Settings aren’t set up yet</h2>
-          <p className="empty-text">
-            Settings hold the defaults for every event. A sponsor sets them up once with the seed script.
-          </p>
-        </section>
-      )}
+      <section className="card" aria-label="Look">
+        <LookPicker />
+      </section>
+
       {state.status === 'error' && (
         <p className="error" role="alert">
           Settings didn’t load. Check your connection, then reload.
         </p>
       )}
-      {state.status === 'ready' && (
-        <>
-          {!canEdit && <p className="hint">Only sponsors can change these settings.</p>}
-          <PepRallyClock s={state.settings} canEdit={canEdit} />
-          <Countdown s={state.settings} canEdit={canEdit} kind="pepRally" />
-          <PhaseBoxes s={state.settings} canEdit={canEdit} />
-          <Countdown s={state.settings} canEdit={canEdit} kind="homeGame" />
-          <ReadinessGate s={state.settings} canEdit={canEdit} />
-          <EnergyWarnings s={state.settings} canEdit={canEdit} />
-          <Principles s={state.settings} canEdit={canEdit} />
-          <GymAddresses s={state.settings} canEdit={canEdit} />
-          <Club s={state.settings} canEdit={canEdit} />
-          {canEdit && <ClubEmails schoolDomain={state.settings.schoolDomain} />}
-        </>
+      {state.status === 'missing' && sponsor && (
+        <section className="empty">
+          <h2 className="empty-title">Club settings aren’t set up yet</h2>
+          <p className="empty-text">They hold the defaults for every event. Run the seed script once to create them.</p>
+        </section>
       )}
-      {/* Last, where people look for sign out, so the settings themselves come first. */}
-      <YouSection user={user} onSignOut={onSignOut} />
+
+      {state.status === 'ready' && sponsor && (
+        <section className="set-section" aria-labelledby="club-heading">
+          <h2 id="club-heading" className="set-heading">
+            Club
+          </h2>
+          <div className="set-group">
+            <MembersCanEdit on={state.settings.membersCanEdit === true} />
+            <Club s={state.settings} canEdit />
+            <ClubEmails schoolDomain={state.settings.schoolDomain} />
+            <Principles s={state.settings} canEdit />
+          </div>
+        </section>
+      )}
+
+      {state.status === 'ready' && club && (
+        <section className="set-section" aria-labelledby="rules-heading">
+          <h2 id="rules-heading" className="set-heading">
+            Event rules
+          </h2>
+          <p className="hint">{sponsor ? 'The defaults every event starts from.' : 'The defaults every event starts from. Only sponsors change them.'}</p>
+          <div className="set-group">
+            <PepRallyClock s={state.settings} canEdit={sponsor} />
+            <Countdown s={state.settings} canEdit={sponsor} kind="pepRally" />
+            <PhaseBoxes s={state.settings} canEdit={sponsor} />
+            <Countdown s={state.settings} canEdit={sponsor} kind="homeGame" />
+            <ReadinessGate s={state.settings} canEdit={sponsor} />
+            <EnergyWarnings s={state.settings} canEdit={sponsor} />
+            {!sponsor && <Principles s={state.settings} canEdit={false} />}
+            <GymAddresses s={state.settings} canEdit={sponsor} />
+          </div>
+        </section>
+      )}
+
+      <button className="button secondary sign-out" onClick={onSignOut}>
+        Sign out
+      </button>
     </div>
   )
 }

@@ -38,7 +38,7 @@ export function AppShell({ user, onSignOut }: { user: User; onSignOut: () => voi
       : 'schedule'
   const gameId = tab === 'library' && librarySection === 'games' ? route.sub : undefined
   const mineSection: MineSection =
-    route.id === 'settings' || (route.id === 'roster' && mode.can('editPlan')) ? route.id : 'work'
+    route.id === 'settings' || (route.id === 'roster' && mode.can('leadCrew')) ? route.id : 'work'
 
   // Speed Dating has its own full screens: the player's cards, and the projected room screen.
   if (route.tab === 'speed') {

@@ -21,6 +21,7 @@ export type AppSettings = {
   schoolDomain: string
   schoolYearEnd: string // YYYY-MM-DD, the last day officer roles last
   coachDailyCap: number
+  membersCanEdit?: boolean // members may edit plans too; off unless a sponsor turns it on
   coachingPrinciples: string[]
   eventTypes: {
     pepRally: {

@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, type ReactNode } from 'react'
 import { can, isEditorRole, type Action, type Role } from '../lib/permissions'
+import { useSettings } from '../settings/useSettings'
 
 type Mode = {
   role: Role // the person's real role
@@ -8,6 +9,8 @@ type Mode = {
   viewRole: Role // the role the screen is drawn for
   can: (action: Action) => boolean
 }
+
+const PLAN_ACTIONS: Action[] = ['editPlan', 'markReady']
 
 const ModeContext = createContext<Mode | null>(null)
 
@@ -18,13 +21,17 @@ export function ModeProvider({ role, children }: { role: Role; children: ReactNo
   const allowedToPreview = isEditorRole(role)
   const isPreviewing = previewing && allowedToPreview
   const viewRole: Role = isPreviewing ? 'viewer' : role
+  // A sponsor can let members edit plans (Settings, "Members can edit plans"). The rules check
+  // the same switch, so this only decides what the screen shows.
+  const settings = useSettings()
+  const membersPlan = settings.status === 'ready' && settings.settings.membersCanEdit === true
 
   const value: Mode = {
     role,
     previewing: isPreviewing,
     setPreviewing: (on) => setPreviewingState(on && allowedToPreview),
     viewRole,
-    can: (action) => can(viewRole, action),
+    can: (action) => can(viewRole, action) || (membersPlan && viewRole === 'member' && PLAN_ACTIONS.includes(action)),
   }
   return <ModeContext.Provider value={value}>{children}</ModeContext.Provider>
 }
