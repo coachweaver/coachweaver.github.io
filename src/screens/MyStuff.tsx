@@ -8,6 +8,7 @@ import { daysBetween, todayInSchool } from '../../shared/milestones'
 import type { Segment } from '../../shared/types'
 import { StatusChip } from '../events/StatusChip'
 import { TYPE_LABELS } from '../segments/segmentWrites'
+import { TypeTag } from '../segments/TypeIcon'
 
 // Everything with your name on it, across every upcoming event: your tasks, your team's
 // tasks, and the segments you own. Past events drop off.
@@ -64,6 +65,7 @@ export function MyStuff({ user }: { user: User }) {
         uid={user.uid}
         canTick={canTick(t, user.uid, team, isEditor, isMember)}
         who={t.ownerTeam ? `${t.ownerTeam} team` : 'You'}
+        team={t.ownerTeam ?? null}
         context={e.title}
       />
     )
@@ -98,6 +100,7 @@ export function MyStuff({ user }: { user: User }) {
                       {s.title || `Untitled ${TYPE_LABELS[s.type].toLowerCase()}`}
                     </a>
                     <span className="task-meta">
+                      <TypeTag type={s.type} short />
                       {e.title} · {shortDate(e.date)} · {daysAwayText(daysBetween(today, e.date))}
                     </span>
                   </span>

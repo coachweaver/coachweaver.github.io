@@ -2,6 +2,11 @@ import { useState } from 'react'
 import { doc, serverTimestamp, updateDoc } from 'firebase/firestore'
 import { db } from '../firebase'
 import type { Task } from '../events/data'
+import type { SegmentType } from '../../shared/types'
+import { TypeIcon } from '../segments/TypeIcon'
+
+// Each crew team has its own accent, the same everywhere it shows.
+export const TEAM_CLASS: Record<string, string> = { Production: 'team-production', 'Game Masters': 'team-gm', Promo: 'team-promo' }
 import { shortDate } from '../lib/dates'
 import { taskState } from './taskLogic'
 
@@ -16,6 +21,8 @@ export function TaskRow({
   canTick,
   who,
   context,
+  contextType,
+  team,
   onEdit,
 }: {
   task: Task & { id: string }
@@ -25,6 +32,8 @@ export function TaskRow({
   canTick: boolean
   who: string
   context?: string
+  contextType?: SegmentType
+  team?: string | null
   onEdit?: () => void
 }) {
   const [busy, setBusy] = useState(false)
@@ -43,7 +52,7 @@ export function TaskRow({
     }
   }
 
-  const facts = [context, who, task.dueAt ? `Due ${shortDate(task.dueAt)}` : 'No due date', task.size].filter(Boolean).join(' · ')
+  const facts = [contextType ? null : context, team ? null : who, task.dueAt ? `Due ${shortDate(task.dueAt)}` : 'No due date', task.size].filter(Boolean).join(' · ')
   const label = STATE_TEXT[state]
   return (
     <li className={`task-row task-${state}`}>
@@ -65,7 +74,16 @@ export function TaskRow({
         ) : (
           <span className="task-title">{task.title}</span>
         )}
-        <span className="task-meta">{facts}</span>
+        <span className="task-meta">
+          {contextType && context && (
+            <span className={`type-tag t-${contextType}`}>
+              <TypeIcon type={contextType} size={14} />
+              {context}
+            </span>
+          )}
+          {team && <span className={`team-tag ${TEAM_CLASS[team] ?? ''}`}>{team}</span>}
+          <span>{facts}</span>
+        </span>
         {error && <span className="error">That didn’t save. Try again.</span>}
       </span>
       {label && state !== 'done' && <span className={`status ${state === 'overdue' ? 'status-bad' : 'status-warn'}`}>{label}</span>}

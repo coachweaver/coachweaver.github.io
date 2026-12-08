@@ -1,5 +1,6 @@
 import { energyWarnings, type EnergyRules } from '../../shared/energy'
 import type { Segment } from '../../shared/types'
+import { TypeTag } from './TypeIcon'
 
 // The crowd's energy across the show, one point per segment, 1 (calm) to 5 (loudest).
 // Unrated segments leave a gap rather than a fake value. Warnings are listed in words.
@@ -52,13 +53,18 @@ export function EnergyArc({ segments, rules }: { segments: (Segment & { id: stri
         ))}
         {segments.map((s, i) =>
           Number.isInteger(s.energy) ? (
-            <circle key={s.id} cx={x(i)} cy={y(s.energy!)} r={flagged.has(s.id) ? 6 : 4.5} className={flagged.has(s.id) ? 'arc-dot flagged' : 'arc-dot'} />
+            <circle key={s.id} cx={x(i)} cy={y(s.energy!)} r={flagged.has(s.id) ? 6 : 4.5} className={`arc-dot t-${s.type}${flagged.has(s.id) ? ' flagged' : ''}`} />
           ) : null,
         )}
       </svg>
       <div className="arc-axis" aria-hidden="true">
         <span>Open</span>
         <span>Close</span>
+      </div>
+      <div className="arc-key" aria-hidden="true">
+        {[...new Set(segments.map((s) => s.type))].map((t) => (
+          <TypeTag key={t} type={t} short />
+        ))}
       </div>
       {rated < segments.length && <p className="hint">{segments.length - rated} of {segments.length} segments have no energy rating yet.</p>}
       {warnings.length === 0 ? (

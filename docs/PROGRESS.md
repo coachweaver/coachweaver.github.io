@@ -366,3 +366,13 @@ Not part of any phase yet. Build only when the owner asks.
 - Entry fee is shared by the day too (`sportsDays.fee`, up to 20), so it shows on the boys and girls games alike. Cleaned on blur: "5" and "$5.00" become "$5", "0" and "free" become "Free". A day doc needs a theme or a fee.
 - Cards list place (pin), theme (gold flag) and fee (ticket) under the opponent. Each line shows only when it has a value. A theme with a description has an info mark. Tapping it opens a dark bubble under it, in place, so a narrow card can't cut it off. Tap again, tap anywhere else or press Escape to close it.
 - Placeholders across the app are lighter (#8E9BB6, dark #7B8494) and italic, so an example never reads as a filled-in value. The game sheet examples start with "e.g." ("e.g. Camo out", "e.g. $5 or Free").
+
+## Accent palette and segment type identity (Dec 7, 2026)
+
+- Eight accents in `src/index.css`, picked as OKLCH peers so white text passes on every fill: green, teal, pink, purple, orange, olive, indigo, magenta. Each has a fill, a tint (L 0.955) and an ink (L 0.42, for text on the tint), with toned-down dark theme tints and inks.
+- Segment types own a colour and a glyph everywhere: game green with a die, hype pink with a megaphone, recognition purple with a star, info teal with an "i" (`src/segments/TypeIcon.tsx`). A `.t-{type}` class sets `--tc`, `--tc-tint` and `--tc-ink` for any part to read.
+- Plan tab: cards wear a tinted header, a coloured lane tile and a type tag; the open card keeps a type stripe. The minutes bar splits into one coloured piece per segment (red when over). Energy arc dots take their segment's colour, with a type key.
+- Segment form is grouped: The basics, The crowd, the type's own details in a panel washed in its tint, and Hand-off. Placeholders read as examples.
+- Type picker tiles are tinted with the type's glyph. Run sheet rows have a type stripe and a coloured type word with its glyph; print stays grayscale-safe (word and glyph, grey rule).
+- Tasks show the linked segment as a type tag, and team-owned tasks a team tag: Production indigo, Game Masters orange, Promo magenta. Partner cards carry a stripe for the ask: grey not asked, gold asked, cyan confirmed.
+- Colours can change later in the tokens alone (owner: "we can change colors later").

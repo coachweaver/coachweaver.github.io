@@ -7,6 +7,7 @@ import { homeGamePhases, inShowOrder, pepRallyClock } from '../../shared/clock'
 import { PHASES, type Phase, type PlanEvent, type Segment, type SegmentType } from '../../shared/types'
 import { SegmentCard } from './SegmentCard'
 import { TYPE_LABELS, newSegment } from './segmentWrites'
+import { TypeIcon } from './TypeIcon'
 
 type Seg = Segment & { id: string }
 
@@ -221,7 +222,8 @@ function AddSlot(p: {
       {p.intro && <p className="add-slot-intro">{p.intro}</p>}
       <div className="type-grid">
         {(Object.keys(TYPE_LABELS) as SegmentType[]).map((t) => (
-          <button key={t} className={`type-tile ${t}`} onClick={() => p.onPick(t)} disabled={p.busy}>
+          <button key={t} className={`type-tile t-${t}`} onClick={() => p.onPick(t)} disabled={p.busy}>
+            <span className="type-tile-icon"><TypeIcon type={t} size={20} /></span>
             <strong>{TYPE_LABELS[t]}</strong>
             <span>{TYPE_LINES[t]}</span>
           </button>

@@ -19,7 +19,11 @@ export function SummaryStrip({ event, segments, showMin }: { event: PlanEvent; s
           <span>{readyText}</span>
         </div>
         <div className="strip-bar" aria-hidden="true">
-          <span style={{ width: `${pct}%` }} />
+          {c.over ? (
+            <span style={{ width: `${pct}%` }} />
+          ) : (
+            segments.map((sg, i) => (sg.minutes ? <span key={i} className={`t-${sg.type}`} style={{ width: `${(sg.minutes / c.available) * 100}%` }} /> : null))
+          )}
         </div>
       </div>
     )

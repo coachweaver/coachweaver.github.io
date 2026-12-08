@@ -29,6 +29,7 @@ export function TaskList({
   const today = todayInSchool()
   const [editing, setEditing] = useState<(Task & { id: string }) | 'new' | null>(null)
   const segTitle = new Map(segments.map((s) => [s.id, s.title || 'Untitled segment']))
+  const segType = new Map(segments.map((s) => [s.id, s.type]))
   const sorted = sortTasks(tasks, today)
   const open = sorted.filter((t) => !t.done)
   const done = sorted.filter((t) => t.done)
@@ -43,6 +44,8 @@ export function TaskList({
       canTick={canTick(t, uid, myTeam, isEditor, isMember)}
       who={t.ownerTeam ? `${t.ownerTeam} team` : name(t.ownerUid)}
       context={t.segmentId ? segTitle.get(t.segmentId) : undefined}
+      contextType={t.segmentId ? segType.get(t.segmentId) : undefined}
+      team={t.ownerTeam ? `${t.ownerTeam}` : null}
       onEdit={isEditor ? () => setEditing(t) : undefined}
     />
   )

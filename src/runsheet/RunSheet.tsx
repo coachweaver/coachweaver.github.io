@@ -7,6 +7,7 @@ import { formatEventDate, formatTime } from '../lib/dates'
 import type { LogisticsBlock } from '../lib/settingsDefaults'
 import { clock } from '../rehearsal/timing'
 import { TYPE_LABELS } from '../segments/segmentWrites'
+import { TypeIcon } from '../segments/TypeIcon'
 import { useMode } from '../shell/ModeContext'
 import { PHASES, type PlanEvent, type Segment } from '../../shared/types'
 import { clockAt, pepRallyRows, type RunRow } from './runRows'
@@ -44,11 +45,11 @@ function details(s: Seg, name: (uid?: string | null) => string): [string, string
 
 function SegRow({ s, number, time, name }: { s: Seg; number: number; time?: string; name: (uid?: string | null) => string }) {
   return (
-    <li className="rs-row">
+    <li className={`rs-row t-${s.type}`}>
       <div className="rs-head">
         {time && <span className="rs-time">{time}</span>}
         <span className="rs-title">
-          {number}. {s.title || 'Untitled segment'} <span className="rs-type">{TYPE_LABELS[s.type]}</span>
+          {number}. {s.title || 'Untitled segment'} <span className="rs-type"><TypeIcon type={s.type} size={13} />{TYPE_LABELS[s.type]}</span>
         </span>
         <span className="rs-min">
           {s.minutes ?? 0} min

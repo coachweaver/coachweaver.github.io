@@ -10,6 +10,7 @@ import { ReadySheet } from './ReadySheet'
 import { SegmentForm } from './SegmentForm'
 import { SegmentView } from './SegmentView'
 import { TYPE_LABELS, prepareSave } from './segmentWrites'
+import { TypeTag } from './TypeIcon'
 
 type Props = {
   seg: Segment & { id: string }
@@ -108,21 +109,23 @@ export function SegmentCard(p: Props) {
   }
 
   const meta = [
-    TYPE_LABELS[seg.type],
     seg.minutes ? `${seg.minutes} min` : null,
     seg.energy ? `Energy ${seg.energy}` : null,
     seg.ownerUid ? p.name(seg.ownerUid) : 'No owner',
   ].filter(Boolean)
 
   return (
-    <li className={`seg-card seg-${seg.status}`} id={`card-${seg.id}`}>
+    <li className={`seg-card seg-${seg.status} t-${seg.type}${open ? ' open' : ''}`} id={`card-${seg.id}`}>
       <button className="seg-head" aria-expanded={open} onClick={() => setOpen(!open)}>
-        <span className={`seg-num ${seg.type}`} aria-hidden="true">
+        <span className="seg-num" aria-hidden="true">
           <span>{p.number}</span>
         </span>
         <span className="seg-main">
           <span className="seg-title">{seg.title || `Untitled ${TYPE_LABELS[seg.type].toLowerCase()}`}</span>
-          <span className="seg-meta">{meta.join(' · ')}</span>
+          <span className="seg-meta">
+            <TypeTag type={seg.type} short />
+            <span>{meta.join(' · ')}</span>
+          </span>
         </span>
         <span className="seg-side">
           <StatusChip status={seg.status} />

@@ -70,7 +70,7 @@ export function PartnerList({ event, items }: { event: PlanEvent & { id: string 
           {sorted.map((c) => {
             const late = askState(c, today)
             return (
-              <li key={c.id} className="partner-card">
+              <li key={c.id} className={`partner-card ${c.status}`}>
                 <div className="partner-head">
                   <div className="partner-main">
                     {isEditor ? (

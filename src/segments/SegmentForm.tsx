@@ -1,5 +1,7 @@
 import { useEffect } from 'react'
 import { OwnerPicker } from '../components/OwnerPicker'
+import { TypeIcon } from './TypeIcon'
+import { TYPE_LABELS } from './segmentWrites'
 import type { Person } from '../events/data'
 import { MAX_SUPPLIES, PHASES, type CrowdRole, type Segment } from '../../shared/types'
 
@@ -76,11 +78,12 @@ export function SegmentForm({ fid, draft: d, set, people, infoCapMin, isHomeGame
   return (
     <div className="seg-form">
       {d.type === 'game' && pickGame && (
-        <button className="button secondary" onClick={pickGame}>
+        <button className="button secondary bank-pick" onClick={pickGame}>
           Pick from the Game Bank
         </button>
       )}
-
+      <section className="form-section basics">
+      <h3 className="form-section-title">The basics</h3>
       <Text id={fid('title')} label="Title" value={d.title} onChange={(title) => set({ title })} />
       <OwnerPicker id={fid('ownerUid')} label="Owner" value={d.ownerUid} onChange={(ownerUid) => set({ ownerUid })} people={people} />
 
@@ -104,6 +107,10 @@ export function SegmentForm({ fid, draft: d, set, people, infoCapMin, isHomeGame
         {d.type === 'info' && <p className="hint">Info segments run {infoCapMin} minutes at most.</p>}
       </div>
 
+      </section>
+
+      <section className="form-section crowd">
+      <h3 className="form-section-title">The crowd</h3>
       <Chips id={fid('energy')} label="Energy (1 calm, 5 loudest)" options={[1, 2, 3, 4, 5]} value={d.energy} onChange={(energy) => set({ energy })} />
       <Chips<CrowdRole>
         id={fid('crowdRole')}
@@ -113,8 +120,11 @@ export function SegmentForm({ fid, draft: d, set, people, infoCapMin, isHomeGame
         onChange={(crowdRole) => set({ crowdRole })}
         labels={{ watch: 'Watch', cheer: 'Cheer', play: 'Play' }}
       />
-      <Text id={fid('crowdAction')} label="What the crowd does" value={d.crowdAction} onChange={(crowdAction) => set({ crowdAction })} placeholder="One line" />
+      <Text id={fid('crowdAction')} label="What the crowd does" value={d.crowdAction} onChange={(crowdAction) => set({ crowdAction })} placeholder="e.g. Chant the team name on three" />
+      </section>
 
+      <section className="form-section type-panel">
+      <h3 className="form-section-title"><span className="type-badge"><TypeIcon type={d.type} size={16} /></span>{TYPE_LABELS[d.type]} details</h3>
       {d.type === 'game' && (
         <>
           <fieldset className="choices" id={fid('howToPlay')} tabIndex={-1}>
@@ -251,7 +261,12 @@ export function SegmentForm({ fid, draft: d, set, people, infoCapMin, isHomeGame
         </>
       )}
 
-      <Text id={fid('transitionOut')} label="Transition out" value={d.transitionOut} onChange={(transitionOut) => set({ transitionOut })} placeholder="The line that hands off to the next segment" />
+      </section>
+
+      <section className="form-section handoff">
+      <h3 className="form-section-title">Hand-off</h3>
+      <Text id={fid('transitionOut')} label="Transition out" value={d.transitionOut} onChange={(transitionOut) => set({ transitionOut })} placeholder="e.g. MC thanks the players and calls the dance team" />
+      </section>
     </div>
   )
 }
