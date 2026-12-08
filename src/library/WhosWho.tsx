@@ -4,6 +4,7 @@ import { Avatar } from '../people/Avatar'
 import { usePhotos } from '../people/photos'
 import { TEAM_CLASS } from '../tasks/TaskRow'
 import { TEAMS, teamsOf, type Team } from '../../shared/types'
+import { TEAM_NOTES } from '../people/teamNotes'
 
 const LEVELS: { key: string; title: string; note: string }[] = [
   { key: 'sponsor', title: 'Sponsors', note: 'Run the club. They sign off on events and set roles.' },
@@ -11,11 +12,6 @@ const LEVELS: { key: string; title: string; note: string }[] = [
   { key: 'member', title: 'Members', note: 'Run segments, take tasks and bring the energy.' },
 ]
 
-const TEAM_NOTES: Record<Team, string> = {
-  Production: 'Sound, music, mics and the run of show.',
-  'Game Masters': 'Run the games: setup, rules and reset.',
-  Promo: 'Posters, posts and getting the word out.',
-}
 
 const grade = (g?: number | null) => (g ? `${g}th grade` : null)
 

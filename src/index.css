@@ -2010,3 +2010,26 @@ a.play-title { color: var(--link, var(--text)); }
 /* Dim outside the circle: a huge shadow around a round hole. */
 .crop-ring { position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 0 0 999px rgb(0 0 0 / .45); outline: 2px solid rgb(255 255 255 / .9); outline-offset: -2px; pointer-events: none; }
 .crop-zoom input[type='range'] { width: 100%; min-height: 44px; accent-color: var(--accent); }
+
+/* ---------- Your team (Settings) and team switch requests (My stuff) ---------- */
+.my-team { display: grid; gap: 10px; margin-top: 4px; }
+.my-team .field-label { margin: 0; }
+.my-team .hint { margin: 0; }
+.my-team-now { margin: 0; font-size: 1.0625rem; line-height: 1.4; color: var(--text); }
+.my-team-now span { color: var(--text-2); }
+.my-team .button { justify-self: start; }
+.team-pick { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.team-pick-button { width: 100%; min-height: 56px; display: grid; gap: 2px; justify-items: start; text-align: left; padding: 10px 14px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--surface); color: var(--text); font: inherit; cursor: pointer; box-shadow: inset 5px 0 0 var(--tm); touch-action: manipulation; transition: transform 150ms var(--ease-out), background-color 150ms ease; }
+.team-pick-button strong { font-size: 1.0625rem; color: var(--tm-ink); }
+.team-pick-button span { font-size: 0.9375rem; line-height: 1.35; color: var(--text-2); }
+.team-pick-button:active { transform: scale(0.98); }
+.team-pick-button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) { .team-pick-button:hover { background: var(--tm-tint); } }
+.my-team-request { display: grid; gap: 4px; justify-items: start; padding: 12px 14px; border-radius: 10px; background: var(--well); }
+.my-team-request p { margin: 0; font-size: 1rem; line-height: 1.4; color: var(--text); }
+.team-req-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.team-req { display: grid; gap: 8px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+.team-req:last-child { padding-bottom: 0; border-bottom: 0; }
+.team-req p { margin: 0; font-size: 1rem; line-height: 1.4; color: var(--text); }
+.team-req-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+@media (prefers-reduced-motion: reduce) { .team-pick-button { transition: none; } .team-pick-button:active { transform: none; } }

@@ -37,6 +37,7 @@ import { Avatar } from '../people/Avatar'
 import { loadOriginal, removePhoto } from '../people/photos'
 import { PhotoCropper, type PhotoSource } from '../people/PhotoCropper'
 import { teamsOf, type Team } from '../../shared/types'
+import { MyTeam } from '../people/MyTeam'
 
 const settingsRef = () => doc(db, 'settings/app')
 const save = (fields: Record<string, unknown>) => updateDoc(settingsRef(), fields)
@@ -611,6 +612,7 @@ function Profile({ user }: { user: User }) {
           <PhotoCropper source={picked} uid={user.uid} onClose={() => setPicked(null)} />
         </div>
       )}
+      {club && rec && <MyTeam uid={user.uid} name={name} team={rec.team ?? null} teams={teams} />}
       {club && mode.role !== 'sponsor' && (
         <fieldset className="choices">
           <legend>Grade</legend>

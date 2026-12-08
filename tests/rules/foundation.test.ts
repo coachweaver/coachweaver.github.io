@@ -156,9 +156,41 @@ describe('users (roster): writing', () => {
     await assertSucceeds(updateDoc(doc(as('officer'), 'users/member'), { teams: ['Game Masters', 'Promo'], team: 'Game Masters' }))
     await assertFails(updateDoc(doc(as('officer'), 'users/member'), { teams: ['Hype Squad'] }))
     await assertFails(updateDoc(doc(as('officer'), 'users/member'), { title: 'President' }))
-    await assertFails(updateDoc(doc(as('member'), 'users/member'), { teams: ['Promo'], team: 'Promo' }))
+    await assertFails(updateDoc(doc(as('member'), 'users/officer'), { teams: ['Promo'], team: 'Promo' }))
     // Not on the roster: officers can't touch them.
     await assertFails(updateDoc(doc(as('officer'), 'users/viewer'), { teams: ['Promo'], team: 'Promo' }))
+  })
+
+  it('members pick their own primary team once, then ask an officer or sponsor to switch', async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await updateDoc(doc(ctx.firestore(), 'users/member'), { onRoster: true, role: 'member' })
+    })
+    // Not a real team, or a list that doesn't start with it.
+    await assertFails(updateDoc(doc(as('member'), 'users/member'), { team: 'Hype Squad', teams: ['Hype Squad'] }))
+    await assertFails(updateDoc(doc(as('member'), 'users/member'), { team: 'Promo', teams: ['Production', 'Promo'] }))
+    await assertSucceeds(updateDoc(doc(as('member'), 'users/member'), { team: 'Promo', teams: ['Promo'] }))
+    // Once it's picked, switching goes through a request.
+    await assertFails(updateDoc(doc(as('member'), 'users/member'), { team: 'Production', teams: ['Production'] }))
+    // Viewers aren't in the club, so they don't pick.
+    await assertFails(updateDoc(doc(as('viewer'), 'users/viewer'), { team: 'Promo', teams: ['Promo'] }))
+
+    const req = (to: string, from = 'Promo') => ({ to, from, name: 'member', createdAt: serverTimestamp() })
+    await assertFails(setDoc(doc(as('member'), 'teamRequests/member'), req('Promo')))
+    await assertFails(setDoc(doc(as('member'), 'teamRequests/member'), req('Production', 'Game Masters')))
+    await assertFails(setDoc(doc(as('member'), 'teamRequests/officer'), req('Production')))
+    await assertFails(setDoc(doc(as('member'), 'teamRequests/member'), { ...req('Production'), extra: 1 }))
+    await assertSucceeds(setDoc(doc(as('member'), 'teamRequests/member'), req('Production')))
+    await assertSucceeds(getDoc(doc(as('member'), 'teamRequests/member')))
+    await assertSucceeds(getDoc(doc(as('officer'), 'teamRequests/member')))
+    await assertSucceeds(getDocs(collection(as('sponsor'), 'teamRequests')))
+    await assertFails(getDoc(doc(as('viewer'), 'teamRequests/member')))
+    await assertFails(deleteDoc(doc(as('viewer'), 'teamRequests/member')))
+    // Approving: an officer moves them, then clears the request.
+    await assertSucceeds(updateDoc(doc(as('officer'), 'users/member'), { team: 'Production', teams: ['Production'] }))
+    await assertSucceeds(deleteDoc(doc(as('officer'), 'teamRequests/member')))
+    // A member can also cancel their own.
+    await assertSucceeds(setDoc(doc(as('member'), 'teamRequests/member'), req('Promo', 'Production')))
+    await assertSucceeds(deleteDoc(doc(as('member'), 'teamRequests/member')))
   })
 
   it('everyone sets their own grade, and only that', async () => {

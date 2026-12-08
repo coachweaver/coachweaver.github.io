@@ -11,6 +11,7 @@ import { TYPE_LABELS } from '../segments/segmentWrites'
 import { TypeTag } from '../segments/TypeIcon'
 import { FeedbackButton } from '../feedback/FeedbackButton'
 import { FeedbackList } from '../feedback/FeedbackList'
+import { TeamRequests } from '../people/TeamRequests'
 
 // Everything with your name on it, across every upcoming event: your tasks, your team's
 // tasks, and the segments you own. Past events drop off.
@@ -117,6 +118,7 @@ export function MyStuff({ user }: { user: User }) {
 
   return (
     <div className="stack mystuff">
+      {isEditor && <TeamRequests />}
       {header}
       {mode.can('manageClub') && <FeedbackList uid={user.uid} />}
       {groups.map(

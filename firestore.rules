@@ -116,6 +116,17 @@ service cloud.firestore {
         && resource.data.get('onRoster', false) == true
         && onlyChanges(['team', 'teams'])
         && teamsOk(request.resource.data);
+      // Club members pick their own primary team, once. After that a switch is a request
+      // (teamRequests below) that an officer or sponsor approves.
+      allow update: if isMember() && request.auth.uid == uid
+        && resource.data.get('team', null) == null
+        && onlyChanges(['team', 'teams'])
+        && request.resource.data.team in ['Production', 'Game Masters', 'Promo']
+        && request.resource.data.teams is list
+        && request.resource.data.teams.size() > 0
+        && request.resource.data.teams[0] == request.resource.data.team
+        && request.resource.data.teams.hasAll(resource.data.get('teams', []))
+        && teamsOk(request.resource.data);
       // Everyone sets their own grade.
       allow update: if isSchoolUser() && request.auth.uid == uid
         && onlyChanges(['grade'])
@@ -131,6 +142,20 @@ service cloud.firestore {
     }
     function titleOk(d) {
       return d.get('title', null) == null || (d.title is string && d.title.size() <= 40);
+    }
+
+    // A member asking to switch their primary team. One open request per person, kept at their
+    // uid. Officers and sponsors see them all, approve by changing the team, then delete it.
+    match /teamRequests/{uid} {
+      allow read, delete: if isSchoolUser() && (request.auth.uid == uid || isEditor());
+      allow create, update: if isMember() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['to', 'from', 'name', 'createdAt'])
+        && request.resource.data.to in ['Production', 'Game Masters', 'Promo']
+        && request.resource.data.from == get(/databases/$(database)/documents/users/$(uid)).data.get('team', null)
+        && request.resource.data.from != null
+        && request.resource.data.to != request.resource.data.from
+        && request.resource.data.name is string && request.resource.data.name.size() <= 80
+        && request.resource.data.createdAt == request.time;
     }
 
     // The larger copy a profile photo was cut from, and where it was cut, so you can edit the crop
