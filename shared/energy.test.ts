@@ -21,6 +21,12 @@ describe('energy warnings', () => {
     expect(energyWarnings([s('a', 4), s('b', 2), s('c', 1), s('d', 5)], rules).map((x) => x.kind)).toEqual(['lowPair'])
     expect(energyWarnings([s('a', 4), s('b', 3), s('c', 2), s('d', 5)], rules)).toEqual([])
   })
+  it('reports a run of three low segments as one warning', () => {
+    const w = energyWarnings([s('a', 4), s('b', 1), s('c', 2), s('d', 1), s('e', 5)], rules)
+    expect(w.map((x) => x.kind)).toEqual(['lowPair'])
+    expect(w[0].segmentIds).toEqual(['b', 'c', 'd'])
+    expect(w[0].message).toBe('Three low-energy segments in a row: b, c and d.')
+  })
   it('skips segments with no energy yet', () => {
     expect(energyWarnings([s('a', undefined), s('b', undefined)], rules)).toEqual([])
   })

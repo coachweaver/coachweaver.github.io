@@ -5,6 +5,11 @@ export type EnergyRules = { openMin: number; closeMin: number; lowThreshold: num
 export type EnergyWarning = { kind: 'weakOpen' | 'weakClose' | 'infoPair' | 'lowPair'; message: string; segmentIds: string[] }
 
 const id = (s: Segment, i: number) => s.id ?? String(i)
+const COUNT: Record<number, string> = { 2: 'Two', 3: 'Three', 4: 'Four', 5: 'Five', 6: 'Six' }
+const listTitles = (run: Segment[]) => {
+  const t = run.map((s) => s.title || 'untitled')
+  return t.length === 2 ? `${t[0]} and ${t[1]}` : `${t.slice(0, -1).join(', ')} and ${t[t.length - 1]}`
+}
 
 // Segments must already be in show order. A segment with no energy yet is skipped by the
 // energy checks, so a half-written plan doesn't raise false alarms.
@@ -24,19 +29,24 @@ export function energyWarnings(segments: Segment[], rules: EnergyRules): EnergyW
       segmentIds: [id(last, segments.length - 1)],
     })
   }
-  for (let i = 1; i < segments.length; i++) {
-    const a = segments[i - 1]
-    const b = segments[i]
-    if (a.type === 'info' && b.type === 'info') {
-      out.push({ kind: 'infoPair', message: `Two info segments in a row: ${a.title || 'untitled'} and ${b.title || 'untitled'}.`, segmentIds: [id(a, i - 1), id(b, i)] })
-    }
-    if (rated(a) && rated(b) && a.energy! <= rules.lowThreshold && b.energy! <= rules.lowThreshold) {
-      out.push({
-        kind: 'lowPair',
-        message: `Two low-energy segments in a row: ${a.title || 'untitled'} and ${b.title || 'untitled'}.`,
-        segmentIds: [id(a, i - 1), id(b, i)],
-      })
+  // A run of three or more counts as one warning, so a long quiet stretch reads as one problem.
+  const runs = (inRun: (s: Segment) => boolean, kind: 'infoPair' | 'lowPair', what: string) => {
+    let i = 0
+    while (i < segments.length) {
+      let j = i
+      while (j < segments.length && inRun(segments[j])) j++
+      if (j - i >= 2) {
+        const run = segments.slice(i, j)
+        out.push({
+          kind,
+          message: `${COUNT[run.length] ?? run.length} ${what} in a row: ${listTitles(run)}.`,
+          segmentIds: run.map((s, k) => id(s, i + k)),
+        })
+      }
+      i = Math.max(j, i + 1)
     }
   }
+  runs((s) => s.type === 'info', 'infoPair', 'info segments')
+  runs((s) => rated(s) && s.energy! <= rules.lowThreshold, 'lowPair', 'low-energy segments')
   return out
 }

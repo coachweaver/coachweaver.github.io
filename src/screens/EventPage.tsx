@@ -86,7 +86,7 @@ export function EventPage({ id, sub, user }: { id: string; sub?: string; user: U
         <div className="event-meta-row">
           <p className="event-meta">
             {e.type === 'pepRally' ? 'Pep rally' : `Home game${e.sport ? ` · ${e.sport}` : ''}`} · {formatEventDate(e.date)}
-            {e.startTime ? ` at ${formatTime(e.startTime)}` : ''} · {daysAwayText(days)}
+            {e.startTime ? ` at ${formatTime(e.startTime)}` : ''}{e.demo ? '' : ` · ${daysAwayText(days)}`}
           </p>
           {(prev || next) && (
             <nav className="event-stepper" aria-label={`Other ${kind}s`}>

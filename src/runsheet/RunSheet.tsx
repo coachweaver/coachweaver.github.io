@@ -20,7 +20,7 @@ function details(s: Seg, name: (uid?: string | null) => string): [string, string
   if (s.type === 'game') {
     add('Players', s.players)
     add('Win', s.winCondition)
-    add('Supplies', s.suppliesNone ? 'None' : (s.supplies ?? []).map((x) => `${x.item} ×${x.qty}${x.bringerUid ? ` (${name(x.bringerUid)})` : ''}`).join(', '))
+    add('Supplies', s.suppliesNone ? 'None' : (s.supplies ?? []).map((x) => `${x.item}${x.qty > 1 ? ` ×${x.qty}` : ''}${x.bringerUid ? ` (${name(x.bringerUid)})` : ''}`).join(', '))
     add('Setup and reset', name(s.setupResetOwnerUid))
     add('Song', s.songNone ? 'None' : s.songLink ? 'Yes' : '')
   }
@@ -49,7 +49,7 @@ function SegRow({ s, number, time, name }: { s: Seg; number: number; time?: stri
       <div className="rs-head">
         {time && <span className="rs-time">{time}</span>}
         <span className="rs-title">
-          {number}. {s.title || 'Untitled segment'} <span className="rs-type"><TypeIcon type={s.type} size={13} />{TYPE_LABELS[s.type]}</span>
+          {number}. {s.title || 'Untitled segment'} <span className="rs-type"><TypeIcon type={s.type} size={13} />{s.type === 'hype' ? 'Hype' : TYPE_LABELS[s.type]}</span>
         </span>
         <span className="rs-min">
           {s.minutes ?? 0} min

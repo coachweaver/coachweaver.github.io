@@ -1147,6 +1147,8 @@ ul.sports > li:last-child { border-bottom: 1px solid var(--line); }
 .rs-facts div { display: grid; grid-template-columns: 7.5em minmax(0, 1fr); gap: 8px; }
 .rs-facts dt { color: var(--text-3); }
 .rs-facts dd { margin: 0; overflow-wrap: anywhere; }
+/* On a phone the facts start at the time column, so long answers get room and wrap less. */
+@media screen and (max-width: 480px) { .rs-facts { padding-left: 0; } .rs-facts div { grid-template-columns: 7em minmax(0, 1fr); } }
 .rs-phase { display: grid; gap: 4px; }
 .rs-phase-title { margin: 8px 0 0; font-size: 0.9375rem; font-weight: 600; }
 
