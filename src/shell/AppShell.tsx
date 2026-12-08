@@ -35,7 +35,9 @@ export function AppShell({ user, onSignOut }: { user: User; onSignOut: () => voi
     ? 'schedule'
     : route.id === 'games' || route.id === 'guide' || route.id === 'who' || route.id === 'playbook' || (route.id === 'speed' && mode.can('manageClub'))
       ? route.id
-      : 'schedule'
+      : route.id === 'schedule'
+        ? 'schedule'
+        : 'home'
   const gameId = tab === 'library' && librarySection === 'games' ? route.sub : undefined
   const mineSection: MineSection =
     route.id === 'settings' || (route.id === 'roster' && mode.can('leadCrew')) ? route.id : 'work'
@@ -60,6 +62,7 @@ export function AppShell({ user, onSignOut }: { user: User; onSignOut: () => voi
 
   let back: { href: string; label: string } | null = null
   if (eventId) back = { href: '#/events', label: 'Plans' }
+  if (tab === 'library' && club && librarySection !== 'home') back = { href: '#/library', label: 'Library' }
   if (gameId) back = route.rest === 'edit' ? { href: `#/library/games/${gameId}`, label: 'Game' } : { href: '#/library/games', label: 'Game Bank' }
 
   return (

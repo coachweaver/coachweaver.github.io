@@ -415,3 +415,8 @@ Not part of any phase yet. Build only when the owner asks.
 
 - A Library page for everything that used to live on sticky notes: ideas, themes, chants, notes and links (`playbook/`). Anyone in the club adds. The writer, officers and sponsors edit and delete. Search, and filter by kind.
 - Archive: fills itself from past events (not demo) and past game-day themes (`sportsDays`), grouped by school year (August to July). Nothing to log by hand.
+
+## Library home and My stuff header (Dec 7, 2026)
+
+- `#/library` is now a home screen: a large sports schedule card with the next game (and the next home game when that's a different one, plus the day's theme), then large tiles for the Game Bank, Playbook, Who's Who and Guide, and Speed dating for sponsors. The tab row is gone. Each section has its own title and a "‹ Library" back link. The schedule moved to `#/library/schedule`. Viewers still see only the schedule.
+- My stuff always opens on a header: "N to do" with what's overdue, or "You're all caught up" with how many you finished. Below it is an Up next card for the next event, with its countdown.
