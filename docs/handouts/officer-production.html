@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pit Crew: Production officer one-pager</title>
+<style>
+@font-face { font-family: 'Archivo'; src: url('../../public/fonts/Archivo.woff2') format('woff2'); font-weight: 100 900; font-stretch: 62% 125%; }
+@font-face { font-family: 'Archivo'; src: url('../../public/fonts/Archivo-Italic.woff2') format('woff2'); font-weight: 100 900; font-style: italic; font-stretch: 62% 125%; }
+@page { size: letter; margin: 0.4in 0.45in; }
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; font-family: 'Archivo', Arial, sans-serif; font-size: 10pt; line-height: 1.32; color: #0b1a33; }
+b { font-weight: 700; }
+.head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; padding-bottom: 8px; border-bottom: 3px solid #073383; }
+.kicker { margin: 0; font-size: 8.5pt; font-weight: 700; letter-spacing: 0.02em; color: #44506a; }
+h1 { margin: 2px 0 0; font-style: italic; font-weight: 800; font-stretch: 112%; font-size: 25pt; line-height: 1; color: #073383; }
+h1 .team { color: #3b4391; }
+.job { margin: 4px 0 0; font-size: 11pt; font-weight: 600; color: #0b1a33; }
+.badge { flex: none; display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%; background: #073383; box-shadow: inset 0 0 0 3px #fdb03b; color: #fff; font-style: italic; font-weight: 900; font-size: 19pt; }
+h2 { margin: 0 0 6px; font-style: italic; font-weight: 800; font-stretch: 110%; font-size: 13pt; line-height: 1.1; color: #073383; }
+h2 small { font-style: normal; font-weight: 600; font-stretch: 100%; font-size: 9pt; color: #44506a; }
+.top { display: grid; grid-template-columns: 1.12fr 1fr; gap: 18px; margin-top: 12px; }
+/* The site map: the phone's bottom bar, drawn, with what lives under each button. */
+.map-intro { margin: 0 0 8px; color: #2c3a55; }
+.dock { display: grid; grid-template-columns: 1fr 1.1fr 1fr; gap: 6px; }
+.dock .btn { display: grid; place-items: center; padding: 6px 4px; border-radius: 10px; background: #073383; color: #fff; font-weight: 800; font-size: 10.5pt; }
+.dock .btn.hub { background: #fdb03b; color: #031c4e; border-radius: 999px; }
+.dock .btn span { font-size: 7.5pt; font-weight: 600; opacity: 0.9; }
+.dock ul { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 3px; }
+.dock li { padding: 3px 6px; border-left: 3px solid #c9d3e6; font-size: 8.8pt; line-height: 1.25; }
+.dock li b { display: block; font-size: 9pt; }
+.event-tabs { margin-top: 9px; padding: 7px 9px; border-radius: 8px; background: #f1f4fa; font-size: 8.8pt; }
+.event-tabs p { margin: 0 0 4px; font-weight: 700; }
+.chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.chips span { padding: 1px 7px; border-radius: 999px; background: #fff; border: 1px solid #b9c4db; font-weight: 600; }
+.tips { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; }
+.tips li { font-size: 9.2pt; line-height: 1.28; }
+.tips li > b:first-child { color: #073383; }
+.team-box { margin-top: 13px; padding: 10px 12px 11px; border-radius: 10px; background: #eaefff; border: 2px solid #4d57b7; }
+.team-box h2 { color: #3b4391; }
+.flows { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; counter-reset: f; }
+.flows li { display: grid; grid-template-columns: 24px 1fr; gap: 8px; counter-increment: f; font-size: 9.4pt; line-height: 1.3; }
+.flows li::before { content: counter(f); display: grid; place-items: center; width: 22px; height: 20px; margin-top: 1px; border-radius: 4px; background: #4d57b7; color: #fff; font-weight: 800; font-size: 9pt; transform: skewX(-18deg); }
+.flows strong { display: block; font-size: 10pt; color: #0b1a33; }
+.bottom { display: grid; grid-template-columns: 1.25fr 1fr; gap: 18px; margin-top: 12px; }
+.count { display: grid; grid-template-columns: repeat(6, 1fr); gap: 3px; }
+.count div { padding: 5px 4px; border-radius: 6px; background: #f1f4fa; text-align: center; font-size: 8.2pt; line-height: 1.2; }
+.count div b { display: block; font-size: 9pt; color: #073383; }
+.count div:last-child { background: #fff4df; }
+.note { margin: 5px 0 0; font-size: 8.6pt; color: #2c3a55; }
+.powers { margin: 0; padding-left: 16px; font-size: 9pt; line-height: 1.3; }
+.powers li { margin-bottom: 2px; }
+.foot { margin-top: 10px; padding-top: 6px; border-top: 1px solid #c9d3e6; display: flex; justify-content: space-between; font-size: 8.5pt; color: #44506a; }
+</style>
+</head>
+<body>
+<header class="head">
+  <div>
+    <p class="kicker">PIT CREW PLANNER · OFFICER ONE-PAGER</p>
+    <h1><span class="team">Production</span> officer</h1>
+    <p class="job">Sound, music, mics and the run of show.</p>
+  </div>
+  <div class="badge" aria-hidden="true">PC</div>
+</header>
+
+<div class="top">
+  <section>
+    <h2>Find your way <small>the site map</small></h2>
+    <p class="map-intro">The app has <b>3 buttons</b> at the bottom of the screen. Everything lives under one of them.</p>
+    <div class="dock">
+      <div>
+        <div class="btn">Plans<span>left</span></div>
+        <ul>
+          <li><b>Every event</b>Pep rallies, home games and team meetings</li>
+          <li><b>Tap one to open it</b>See the tabs below</li>
+        </ul>
+      </div>
+      <div>
+        <div class="btn hub">Library<span>middle</span></div>
+        <ul>
+          <li><b>Sports schedule</b>Every game, next one first</li>
+          <li><b>Game Bank</b>Every game the crew can run</li>
+          <li><b>Playbook</b>Ideas, themes, chants</li>
+          <li><b>Who's Who · Guide</b>The crew, and how it works</li>
+        </ul>
+      </div>
+      <div>
+        <div class="btn">My stuff<span>right</span></div>
+        <ul>
+          <li><b>Your list</b>Your tasks and segments</li>
+          <li><b>Roster</b>Put members on teams</li>
+          <li><b>Settings</b>Photo, name, look, sign out</li>
+          <li><b>Feedback</b>Send a bug or idea</li>
+        </ul>
+      </div>
+    </div>
+    <div class="event-tabs">
+      <p>Inside an event, 5 tabs across the top:</p>
+      <div class="chips"><span>Plan: the show, segment by segment</span><span>Tasks</span><span>Partners: who we need to ask</span><span>Countdown</span><span>Run sheet + Rehearsal</span></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Quick tips</h2>
+    <ul class="tips">
+      <li><b>Get the app.</b> Open <b>pitcrew.club</b>. Sign in with your school Google account. On iPhone, tap Share, then <b>Add to Home Screen</b>.</li>
+      <li><b>Start with My stuff.</b> It lists every task and segment with your name or your team's name on it.</li>
+      <li><b>Edit or view.</b> Cards open in view mode. Tap <b>Edit</b> to change them and <b>Done</b> to save.</li>
+      <li><b>Add a task.</b> Event, then <b>Tasks</b>, then <b>Add task</b>. Pick an owner (a person or a whole team), a due date and a size: S, M or L.</li>
+      <li><b>Mark ready.</b> A segment can be Ready only when "X of Y required" is full. The app lists what's missing.</li>
+      <li><b>Stuck?</b> Tap <b>Ask Kevin</b> on a plan. Kevin the Crew Chief is the club's AI coach. He asks good questions, but the ideas are yours.</li>
+      <li><b>Something broken?</b> <b>My stuff</b>, then <b>Feedback</b>. Coach Weaver reads every one.</li>
+    </ul>
+  </section>
+</div>
+
+<section class="team-box">
+  <h2>Your Production workflows</h2>
+  <ol class="flows">
+    <li><div><strong>Build the show order</strong>Open the event, then <b>Plan</b>. Use <b>Add a segment</b> for each part of the show, and <b>Move up</b> to change the order. The strip at the top turns red if the segments run over 27 minutes.</div></li>
+    <li><div><strong>Set the energy</strong>Give every segment an energy score from 1 to 5. Open at 3 or higher, close at 4 or higher, and never put two quiet ones (2 or lower) in a row. The plan warns you.</div></li>
+    <li><div><strong>Line up the music</strong>Every Game segment needs a song link, or tick <b>No song</b>. Every Hype segment needs performers, a media link (or <b>No media</b>) and a start cue, the moment it begins.</div></li>
+    <li><div><strong>Rehearse with the timer</strong>About 3 days out: <b>Run sheet</b>, then <b>Rehearsal</b>, then <b>Start rehearsal</b>. Tap through each segment. It shows which ones ran long.</div></li>
+    <li><div><strong>Lock and print</strong>The day before: <b>Run sheet</b>, then <b>Lock run sheet</b>, then print it. Only a sponsor can unlock it, so check it first.</div></li>
+    <li><div><strong>Ask for gear early</strong>Mics, speakers, the gym: <b>Partners</b>, then <b>Add a partner</b> (AV, custodial). Set an ask-by date and move it from Not asked to Asked to Confirmed.</div></li>
+  </ol>
+</section>
+
+<div class="bottom">
+  <section>
+    <h2>Pep rally countdown</h2>
+    <div class="count">
+      <div><b>Kickoff</b>3 weeks before</div>
+      <div><b>Drafts</b>2 weeks</div>
+      <div><b>Ready</b>1 week</div>
+      <div><b>Rehearsal</b>3 days</div>
+      <div><b>Lock</b>1 day</div>
+      <div><b>Debrief</b>2 days after</div>
+    </div>
+    <p class="note">A rally is 30 minutes, with 27 for the show. Home games use shorter countdowns. Every date is on the event's <b>Countdown</b> tab.</p>
+  </section>
+  <section>
+    <h2>Only officers can</h2>
+    <ul class="powers">
+      <li>Create and edit events, segments, tasks and partners</li>
+      <li>Mark segments Ready and use Ask Kevin</li>
+      <li>Approve crew games and put members on teams</li>
+    </ul>
+  </section>
+</div>
+
+<footer class="foot"><span>pitcrew.club</span><span>Questions? Ask Coach Weaver, or send Feedback from My stuff.</span></footer>
+</body>
+</html>
