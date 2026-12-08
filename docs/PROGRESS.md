@@ -3,7 +3,9 @@
 The running log for Pit Crew Planner. Read this after `CLAUDE.md` at the start of a session.
 This repo is public, so private details (calendar IDs, emails, billing) are not kept here.
 
-## Start here next time (as of Dec 7, 2026)
+## Start here next time (as of Dec 8, 2026)
+
+- **Dec 8 work:** see "Dec 8, 2026" below. Next up, owner to choose: user matrix, reports, meeting tasks, Guide rewrite.
 
 - **Latest work (Dec 7, all live):** roster name and invite editing, the Plan tab redesign around the add slot, and the demo pep rally (see those sections below).
 - **Demo pep rally** is live at `#/events/demo-rally` for a club meeting. Remove it afterwards with `node scripts/demoRally.ts --remove --live`.
@@ -19,6 +21,17 @@ This repo is public, so private details (calendar IDs, emails, billing) are not 
 - **Club setup:** give members their roles in Roster after they first sign in. New accounts start as Viewers.
 - **Planned later, only when asked:** a Game Bank curation page and student game submissions (see the end of this file).
 - **Dev setup:** `npm run emulators`, then `node scripts/seedSettings.ts`, `node scripts/devUsers.ts` and `node scripts/importGames.ts` (with the spreadsheet in the folder), then `npm run dev`. In the emulator, Ask the coach uses the real key from Secret Manager and the real model on emulator data, so it costs a cent or two per ask.
+
+## Dec 8, 2026: sign-in fix, handouts, Speed Dating for phones, photos, sign-in times, teams
+
+- **Officer one-pagers** in `docs/handouts/` (Production, Game Masters, Promo): a plain site map, quick tips, each team's workflows and the pep rally countdown, one letter page each. Edit `build.mjs`, run it, then print each HTML to PDF with Chrome headless (`--print-to-pdf --no-pdf-header-footer`).
+- **Speed Dating sessions** from testing were deleted (2 sessions, 10 votes), owner's request.
+- **Speed Dating on phones:** text a size up everywhere and never shrunk on short screens (the old max-height 680 rule shrank it on every iPhone, because Safari's toolbars leave about 660px). The card leads with "Date N of 5". Cards here read what it is, how to play, how to win, who plays, rules (`GameFace playFirst`, Speed Dating only, owner's choice). "Would this work at a pep rally?" over Revise and Scrap side by side, and a big Keep across the bottom. Each vote says what it means (Run it as is, Good idea needs work, Drop it). The reason screen is a form: the keyboard's Next key moves on and the button scrolls above the keyboard.
+- **iPhone testing:** Playwright WebKit (Safari's engine) is installed in the user cache, not the project. Test scripts lived in the session scratchpad: iPhone 13 profile, touch, a shorter viewport for the keyboard, against the emulators.
+- **Profile photos:** Edit photo reopens the saved photo where it was cut, and you can zoom back out. Every picked file becomes a plain JPEG first (SVGs drawn at 1024px on white), and the crop is cut from that. Cropping an SVG straight from the file kept only its top-left corner. `photoOriginals/{uid}` (owner only) keeps the larger copy and the crop. Photos saved before today reopen from the small copy, so re-upload once for full quality.
+- **Roster:** each person shows "Last sign-in today, 9:40 AM" (or yesterday, or a date). `rosterSignIns` reads it from Firebase Auth for sponsors and officers.
+- **Teams:** members pick their own primary team once (Settings, Your team), then ask to switch. Officers and sponsors approve or decline at the top of My stuff (`teamRequests/{uid}`, owner's choice: any officer or sponsor). Officers and sponsors still add second teams in Roster.
+- **Waiting for the owner:** a sponsor user-management matrix (bulk roles, teams, roster), reports for officers and sponsors, tasks for meetings (an onboarding checklist), and a rewritten Guide with screenshots. Each is its own session.
 
 ## New site icons (Dec 7)
 
