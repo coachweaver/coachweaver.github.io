@@ -196,7 +196,7 @@ function UsedAt({ gameId, uid, lead }: { gameId: string; uid: string; lead: bool
   const save = async () => {
     setError(undefined)
     if (!date || date > today) return setError('Pick the date it was played. It has to be today or earlier.')
-    if (!note.trim()) return setError('Name the event, like Homecoming pep rally.')
+    if (!note.trim()) return setError('Name the event, like Winter sports pep rally.')
     try {
       await logGameUse(gameId, date, note.slice(0, 120), uid)
       setAdding(false)
@@ -239,7 +239,7 @@ function UsedAt({ gameId, uid, lead }: { gameId: string; uid: string; lead: bool
           </div>
           <div className="field">
             <label className="field-label" htmlFor="used-note">Event</label>
-            <input id="used-note" className="input" maxLength={120} value={note} onChange={(e) => setNote(e.target.value)} placeholder="e.g. Homecoming pep rally" />
+            <input id="used-note" className="input" maxLength={120} value={note} onChange={(e) => setNote(e.target.value)} placeholder="e.g. Winter sports pep rally" />
           </div>
           {error && (
             <p className="error" role="alert">

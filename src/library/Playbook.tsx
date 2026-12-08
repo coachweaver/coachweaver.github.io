@@ -220,7 +220,7 @@ function EntrySheet({ entry, uid, onClose }: { entry: PlayEntry | 'new' | null; 
       </div>
       <div className="field">
         <label className="field-label" htmlFor="play-details">Details</label>
-        <textarea id="play-details" className="input textarea" rows={5} maxLength={LIMITS.details} value={details} onChange={(e) => setDetails(e.target.value)} placeholder="e.g. Everyone in black, glow sticks at halftime, the band plays it in" />
+        <textarea id="play-details" className="input textarea" rows={5} maxLength={LIMITS.details} value={details} onChange={(e) => setDetails(e.target.value)} placeholder="e.g. Everyone in black, glow sticks at halftime, the student section starts the chant" />
       </div>
       <div className="field">
         <label className="field-label" htmlFor="play-link">Link (optional)</label>

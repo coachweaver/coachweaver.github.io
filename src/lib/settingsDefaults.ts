@@ -71,7 +71,6 @@ export const DEFAULT_SETTINGS: AppSettings = {
       phases: PHASES,
       phaseDefaultsBySport: {
         Basketball: { Pregame: 10, Breaks: 6, Halftime: 10, Postgame: 5 },
-        Football: { Pregame: 15, Breaks: 6, Halftime: 15, Postgame: 5 },
         Soccer: { Pregame: 10, Breaks: 2, Halftime: 10, Postgame: 5 },
         Volleyball: { Pregame: 10, Breaks: 4, Halftime: 5, Postgame: 5 },
       },

@@ -56,7 +56,7 @@ export function PartnerList({ event, items }: { event: PlanEvent & { id: string 
         <div className="empty compact">
           <p className="empty-text">
             {isEditor
-              ? 'List everyone outside the club this event needs, like the band, a coach, custodial or AV. Ask early and track each one to confirmed.'
+              ? 'List everyone outside the club this event needs, like a coach, a teacher, custodial or AV. Ask early and track each one to confirmed.'
               : 'No partners listed for this event yet.'}
           </p>
           {isEditor && (
@@ -188,7 +188,7 @@ function PartnerSheet({ open, eventId, item, onClose, maxDate }: { open: boolean
     >
       <div className="field">
         <label className="field-label" htmlFor="partner-name">Who</label>
-        <input id="partner-name" className="input" value={d.partner} onChange={(e) => setD({ ...d, partner: e.target.value })} placeholder="Marching band, Coach Lee, AV club" autoComplete="off" />
+        <input id="partner-name" className="input" value={d.partner} onChange={(e) => setD({ ...d, partner: e.target.value })} placeholder="Coach Lee, front office, AV club" autoComplete="off" />
         <p className="hint">Use a group or a staff title. Student names stay out of the plan.</p>
       </div>
       <fieldset className="choices">

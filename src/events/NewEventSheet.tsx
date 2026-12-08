@@ -238,7 +238,7 @@ export function NewEventSheet({ open, onClose, uid }: { open: boolean; onClose: 
           className="input"
           value={d.title}
           onChange={(e) => set({ title: e.target.value })}
-          placeholder={d.type === 'pepRally' ? 'Homecoming pep rally' : 'Senior night'}
+          placeholder={d.type === 'pepRally' ? 'Winter sports pep rally' : 'Senior night'}
           autoComplete="off"
         />
       </label>
