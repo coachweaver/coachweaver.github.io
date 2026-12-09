@@ -192,7 +192,6 @@ function GameTile({ card, place, plan, day, onMaps, onEdit }: TileProps) {
   // One Edit per game on the card: a JV and varsity entry is one game with two starts.
   const games = card.starts.filter((x, i, all) => all.findIndex((y) => y.game === x.game) === i)
   const off = card.starts.every((x) => x.game.status === 'canceled')
-  const fee = day?.fee
   return (
     <li className={`game-tile ${team}${off ? ' status-canceled' : ''}${card.starts.every((x) => x.game.status === 'hidden') ? ' status-hidden' : ''}`}>
       <div className="game-tile-head">
@@ -231,7 +230,7 @@ function GameTile({ card, place, plan, day, onMaps, onEdit }: TileProps) {
         <p className="game-tile-match">
           <span className="match-text">{matchup(g)}</span>
         </p>
-        {(venue || day?.theme || fee) && (
+        {(venue || day?.theme) && (
           <ul className="game-facts">
             {venue && (
               <li>
@@ -246,16 +245,9 @@ function GameTile({ card, place, plan, day, onMaps, onEdit }: TileProps) {
                 <ThemeFact theme={day.theme} note={day.themeNote} />
               </li>
             )}
-            {fee && (
-              <li>
-                <FactIcon kind="fee" />
-                <span className="visually-hidden">Entry fee: </span>
-                {fee}
-              </li>
-            )}
           </ul>
         )}
-        {(place || plan) && (
+        {(place || plan || !off) && (
           <div className="game-tile-go">
             {place ? (
               <button type="button" className="go-button" onClick={() => onMaps(place)} aria-label={`Directions to ${venue || g.opponent}`}>
@@ -267,6 +259,11 @@ function GameTile({ card, place, plan, day, onMaps, onEdit }: TileProps) {
                   Pit Crew plan <span aria-hidden="true">→</span>
                 </a>
               )
+            )}
+            {!off && (
+              <a className="go-button tickets" href={TICKETS_URL} target="_blank" rel="noopener noreferrer" aria-label={`Buy tickets for ${what} (opens GoFan)`}>
+                Buy tickets <span aria-hidden="true">↗</span>
+              </a>
             )}
           </div>
         )}
@@ -285,10 +282,12 @@ function GameTile({ card, place, plan, day, onMaps, onEdit }: TileProps) {
   )
 }
 
+// Every game's tickets are sold on the school's GoFan page, so one link serves them all.
+const TICKETS_URL = 'https://gofan.co/school/SC71182?utm_campaign=school-footer&utm_medium=referral&utm_source=maxpreps&utm_content=fixed'
+
 const FACT_PATHS = {
   place: <path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z" />,
   theme: <path d="M5.5 21V3.5M5.5 4h12l-3 4 3 4h-12" />,
-  fee: <path d="M4 6.5h16v3.5a2 2 0 0 0 0 4v3.5H4V14a2 2 0 0 0 0-4zM15 6.5v2M15 11v2M15 15.5v2" />,
 }
 
 function FactIcon({ kind }: { kind: keyof typeof FACT_PATHS }) {

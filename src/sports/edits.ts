@@ -94,14 +94,3 @@ export function gameFrom(d: GameDraft, base: SportsGame | null): SportsGame {
     ...(d.team ? { team: d.team } : {}),
   }
 }
-
-// Whatever people type for a fee, shown one way: "5", "$5.00" and "5 dollars" become "$5",
-// "5.5" becomes "$5.50", "0" and "free" become "Free". Anything else stays as typed.
-export function feeText(input: string): string {
-  const t = input.trim().replace(/\s+/g, ' ')
-  if (!t) return ''
-  if (/^(free|\$?0+(\.0+)?)$/i.test(t)) return 'Free'
-  const m = /^\$?\s*(\d{1,4})(?:\.(\d{1,2}))?\s*(dollars?)?$/i.exec(t)
-  if (m) return m[2] && Number(m[2]) > 0 ? `$${m[1]}.${m[2].padEnd(2, '0')}` : `$${m[1]}`
-  return t.slice(0, 20)
-}

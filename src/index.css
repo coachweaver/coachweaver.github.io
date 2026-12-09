@@ -1440,11 +1440,14 @@ button.add-slot:focus-visible { outline: 2px solid var(--focus); outline-offset:
 .game-tile-lanes { height: 11px; flex: none; background: linear-gradient(var(--sky) 0 3px, transparent 3px 4px, var(--cyan) 4px 7px, transparent 7px 8px, var(--navy) 8px 11px); }
 .game-tile-body { display: flex; flex-direction: column; gap: 2px; padding: 10px 14px 14px; flex: 1; }
 .game-tile-match { margin: 0; font-size: 1.0625rem; line-height: 22px; font-weight: 700; overflow-wrap: anywhere; text-wrap: balance; }
-.game-tile-go { margin-top: auto; padding-top: 10px; }
+.game-tile-go { margin-top: auto; padding-top: 10px; display: grid; gap: 8px; }
 .go-button { white-space: nowrap; display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: 44px; padding: 10px 12px; border: 0; border-radius: 8px; background: var(--accent); color: var(--on-accent); font: inherit; font-size: 0.9375rem; line-height: 20px; font-weight: 700; text-decoration: none; cursor: pointer; }
 .go-button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .go-button:active { transform: scale(0.97); }
 @media (hover: hover) and (pointer: fine) { .go-button:hover { background: var(--accent-hover); } }
+/* Buy tickets sits under the main action, outlined so Directions or the plan stays first. Alone, it is the one action. */
+.go-button.tickets:not(:only-child) { background: transparent; color: var(--accent); box-shadow: inset 0 0 0 1.5px var(--accent); }
+@media (hover: hover) and (pointer: fine) { .go-button.tickets:not(:only-child):hover { background: var(--bg); } }
 .game-tile-edits { display: flex; flex-wrap: wrap; gap: 0 16px; padding-top: 4px; }
 
 /* ---------- Game edit sheet: four parts, each with its own lane colour ----------
@@ -1462,7 +1465,7 @@ button.add-slot:focus-visible { outline: 2px solid var(--focus); outline-offset:
 .form-section-title + .hint { margin-top: -8px; }
 .form-section .field > .hint { margin-top: -2px; }
 
-/* ---------- Game facts on a card: place, theme, entry fee ---------- */
+/* ---------- Game facts on a card: place, theme ---------- */
 .game-facts { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 4px; }
 .game-facts li { display: grid; grid-template-columns: 16px minmax(0, 1fr); column-gap: 6px; align-items: start; font-size: 0.8125rem; line-height: 18px; color: var(--text-2); overflow-wrap: anywhere; }
 .fact-icon { width: 16px; height: 16px; margin-top: 1px; color: var(--text-3); }

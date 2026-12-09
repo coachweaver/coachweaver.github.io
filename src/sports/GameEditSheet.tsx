@@ -3,7 +3,7 @@ import { addDoc, collection, deleteDoc, doc, serverTimestamp, setDoc } from 'fir
 import { db } from '../firebase'
 import { Sheet } from '../components/Sheet'
 import { useLiveDoc } from '../lib/useFirestore'
-import { checkDraft, draftFrom, editDocId, feeText, gameFrom, STATUS_WORDS, type GameDraft, type GameStatus, type ShownGame } from './edits'
+import { checkDraft, draftFrom, editDocId, gameFrom, STATUS_WORDS, type GameDraft, type GameStatus, type ShownGame } from './edits'
 import { dayToSave, THEME_MAX, THEME_NOTE_MAX, type SportsDay } from './days'
 
 const longDay = (date: string) => new Date(`${date}T12:00:00Z`).toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric', timeZone: 'UTC' })
@@ -13,8 +13,8 @@ const STATUSES: GameStatus[] = ['scheduled', 'canceled', 'postponed', 'hidden']
 
 // Officers and sponsors fix a game or add one. The twice-daily sync never overwrites this.
 // `game` is the game being edited, or 'new' to add one. The form has four parts, each marked
-// with its own lane colour: the game, where it is, the game day (theme, its description and the
-// entry fee, shared by every game that date, so it sits on its own tinted panel), and status.
+// with its own lane colour: the game, where it is, the game day (theme and its description,
+// shared by every game that date, so it sits on its own tinted panel), and status.
 export function GameEditSheet({
   game,
   sports,
@@ -35,15 +35,14 @@ export function GameEditSheet({
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string>()
   // The game day belongs to the date, so a change is kept with the date it was made for.
-  const [dayEdit, setDayEdit] = useState<{ date: string; theme: string; note: string; fee: string } | null>(null)
+  const [dayEdit, setDayEdit] = useState<{ date: string; theme: string; note: string } | null>(null)
   const validDate = /^\d{4}-\d{2}-\d{2}$/.test(d.date) ? d.date : ''
   const day = useLiveDoc<SportsDay>(validDate ? doc(db, 'sportsDays', validDate) : null, [validDate])
   const saved = validDate && day.status === 'ready' ? day.data : null
   const mine = dayEdit?.date === validDate ? dayEdit : null
   const theme = mine ? mine.theme : (saved?.theme ?? '')
   const note = mine ? mine.note : (saved?.themeNote ?? '')
-  const fee = mine ? mine.fee : (saved?.fee ?? '')
-  const setDay = (p: { theme?: string; note?: string; fee?: string }) => setDayEdit({ date: validDate, theme, note, fee, ...p })
+  const setDay = (p: { theme?: string; note?: string }) => setDayEdit({ date: validDate, theme, note, ...p })
   useEffect(() => {
     setD(draftFrom(g))
     setDayEdit(null)
@@ -72,8 +71,8 @@ export function GameEditSheet({
     if (problems.length > 0) return
     const base = { game: gameFrom(d, g), status: d.status, editedBy: uid, editedAt: serverTimestamp() }
     const gameChanged = isNew || JSON.stringify(d) !== JSON.stringify(draftFrom(g))
-    const next = dayToSave(theme, note, fee)
-    const dayChanged = !!mine && JSON.stringify(next) !== JSON.stringify(saved ? dayToSave(saved.theme ?? '', saved.themeNote ?? '', saved.fee ?? '') : null)
+    const next = dayToSave(theme, note)
+    const dayChanged = !!mine && JSON.stringify(next) !== JSON.stringify(saved ? dayToSave(saved.theme ?? '', saved.themeNote ?? '') : null)
     void run(async () => {
       if (dayChanged) {
         const ref = doc(db, 'sportsDays', validDate)
@@ -189,7 +188,7 @@ export function GameEditSheet({
                 const n = gamesOn(validDate) + (g?.date === validDate ? 0 : 1)
                 return n > 1 ? `Shows on all ${n} games on ${longDay(validDate)}.` : `Shows on every game on ${longDay(validDate)}.`
               })()
-            : 'Pick the date first. The theme and fee go with the day.'}
+            : 'Pick the date first. The theme goes with the day.'}
         </p>
         <label className="field">
           <span className="field-label">
@@ -210,21 +209,6 @@ export function GameEditSheet({
             placeholder="e.g. Wear camo or hunting orange. Face paint welcome."
           />
           <span className="hint">People tap the theme on the schedule to read this.</span>
-        </label>
-        <label className="field">
-          <span className="field-label">
-            Entry fee <span className="optional">Optional</span>
-          </span>
-          <input
-            className="input"
-            value={fee}
-            maxLength={20}
-            disabled={!validDate}
-            onChange={(e) => setDay({ fee: e.target.value })}
-            onBlur={() => setDay({ fee: feeText(fee) })}
-            autoComplete="off"
-            placeholder="e.g. $5 or Free"
-          />
         </label>
       </section>
 

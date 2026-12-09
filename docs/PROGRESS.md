@@ -377,7 +377,7 @@ Not part of any phase yet. Build only when the owner asks.
 - Teams of everyone get a navy header like the others, so no light card breaks a row of dark ones.
 - JV and Varsity labels are white on the board (Lc 104).
 
-## Game day themes and entry fees (Dec 7, 2026)
+## Game day themes and entry fees (Dec 7, 2026, fee replaced by Buy tickets on Dec 9)
 
 - Officers and sponsors already edit and add games (rules: isEditor). The edit sheet is now four parts, each marked with a slanted lane in its own colour: The game (navy), Where (cyan), Game day theme (gold, on a soft gold panel because it covers the whole day: theme, description and entry fee) and Status (grey).
 - Theme and its description live in `sportsDays/{YYYY-MM-DD}` (`theme` up to 40, `themeNote` up to 300). One theme per date: saving it from any game updates every game that day, boys and girls alike. Clearing the theme deletes the doc. The sheet says how many games it shows on.
@@ -463,3 +463,9 @@ A small Feedback pill sits in the bottom corner of My stuff for members, officer
 ## Sponsor shown-as names and photo cropping (Dec 8, 2026)
 
 Sponsors can have a "Shown as" name (users.shownAs, for example "Coach Weaver" or "Ms. Meyers"). The club sees it in place of first and last, and Kevin, the people mirror and meeting emails greet them by it. It's set in Roster (name editor, sponsors only) or on an invite. Invites can now start someone as a Sponsor. Profile photos open a cropper after picking: drag to move, pinch, slider or wheel to zoom, arrow keys and +/- on a keyboard, with a round frame showing what the crew sees. Who's Who already showed team tags. No one on the live roster had a team yet (Dec 8), so officers set them in Roster.
+
+## Buy tickets replaces the entry fee (Dec 9, 2026)
+
+Owner's call: every game card that isn't canceled has a "Buy tickets ↗" button that opens the school's GoFan page in a new tab (one link for every game, kept as `TICKETS_URL` in `src/screens/Sports.tsx`). It sits under Directions or Pit Crew plan as an outlined button, and is the main filled button when a card has nothing else. The entry fee field, its display on cards, `feeText` and `sportsDays.fee` are gone. Rules now allow only `theme` (required, up to 40), `themeNote`, `editedBy` and `editedAt` on a day doc. Old day docs that still hold a fee are ignored. Old fee-only days show nothing.
+
+Next, agreed Dec 9: visitors see the site without signing in. Anyone lands on the sports schedule and game-day themes, with a "Crew sign in" button for the club. Plans, Library and My stuff stay behind sign-in. CLAUDE.md and the spec still say Viewers sign in with the school domain, and they need updating when this is built.

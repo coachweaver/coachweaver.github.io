@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { SportsGame } from '../../shared/sports'
-import { checkDraft, draftFrom, editKey, feeText, gameFrom, mergeSchedule, to12 } from './edits'
+import { checkDraft, draftFrom, editKey, gameFrom, mergeSchedule, to12 } from './edits'
 import { dayToSave } from './days'
 
 const g = (over: Partial<SportsGame>): SportsGame => ({ date: '2026-12-09', sport: 'Boys Basketball', kind: 'Game', opponent: 'GTC', homeAway: 'Home', venue: 'GMC', time: '5:00 PM', season: 'Winter', team: 'JV & Varsity', ...over })
@@ -46,20 +46,9 @@ describe('sports edits', () => {
   })
 })
 
-describe('entry fees and themes', () => {
-  it('cleans up a fee however it is typed', () => {
-    expect(feeText('5')).toBe('$5')
-    expect(feeText(' $5.00 ')).toBe('$5')
-    expect(feeText('5.5')).toBe('$5.50')
-    expect(feeText('5 dollars')).toBe('$5')
-    expect(feeText('free')).toBe('Free')
-    expect(feeText('0')).toBe('Free')
-    expect(feeText('$3 students')).toBe('$3 students')
-    expect(feeText('  ')).toBe('')
-  })
-  it('keeps a day only when it has a theme or a fee', () => {
-    expect(dayToSave('  Camo   out ', ' Wear camo. ', '')).toEqual({ theme: 'Camo out', themeNote: 'Wear camo.', fee: '' })
-    expect(dayToSave('', 'A note with no theme', '5')).toEqual({ theme: '', themeNote: '', fee: '$5' })
-    expect(dayToSave('', 'A note with no theme', '')).toBeNull()
+describe('game day themes', () => {
+  it('keeps a day only when it has a theme', () => {
+    expect(dayToSave('  Camo   out ', ' Wear camo. ')).toEqual({ theme: 'Camo out', themeNote: 'Wear camo.' })
+    expect(dayToSave('', 'A note with no theme')).toBeNull()
   })
 })
