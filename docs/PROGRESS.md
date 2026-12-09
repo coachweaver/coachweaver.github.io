@@ -468,4 +468,12 @@ Sponsors can have a "Shown as" name (users.shownAs, for example "Coach Weaver" o
 
 Owner's call: every game card that isn't canceled has a "Buy tickets ↗" button that opens the school's GoFan page in a new tab (one link for every game, kept as `TICKETS_URL` in `src/screens/Sports.tsx`). It sits under Directions or Pit Crew plan as an outlined button, and is the main filled button when a card has nothing else. The entry fee field, its display on cards, `feeText` and `sportsDays.fee` are gone. Rules now allow only `theme` (required, up to 40), `themeNote`, `editedBy` and `editedAt` on a day doc. Old day docs that still hold a fee are ignored. Old fee-only days show nothing.
 
-Next, agreed Dec 9: visitors see the site without signing in. Anyone lands on the sports schedule and game-day themes, with a "Crew sign in" button for the club. Plans, Library and My stuff stay behind sign-in. CLAUDE.md and the spec still say Viewers sign in with the school domain, and they need updating when this is built.
+Done Dec 9: the open schedule, below.
+
+## Open sports schedule, no sign-in (Dec 9, 2026)
+
+Owner's call: pitcrew.club opens straight to the sports schedule for anyone, with no sign-in. The top bar says "Sports" with a "Crew sign in" button that opens the sign-in screen (seal, wordmark, two lines, Sign in with Google, and a "Sports schedule" link back). The sign-in screen also shows after a failed sign-in and for `#/speed`, since Speed Dating needs a name. Signing out lands on the public schedule.
+- Rules: `sports`, `sportsEdits` and `sportsDays` are readable by anyone (`if true`). Writes are unchanged. Settings, people, events and everything else still need sign-in, and the rules tests check that.
+- `src/shell/PublicShell.tsx` draws the schedule as a viewer with `guest` on (ModeContext). Visitors skip reading `settings/app`, so their Directions use the built-in addresses in `src/sports/maps.ts`, not a sponsor's saved ones. Officers' `editedBy` uids on schedule edits are readable by anyone (uids, no names).
+- Signed-in viewers (school accounts not on the crew) still see the same schedule with the Account button.
+- CLAUDE.md and the spec now describe visitors.

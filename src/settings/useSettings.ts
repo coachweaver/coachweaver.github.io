@@ -9,17 +9,20 @@ export type SettingsState =
   | { status: 'error' }
   | { status: 'ready'; settings: AppSettings }
 
-// Live copy of settings/app, so a sponsor's edit shows up everywhere at once.
-export function useSettings(): SettingsState {
-  const [state, setState] = useState<SettingsState>({ status: 'loading' })
+// Live copy of settings/app, so a sponsor's edit shows up everywhere at once. Visitors who
+// haven't signed in can't read settings, so for them (on: false) it stays missing.
+export function useSettings(on = true): SettingsState {
+  const [state, setState] = useState<SettingsState>(on ? { status: 'loading' } : { status: 'missing' })
   useEffect(
     () =>
-      onSnapshot(
+      !on
+        ? undefined
+        : onSnapshot(
         doc(db, 'settings/app'),
         (snap) => setState(snap.exists() ? { status: 'ready', settings: snap.data() as AppSettings } : { status: 'missing' }),
         () => setState({ status: 'error' }),
       ),
-    [],
+    [on],
   )
   return state
 }

@@ -37,7 +37,8 @@ export function Sports() {
   // Club members see which home games already have a Pit Crew plan. Viewers can't read plans.
   const events = useLiveQuery<PlanEvent>(club ? query(collection(db, 'events')) : null, [club])
   const planned = club && events.status === 'ready' ? events.data : []
-  const settings = useSettings()
+  // Visitors can't read settings, so their directions use the built-in addresses.
+  const settings = useSettings(!mode.guest)
   const saved = settings.status === 'ready' ? Object.fromEntries((settings.settings.venueAddresses ?? []).map((v) => [v.venue, v.address])) : {}
   const [place, setPlace] = useState<Place | null>(null)
   const canEdit = mode.can('leadCrew')

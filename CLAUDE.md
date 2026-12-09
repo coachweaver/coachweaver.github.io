@@ -4,7 +4,7 @@ Build context for Claude Code. The full product spec is `Pit Crew Planner Spec.m
 
 ## What this is
 
-A mobile-first web app where a high school spirit club (Pit Crew, about 15 students) plans pep rallies and home game events weeks ahead. Officers plan on their phones. Everyone else at school (teachers, admins, other students) sees only the sports schedule. A readiness gate, a countdown, and an AI coach replace night-before planning.
+A mobile-first web app where a high school spirit club (Pit Crew, about 15 students) plans pep rallies and home game events weeks ahead. Officers plan on their phones. Anyone else, signed in or not, sees only the sports schedule (no sign-in needed since Dec 9, 2026). A readiness gate, a countdown, and an AI coach replace night-before planning.
 
 The owner is a teacher who builds with AI agents. Explain choices in plain language, keep the code simple, and do one feature per session.
 
@@ -21,12 +21,12 @@ The owner is a teacher who builds with AI agents. Explain choices in plain langu
 
 ## Roles
 
-Stored as Firebase custom claims (`role`), set only by a Sponsor-callable function. Sign-in is allowed only for the school domain (`settings/app.schoolDomain`). A signed-in user with no claim is a Viewer.
+Stored as Firebase custom claims (`role`), set only by a Sponsor-callable function. Sign-in is allowed only for the school domain (`settings/app.schoolDomain`). A signed-in user with no claim is a Viewer. Visitors who don't sign in see the public sports schedule (`sports`, `sportsEdits`, `sportsDays` are readable by anyone) with a "Crew sign in" button, and nothing else. Speed Dating still needs sign-in.
 
 | Action | Sponsor | Officer | Member | Viewer |
 |---|---|---|---|---|
 | View events, segments, run sheet, countdown | yes | yes | yes | no |
-| View the sports schedule | yes | yes | yes | yes |
+| View the sports schedule (visitors too, no sign-in) | yes | yes | yes | yes |
 | Create and edit events, segments, tasks, coordination | yes | yes | no | no |
 | Mark a segment Ready (gate applies) | yes | yes | no | no |
 | Override the gate (written reason required) | yes | no | no | no |

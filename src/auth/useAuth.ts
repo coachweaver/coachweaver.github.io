@@ -83,5 +83,8 @@ export function useAuth() {
     }
   }
 
-  return { state, signIn, signOut: () => signOut(auth) }
+  // Back to the schedule from the sign-in screen: an old error shouldn't greet you next time.
+  const clearError = () => setState((s) => (s.status === 'signedOut' && s.error ? { status: 'signedOut' } : s))
+
+  return { state, signIn, signOut: () => signOut(auth), clearError }
 }

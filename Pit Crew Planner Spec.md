@@ -25,6 +25,7 @@ Success looks like this:
 | Officer | Club officers | Create and edit any event, segment, task, and coordination item. Use the AI coach. Run rehearsals |
 | Member | Club members on the roster | View mode. Submit the debrief. Mark their own tasks done |
 | Viewer | Anyone else with a school Google account (teachers, admin) | View mode only. See averaged debrief scores |
+| Visitor (no sign-in, added Dec 9, 2026) | Anyone at pitcrew.club | The sports schedule only, with game-day themes and Buy tickets. A "Crew sign in" button leads to sign-in |
 
 - Sign-in is Google only, school domain only. Other domains are blocked.
 - Everyone uses one link. Edit controls appear only for Sponsors and Officers.

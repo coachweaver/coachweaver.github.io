@@ -205,6 +205,8 @@ body {
 }
 
 .seal { width: 44px; height: 44px; display: block; }
+/* The seal, with the way back to the schedule across from it. */
+.signin-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 
 .lead { display: grid; gap: 32px; align-content: start; }
 .intro { display: grid; gap: 16px; align-content: start; }

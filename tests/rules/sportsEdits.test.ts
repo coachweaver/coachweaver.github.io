@@ -81,3 +81,25 @@ describe('game day themes', () => {
     await assertFails(setDoc(doc(o, 'sportsDays/2026-12-12'), day('sponsor')))
   })
 })
+
+describe('the public schedule', () => {
+  it('is read by anyone, signed in or not', async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), 'sports/schedule'), { games: [game] })
+      await setDoc(doc(ctx.firestore(), 'sportsDays/2026-12-20'), { theme: 'Camo out', themeNote: '', editedBy: 'officer' })
+    })
+    const nobody = env.unauthenticatedContext().firestore()
+    await assertSucceeds(getDoc(doc(nobody, 'sports/schedule')))
+    await assertSucceeds(getDoc(doc(nobody, 'sportsEdits/e1')))
+    await assertSucceeds(getDoc(doc(nobody, 'sportsDays/2026-12-20')))
+  })
+  it('is never written without signing in, and nothing else opens up', async () => {
+    const nobody = env.unauthenticatedContext().firestore()
+    await assertFails(setDoc(doc(nobody, 'sportsDays/2026-12-21'), { theme: 'Camo out', themeNote: '', editedBy: 'x', editedAt: serverTimestamp() }))
+    await assertFails(setDoc(doc(nobody, 'sportsEdits/z'), edit('x')))
+    await assertFails(setDoc(doc(nobody, 'sports/schedule'), { games: [] }))
+    await assertFails(getDoc(doc(nobody, 'settings/app')))
+    await assertFails(getDoc(doc(nobody, 'people/officer')))
+    await assertFails(getDoc(doc(nobody, 'events/any')))
+  })
+})

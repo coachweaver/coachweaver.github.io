@@ -563,7 +563,7 @@ service cloud.firestore {
     }
     // The athletics schedule, written only by the sportsSync function.
     match /sports/{docId} {
-      allow read: if isSchoolUser();
+      allow read: if true; // the public schedule: anyone, signed in or not
       allow write: if false;
     }
     // Hand edits to the sports schedule, laid over the synced games by the app. The sync
@@ -580,7 +580,7 @@ service cloud.firestore {
         && g.get('team', 'JV') in ['JV', 'Varsity', 'JV & Varsity'];
     }
     match /sportsEdits/{editId} {
-      allow read: if isSchoolUser();
+      allow read: if true; // the public schedule: anyone, signed in or not
       allow create, update: if isEditor()
         && request.resource.data.keys().hasOnly(['replaces', 'game', 'status', 'editedBy', 'editedAt'])
         && (request.resource.data.replaces == null || (request.resource.data.replaces is string && request.resource.data.replaces.size() <= 300))
@@ -593,7 +593,7 @@ service cloud.firestore {
     // schedule, and the entry fee. All three are shared by every game on that date. The id is
     // the date, YYYY-MM-DD. A day needs a theme or a fee, or it has nothing to say.
     match /sportsDays/{date} {
-      allow read: if isSchoolUser();
+      allow read: if true; // the public schedule: anyone, signed in or not
       allow create, update: if isEditor()
         && date.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
         && request.resource.data.keys().hasOnly(['theme', 'themeNote', 'editedBy', 'editedAt'])

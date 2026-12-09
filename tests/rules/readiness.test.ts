@@ -485,10 +485,9 @@ describe('everything else under an event', () => {
     await assertFails(updateDoc(doc(as('officer'), 'events/e1/segments/ro'), { rehearsalActualSec: 1.5 }))
     await assertFails(updateDoc(doc(as('officer'), 'events/e1/segments/ro'), { rehearsalActualSec: 120, title: 'Changed' }))
   })
-  it('the sports schedule: anyone at school reads it, nobody writes it from the app', async () => {
+  it('the sports schedule: anyone reads it (it is public), nobody writes it from the app', async () => {
     await assertSucceeds(getDoc(doc(as('viewer'), 'sports/schedule')))
-    await assertFails(getDoc(doc(env.unauthenticatedContext().firestore(), 'sports/schedule')))
-    await assertFails(getDoc(doc(env.authenticatedContext('outsider', { email: 'outsider@gmail.com', email_verified: true, role: 'sponsor' }).firestore(), 'sports/schedule')))
+    await assertSucceeds(getDoc(doc(env.unauthenticatedContext().firestore(), 'sports/schedule')))
     await assertFails(setDoc(doc(as('sponsor'), 'sports/schedule'), { games: [] }))
   })
   it('games and display names are read-only, and for the club only (the card index is open to Speed Dating players)', async () => {
